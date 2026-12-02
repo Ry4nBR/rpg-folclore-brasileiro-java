@@ -44,7 +44,7 @@ public final class FluxoDeGinasio {
     private void iniciarBatalha(Personagem oponente, Tela telaDeFundo) {
         Batalha batalha = new Batalha(sessao.getEquipe().getTitular(), oponente);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
-                resultado -> processarResultado(batalha, resultado, telaDeFundo)));
+                resultado -> processarResultado(batalha, resultado, telaDeFundo), indiceGinasio));
     }
 
     private void processarResultado(Batalha batalha, ResultadoBatalha resultado, Tela telaDeFundo) {

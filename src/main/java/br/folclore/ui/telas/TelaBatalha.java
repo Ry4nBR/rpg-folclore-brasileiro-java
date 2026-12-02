@@ -6,13 +6,14 @@ import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.modelo.Personagem;
 import br.folclore.modelo.Saci;
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.BarraDeVida;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
-import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.componentes.PosicoesDeBatalha;
+import br.folclore.ui.componentes.RepositorioDeFundosDeBatalha;
 import br.folclore.ui.componentes.RepositorioDeSprites;
 import br.folclore.ui.componentes.SpriteAnimado;
 import br.folclore.ui.efeitos.AnimacaoCura;
@@ -78,10 +79,15 @@ public class TelaBatalha implements Tela {
 
     public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
                        Consumer<ResultadoBatalha> aoEncerrar) {
+        this(gerenciador, batalha, aoEncerrar, -1);
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio) {
         this.gerenciador = gerenciador;
         this.batalha = batalha;
         this.aoEncerrar = aoEncerrar;
-        this.fundo = CarregadorDeImagens.carregar("/fundos/batalha_generico.png");
+        this.fundo = RepositorioDeFundosDeBatalha.obter(indiceGinasio);
         this.caixaDeTexto = new CaixaDeTexto(CAIXA_TEXTO_X, CAIXA_TEXTO_Y,
                 CAIXA_TEXTO_LARGURA, CAIXA_TEXTO_ALTURA);
         this.botaoAtacar = new Botao(520, 410, 200, 45, "Ataque",
@@ -134,7 +140,7 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.drawImage(fundo, 0, 0, null);
+        g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         desenharPlataformas(g);
         if (quadrosDeslocamentoJogador == 0 && quadrosTremorJogador == 0
                 && animacaoHabilidadeSaci == null) {
