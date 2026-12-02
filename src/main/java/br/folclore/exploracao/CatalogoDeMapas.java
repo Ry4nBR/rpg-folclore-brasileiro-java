@@ -16,7 +16,8 @@ public final class CatalogoDeMapas {
     private static final List<String> CONFIGURACOES = List.of(
             "/exploracao/mapas/clareira_inicial.properties",
             "/exploracao/mapas/arena_fogo.properties",
-            "/exploracao/mapas/arena_planta.properties");
+            "/exploracao/mapas/arena_planta.properties",
+            "/exploracao/mapas/arena_agua.properties");
 
     private final Map<String, DefinicaoMapa> mapas;
     private final Map<String, MapaDeColisao> colisoes;
