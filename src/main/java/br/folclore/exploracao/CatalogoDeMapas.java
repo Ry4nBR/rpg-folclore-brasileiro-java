@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 
 public final class CatalogoDeMapas {
@@ -21,6 +22,7 @@ public final class CatalogoDeMapas {
 
     private final Map<String, DefinicaoMapa> mapas;
     private final Map<String, MapaDeColisao> colisoes;
+    private final Map<String, List<Portal>> portais;
 
     public CatalogoDeMapas() {
         this(CONFIGURACOES);
@@ -29,14 +31,17 @@ public final class CatalogoDeMapas {
     CatalogoDeMapas(List<String> configuracoes) {
         Map<String, DefinicaoMapa> definicoes = new HashMap<>();
         Map<String, MapaDeColisao> mascaras = new HashMap<>();
+        Map<String, List<Portal>> rotas = new HashMap<>();
         for (String configuracao : configuracoes) {
-            DefinicaoMapa mapa = carregar(configuracao, mascaras);
+            DefinicaoMapa mapa = carregar(configuracao, mascaras, rotas);
             if (definicoes.putIfAbsent(mapa.id(), mapa) != null) {
                 throw new IllegalArgumentException("ID duplicado em " + configuracao + ": " + mapa.id());
             }
         }
         mapas = Map.copyOf(definicoes);
         colisoes = Map.copyOf(mascaras);
+        portais = Map.copyOf(rotas);
+        validarPortais();
     }
 
     public DefinicaoMapa obter(String id) {
@@ -63,7 +68,12 @@ public final class CatalogoDeMapas {
         return colisoes.get(obter(id).id());
     }
 
-    private static DefinicaoMapa carregar(String caminho, Map<String, MapaDeColisao> mascaras) {
+    public Optional<Portal> portal(String mapa, String regiao) {
+        return portais.get(obter(mapa).id()).stream().filter(item -> item.regiao().equals(regiao)).findFirst();
+    }
+
+    private static DefinicaoMapa carregar(String caminho, Map<String, MapaDeColisao> mascaras,
+                                         Map<String, List<Portal>> rotas) {
         try (InputStream fluxo = CatalogoDeMapas.class.getResourceAsStream(caminho)) {
             if (fluxo == null) {
                 throw new IllegalArgumentException("Configuração de mapa ausente: " + caminho);
@@ -77,9 +87,45 @@ public final class CatalogoDeMapas {
             MapaDeColisao colisao = lerColisao(mapa, dados);
             validarRegioes(mapa, colisao);
             mascaras.put(mapa.id(), colisao);
+            rotas.put(mapa.id(), lerPortais(mapa.id(), dados));
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static List<Portal> lerPortais(String origem, Properties dados) {
+        String prefixo = "portal.";
+        return dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo))
+                .sorted().map(chave -> {
+                    String[] campos = dados.getProperty(chave).split(",", -1);
+                    if (campos.length != 5) {
+                        throw new IllegalArgumentException("Formato inválido em " + chave);
+                    }
+                    return new Portal(chave.substring(prefixo.length()), origem, campos[0], campos[1],
+                            Integer.parseInt(campos[2]), Integer.parseInt(campos[3]), Direcao.valueOf(campos[4]));
+                }).toList();
+    }
+
+    private void validarPortais() {
+        var ids = new java.util.HashSet<String>();
+        for (var entrada : portais.entrySet()) {
+            DefinicaoMapa origem = obter(entrada.getKey());
+            var regioes = new java.util.HashSet<String>();
+            for (Portal portal : entrada.getValue()) {
+                if (!ids.add(portal.id()) || !regioes.add(portal.regiao())) {
+                    throw new IllegalArgumentException("Portal ou região duplicada em " + portal.id());
+                }
+                if (origem.regioes().stream().noneMatch(regiao -> regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL
+                        && regiao.id().equals(portal.regiao()))) {
+                    throw new IllegalArgumentException("Região de portal ausente: " + portal.id());
+                }
+                DefinicaoMapa destino = obter(portal.destino());
+                if (!colisao(destino.id()).permite(MovimentoDoAvatar.areaDosPes(portal.chegadaX(), portal.chegadaY()))
+                        || destino.regiaoEm(portal.chegadaX(), portal.chegadaY()).isPresent()) {
+                    throw new IllegalArgumentException("Chegada de portal inválida: " + portal.id());
+                }
+            }
         }
     }
 
