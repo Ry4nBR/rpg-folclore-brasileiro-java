@@ -7,6 +7,7 @@ import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.MapaDeColisao;
 import br.folclore.exploracao.MovimentoDoAvatar;
+import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
@@ -17,6 +18,7 @@ import java.awt.Shape;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.util.function.Consumer;
 
 public final class TelaExploracao implements Tela {
     private final SessaoDeJogo sessao;
@@ -30,12 +32,20 @@ public final class TelaExploracao implements Tela {
     private final AnimacaoDeCaminhada animacao;
     private final Shape solidosDeDepuracao;
     private final Shape gradeDeDepuracao;
+    private final DefinicaoMapa mapa;
+    private final Consumer<RegiaoDeInteracao> interagir;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
+        this(catalogo, sessao, estado, regiao -> {});
+    }
+
+    public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
+                          Consumer<RegiaoDeInteracao> interagir) {
         this.sessao = sessao;
         this.estado = estado;
+        this.interagir = interagir;
         String mapaId = estado.mapaId();
-        DefinicaoMapa mapa = catalogo.obter(mapaId);
+        mapa = catalogo.obter(mapaId);
         MapaDeColisao colisao = catalogo.colisao(mapaId);
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
@@ -96,6 +106,15 @@ public final class TelaExploracao implements Tela {
             g.draw(gradeDeDepuracao);
             g.setColor(Color.CYAN);
             g.draw(projecao.paraTela(MovimentoDoAvatar.areaDosPes(estado.x(), estado.y())));
+            g.setColor(Color.YELLOW);
+            for (RegiaoDeInteracao regiao : mapa.regioes()) {
+                Shape area = projecao.paraTela(regiao.area());
+                if (regiao.contem(estado.x(), estado.y())) {
+                    g.fill(area);
+                } else {
+                    g.draw(area);
+                }
+            }
         }
     }
 
@@ -109,7 +128,9 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
-        entrada.pressionar(codigo);
+        if (entrada.pressionar(codigo)) {
+            mapa.regiaoEm(estado.x(), estado.y()).ifPresent(interagir);
+        }
     }
 
     @Override
