@@ -5,6 +5,7 @@ import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.telas.TelaExploracao;
+import br.folclore.ui.telas.TelaMenuClareira;
 import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ public final class PortaisVerificacao {
         toque(tela, KeyEvent.VK_E);
         sim(tela);
         conferir(estado.x() == 456 && estado.y() == 504, "Sem portal fora da região");
-        estado.atualizarPose(696, 361, Direcao.LESTE);
+        estado.atualizarPose(901, 369, Direcao.LESTE);
         toque(tela, KeyEvent.VK_E);
         sim(tela);
         conferir(estado.mapaId().equals(clareira.id()), "Planta trancada no início");
@@ -37,6 +38,23 @@ public final class PortaisVerificacao {
         }
         conferir(verificadas == 6, "Seis direções de teleporte");
         verificarFalhaAoCarregar();
+        verificarCuca(catalogo);
+    }
+
+    private static void verificarCuca(CatalogoDeMapas catalogo) {
+        var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+        var estado = new EstadoExploracao(catalogo.obter("clareira_inicial"), "saci");
+        var cuca = catalogo.npcs(estado.mapaId()).get(0);
+        estado.atualizarPose(cuca.regiao().area().getCenterX(), cuca.regiao().area().getCenterY(), Direcao.NORTE);
+        var gerenciador = new ResultadosNaExploracaoVerificacao.GerenciadorVerificacao();
+        var tela = new TelaExploracao(catalogo, sessao, estado, gerenciador,
+                new CheckpointDaClareira(sessao, dados -> true));
+        gerenciador.trocarPara(tela);
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_E);
+        conferir(gerenciador.atual instanceof TelaMenuClareira, "Cuca abre menu na casa inferior");
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_ESCAPE);
+        conferir(gerenciador.atual == tela && estado.mapaId().equals("clareira_inicial"),
+                "Sair da Cuca retoma o patio");
     }
 
     private static void verificarRota(CatalogoDeMapas catalogo, SessaoDeJogo sessao, String origem,

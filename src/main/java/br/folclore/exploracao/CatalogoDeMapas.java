@@ -278,7 +278,10 @@ public final class CatalogoDeMapas {
         List<String> refinamentos = dados.stringPropertyNames().stream()
                 .filter(chave -> chave.startsWith("colisao.ajuste."))
                 .sorted().map(dados::getProperty).toList();
-        return new MapaDeColisao(mapa, linhas, refinamentos);
+        List<String> caminhos = dados.stringPropertyNames().stream()
+                .filter(chave -> chave.startsWith("colisao.caminho."))
+                .sorted().map(dados::getProperty).toList();
+        return new MapaDeColisao(mapa, linhas, refinamentos, caminhos);
     }
 
     private static int lerInteiro(Properties dados, String chave) {

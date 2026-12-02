@@ -22,6 +22,9 @@ public final class ColisoesDosMapasVerificacao {
                 var estado = new EstadoExploracao(mapa, "saci");
                 var colisao = catalogo.colisao(id);
                 var visitados = visitar(mapa, colisao, (int) estado.x(), (int) estado.y());
+                if (id.equals("clareira_inicial")) {
+                    verificarNovaClareira(mapa, colisao, visitados);
+                }
                 for (var regiao : mapa.regioes()) {
                     boolean acessivel = false;
                     for (int y = regiao.y(); y < regiao.y() + regiao.altura() && !acessivel; y++) {
@@ -55,6 +58,27 @@ public final class ColisoesDosMapasVerificacao {
         conferir(!catalogo.colisao("arena_fogo").permite(MovimentoDoAvatar.areaDosPes(436, 355)), "Labaredas");
         conferir(!catalogo.colisao("arena_agua").permite(MovimentoDoAvatar.areaDosPes(450, 446)), "Água aberta");
         conferir(catalogo.colisao("arena_agua").permite(MovimentoDoAvatar.areaDosPes(258, 448)), "Vitória-régia");
+    }
+
+    private static void verificarNovaClareira(DefinicaoMapa mapa, MapaDeColisao colisao, boolean[] visitados) {
+        int[][] caminhos = {{468, 275}, {380, 365}, {550, 365}, {468, 440},
+                {468, 190}, {78, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371}, {901, 369},
+                {770, 145}, {680, 230}, {280, 310}, {185, 148}, {490, 555}, {650, 610}, {724, 596}};
+        for (int[] ponto : caminhos) {
+            conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
+                    "Novo caminho inacessivel em " + ponto[0] + "," + ponto[1]);
+        }
+        int[][] obstaculos = {{380, 285}, {550, 285}, {380, 420}, {550, 420},
+                {780, 330}, {780, 410}, {468, 80}, {724, 535}, {780, 616}};
+        for (int[] ponto : obstaculos) {
+            conferir(!colisao.permite(MovimentoDoAvatar.areaDosPes(ponto[0], ponto[1])),
+                    "Obstaculo liberado em " + ponto[0] + "," + ponto[1]);
+        }
+        for (var regiao : mapa.regioes()) {
+            conferir(colisao.permite(MovimentoDoAvatar.areaDosPes(
+                    regiao.area().getCenterX(), regiao.area().getCenterY())),
+                    "Centro da interacao precisa de piso: " + regiao.id());
+        }
     }
 
     private static boolean[] visitar(DefinicaoMapa mapa, MapaDeColisao colisao, int x, int y) {

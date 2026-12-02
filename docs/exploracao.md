@@ -12,6 +12,7 @@ As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem
 | `arena` | Índice de encontro do mapa, com `0` para Fogo, `1` para Planta e `2` para Água |
 | `recuperacao` | `x,y,direcao`. Posição de retorno após derrota, configurada na Clareira |
 | `colisao.linha.N` | 20 caracteres por linha, com `.` para piso e `#` para bloqueio |
+| `colisao.caminho.N` | `x1,y1,x2,y2,x3,y3,...`. Poligono de piso em coordenadas logicas, aplicado sobre a grade antes dos ajustes. Caminhos podem se unir ou se sobrepor e exigem uma mascara base |
 | `colisao.ajuste.N` | `coluna,linha,x,y,largura,altura,estado`. Retângulo local dentro do tile que substitui o estado da máscara. Os retângulos dentro de um mesmo tile devem ficar separados |
 | `regiao.ID` | `tipo,x,y,largura,altura`. Retângulo de interação do tipo `PORTAL` ou `NPC`. As regiões do mapa devem ficar separadas e ter acesso pelo piso |
 | `portal.ID` | `regiao,destino,chegadaX,chegadaY,direcao`. A chegada deve estar em piso livre, fora das regiões de interação |
@@ -67,3 +68,9 @@ mvn -Dfolclore.exploracao.debug=true compile exec:java
 A partir da Clareira, vá até a área alterada. A sobreposição de depuração mostra grade, bloqueios, regiões de interação, posição e área dos pés. Ao editar um portal, confira o acesso e a posição de chegada. Ao editar uma pose, observe o alinhamento dos pés com a região e a ordem de desenho quando o avatar passa perto.
 
 `mvn test` gera prévias e sobreposições em `target/verificacoes-exploracao/`. Consulte os casos V1 a V5 para mapas e sprites, V9 para migração e V11 a V17 para progressão, loja e amuletos. [Resultados da validação](validacao-exploracao.md)
+
+## Clareira com cruzamento de pedra
+
+A arte `mapas/clareira_inicial.png` usa a cruz de pedra entre quatro canteiros. Os caminhos configurados liberam a cruz, a margem sul do lago, as trilhas das duas cabanas superiores, a ponte de vitorias-regias e a curva ate a casa inferior. Canteiros, mata, agua fora da ponte e a fogueira do patio bloqueiam os pes.
+
+O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E ou Enter para abrir o menu da Clareira.
