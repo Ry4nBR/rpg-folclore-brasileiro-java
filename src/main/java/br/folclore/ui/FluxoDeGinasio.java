@@ -129,8 +129,11 @@ public final class FluxoDeGinasio {
     private void processarResultado(Batalha batalha, ResultadoBatalha resultado, Tela telaDeFundo,
                                     Dificuldade modo) {
         switch (resultado) {
-            case VITORIA -> gerenciador.trocarPara(new TelaVitoria(gerenciador, batalha,
-                    () -> continuarAposVitoria(telaDeFundo, batalha, modo)));
+            case VITORIA -> {
+                sessao.prepararSaque(batalha);
+                gerenciador.trocarPara(new TelaVitoria(gerenciador, batalha,
+                        () -> continuarAposVitoria(telaDeFundo, batalha, modo)));
+            }
             case FUGA -> voltarAoGinasio.run();
             case DERROTA -> {
                 if (batalha.isRevanche() && batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)) {

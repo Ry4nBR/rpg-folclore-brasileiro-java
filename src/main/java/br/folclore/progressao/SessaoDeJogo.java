@@ -122,6 +122,10 @@ public class SessaoDeJogo {
         return creditarVitoria(batalha, RandomGenerator.getDefault());
     }
 
+    public Batalha.Saque prepararSaque(Batalha batalha) {
+        return batalha.prepararSaque(ITENS_DOS_OPONENTES, RandomGenerator.getDefault());
+    }
+
     public synchronized boolean creditarVitoria(Batalha batalha, RandomGenerator gerador) {
         int premio = batalha.moedasPendentes();
         if (premio == 0 || !equipe.getMembros().contains(batalha.vencedor())) {

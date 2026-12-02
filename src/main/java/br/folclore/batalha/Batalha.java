@@ -39,6 +39,7 @@ public class Batalha {
     private final boolean revanche;
     private boolean recompensaEntregue;
     private Saque saque;
+    private int chanceDeDuplicarSaque;
     private final Personagem inimigo;
     private final InteligenciaArtificial ia;
     private EstadoBatalha estado = EstadoBatalha.INICIO;
@@ -245,6 +246,7 @@ public class Batalha {
     private void aposAcaoDoJogador() {
         if (!inimigo.estaVivo()) {
             vencedor = jogador;
+            chanceDeDuplicarSaque = percentualDoAmuleto(vencedor, Amuleto.Efeito.DUPLICAR_SAQUE);
             registrar(inimigo.getNome() + " foi derrotado!");
             finalizar(EstadoBatalha.VITORIA);
             ganhosXp = ResultadoBatalha.VITORIA.distribuirXp(vencedor, equipeAtiva, getXpDaVitoria());
@@ -405,7 +407,9 @@ public class Batalha {
             throw new IllegalStateException("Somente vitórias geram itens.");
         }
         if (saque == null) {
-            saque = new Saque(tabela.sortear(CatalogoDePersonagens.idDe(inimigo), gerador), 1);
+            String item = tabela.sortear(CatalogoDePersonagens.idDe(inimigo), gerador);
+            int quantidade = chanceDeDuplicarSaque > 0 && gerador.nextInt(100) < chanceDeDuplicarSaque ? 2 : 1;
+            saque = new Saque(item, quantidade);
         }
         return saque;
     }
