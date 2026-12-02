@@ -21,6 +21,7 @@ public final class FluxoDeGinasio {
     private final int indiceGinasio;
     private final Runnable voltarAoGinasio;
     private final Runnable voltarAoSpawn;
+    private final Runnable voltarAposDerrota;
     private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
@@ -30,11 +31,18 @@ public final class FluxoDeGinasio {
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Consumer<String> avisar) {
+        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAoSpawn, avisar);
+    }
+
+    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
+                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
+                         Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
         this.voltarAoGinasio = voltarAoGinasio;
         this.voltarAoSpawn = voltarAoSpawn;
+        this.voltarAposDerrota = voltarAposDerrota;
         this.avisar = avisar;
     }
 
@@ -93,8 +101,11 @@ public final class FluxoDeGinasio {
                     () -> continuarAposVitoria(telaDeFundo, batalha.getInimigo(), modo)));
             case FUGA -> voltarAoGinasio.run();
             case DERROTA -> {
-                sessao.registrarDerrota();
-                gerenciador.trocarPara(new TelaDerrota(gerenciador, voltarAoSpawn));
+                if (batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)
+                        && batalha.getInimigo() == sessao.getProximoEncontro() && modo == sessao.dificuldadeDaTentativa()) {
+                    sessao.registrarDerrota();
+                    gerenciador.trocarPara(new TelaDerrota(gerenciador, voltarAposDerrota));
+                }
             }
         }
     }

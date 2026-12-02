@@ -5,10 +5,11 @@ import java.util.Optional;
 
 public record DefinicaoMapa(String id, String imagem, int colunas, int linhas, int tamanhoTile,
                            int colunaInicial, int linhaInicial, Direcao direcaoInicial, int indiceArena,
-                           List<RegiaoDeInteracao> regioes) {
+                           List<RegiaoDeInteracao> regioes, Pose recuperacao) {
     public DefinicaoMapa(String id, String imagem, int colunas, int linhas, int tamanhoTile,
                          int colunaInicial, int linhaInicial, Direcao direcaoInicial) {
-        this(id, imagem, colunas, linhas, tamanhoTile, colunaInicial, linhaInicial, direcaoInicial, -1, List.of());
+        this(id, imagem, colunas, linhas, tamanhoTile, colunaInicial, linhaInicial, direcaoInicial, -1, List.of(),
+                null);
     }
 
     public DefinicaoMapa {
@@ -42,4 +43,6 @@ public record DefinicaoMapa(String id, String imagem, int colunas, int linhas, i
     public int altura() {
         return linhas * tamanhoTile;
     }
+
+    public record Pose(int x, int y, Direcao direcao) {}
 }

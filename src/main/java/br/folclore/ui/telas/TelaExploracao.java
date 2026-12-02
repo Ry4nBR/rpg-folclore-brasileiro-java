@@ -166,7 +166,7 @@ public final class TelaExploracao implements Tela {
             return;
         }
         var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
-                this::retomarExploracao, this::retomarExploracao, this::mostrarAviso);
+                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira, this::mostrarAviso);
         if (!fluxo.desafiarNpc(this, npc)) {
             mostrarAviso("Este desafio ainda não está disponível.");
         }
@@ -178,6 +178,11 @@ public final class TelaExploracao implements Tela {
         aviso = null;
         ultimaAtualizacao = System.nanoTime();
         gerenciador.trocarPara(this);
+    }
+
+    private void recuperarNaClareira() {
+        transicao.retornarAClareira(estado, this::montarCenario);
+        retomarExploracao();
     }
 
     private void confirmarTeleporte(Portal portal) {

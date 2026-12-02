@@ -39,4 +39,14 @@ public final class TransicaoDeMapa {
         }
         estado.mudarMapa(destino, portal.chegadaX(), portal.chegadaY(), portal.direcao());
     }
+
+    public void retornarAClareira(EstadoExploracao estado, BiConsumer<DefinicaoMapa, BufferedImage> montarCenario) {
+        DefinicaoMapa clareira = catalogo.obter("clareira_inicial");
+        DefinicaoMapa.Pose destino = clareira.recuperacao();
+        if (destino == null) {
+            throw new IllegalStateException("Ponto de recuperação ausente na Clareira.");
+        }
+        montarCenario.accept(clareira, catalogo.carregarImagem(clareira.id()));
+        estado.mudarMapa(clareira, destino.x(), destino.y(), destino.direcao());
+    }
 }

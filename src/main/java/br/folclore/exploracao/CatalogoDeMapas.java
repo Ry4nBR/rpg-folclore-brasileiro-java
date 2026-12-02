@@ -109,11 +109,17 @@ public final class CatalogoDeMapas {
             DefinicaoMapa mapa = new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
                     lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
-                    dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados));
+                    dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados),
+                    lerRecuperacao(dados.getProperty("recuperacao")));
             MapaDeColisao colisao = lerColisao(mapa, dados);
             List<NpcDeMapa> npcsDoMapa = lerNpcs(mapa, dados, poses);
             colisao.posicionarNpcs(npcsDoMapa);
             validarRegioes(mapa, colisao);
+            var recuperacao = mapa.recuperacao();
+            if (recuperacao != null && (!colisao.permite(MovimentoDoAvatar.areaDosPes(recuperacao.x(), recuperacao.y()))
+                    || mapa.regiaoEm(recuperacao.x(), recuperacao.y()).isPresent())) {
+                throw new IllegalArgumentException("Ponto de recuperação bloqueado em " + mapa.id());
+            }
             mascaras.put(mapa.id(), colisao);
             rotas.put(mapa.id(), lerPortais(mapa.id(), dados));
             personagens.put(mapa.id(), npcsDoMapa);
@@ -121,6 +127,18 @@ public final class CatalogoDeMapas {
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
         }
+    }
+
+    private static DefinicaoMapa.Pose lerRecuperacao(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String[] campos = valor.split(",", -1);
+        if (campos.length != 3) {
+            throw new IllegalArgumentException("Formato inválido no ponto de recuperação");
+        }
+        return new DefinicaoMapa.Pose(Integer.parseInt(campos[0]), Integer.parseInt(campos[1]),
+                Direcao.valueOf(campos[2]));
     }
 
     private static List<NpcDeMapa> lerNpcs(DefinicaoMapa mapa, Properties dados, Properties poses) {
