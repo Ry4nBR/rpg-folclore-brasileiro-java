@@ -4,6 +4,8 @@ import br.folclore.batalha.Batalha;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.itens.CatalogoDePocoes;
 import br.folclore.itens.Inventario;
+import br.folclore.itens.Loja;
+import br.folclore.itens.Pocao;
 import br.folclore.itens.TabelaDeItensDeOponente;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.CatalogoDePersonagens;
@@ -16,8 +18,9 @@ import java.util.random.RandomGenerator;
 
 public class SessaoDeJogo {
     private static final int TOTAL_ARENAS = 3;
-    private static final TabelaDeItensDeOponente ITENS_DOS_OPONENTES =
-            new TabelaDeItensDeOponente(new CatalogoDePocoes());
+    private static final CatalogoDePocoes POCOES = new CatalogoDePocoes();
+    private static final TabelaDeItensDeOponente ITENS_DOS_OPONENTES = new TabelaDeItensDeOponente(POCOES);
+    private static final Loja LOJA_DA_CUCA = new Loja(POCOES);
     private final Equipe equipe;
     private final ElencoDoJogador elenco;
     private final Inventario inventario = new Inventario();
@@ -76,11 +79,21 @@ public class SessaoDeJogo {
         return moedas;
     }
 
+    public List<Pocao> pocoesDaLoja() {
+        return LOJA_DA_CUCA.produtos();
+    }
+
+    public synchronized Loja.Resultado comprarPocao(String id, int quantidade) {
+        Loja.Resultado resultado = LOJA_DA_CUCA.comprar(inventario, moedas, id, quantidade);
+        moedas = resultado.saldo();
+        return resultado;
+    }
+
     public boolean creditarVitoria(Batalha batalha) {
         return creditarVitoria(batalha, RandomGenerator.getDefault());
     }
 
-    public boolean creditarVitoria(Batalha batalha, RandomGenerator gerador) {
+    public synchronized boolean creditarVitoria(Batalha batalha, RandomGenerator gerador) {
         int premio = batalha.moedasPendentes();
         if (premio == 0 || !equipe.getMembros().contains(batalha.vencedor())) {
             return false;
