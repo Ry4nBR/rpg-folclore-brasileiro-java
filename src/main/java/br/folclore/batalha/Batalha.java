@@ -31,6 +31,7 @@ public class Batalha {
     public static final int MOEDAS_POR_VITORIA = 20;
     private Personagem jogador;
     private Personagem vencedor;
+    private List<ResultadoBatalha.GanhoXp> ganhosXp = List.of();
     private final List<Personagem> equipeAtiva;
     private final Dificuldade dificuldade;
     private final boolean revanche;
@@ -231,6 +232,7 @@ public class Batalha {
             vencedor = jogador;
             registrar(inimigo.getNome() + " foi derrotado!");
             finalizar(EstadoBatalha.VITORIA);
+            ganhosXp = ResultadoBatalha.VITORIA.distribuirXp(vencedor, equipeAtiva, getXpDaVitoria());
         } else {
             estado = EstadoBatalha.TURNO_DO_INIMIGO;
         }
@@ -310,6 +312,10 @@ public class Batalha {
 
     public Personagem vencedor() {
         return vencedor;
+    }
+
+    public List<ResultadoBatalha.GanhoXp> ganhosXp() {
+        return ganhosXp;
     }
 
     public EstadoBatalha getEstado() {

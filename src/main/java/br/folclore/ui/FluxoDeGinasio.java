@@ -158,7 +158,7 @@ public final class FluxoDeGinasio {
             voltarAoGinasio.run();
             return;
         }
-        boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha.vencedor());
+        boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha);
         sessao.creditarVitoria(batalha);
         if (concluiu) {
             checkpointAposChefe.run();

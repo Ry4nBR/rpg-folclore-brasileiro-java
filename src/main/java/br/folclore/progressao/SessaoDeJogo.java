@@ -231,16 +231,30 @@ public class SessaoDeJogo {
     }
 
     public boolean registrarVitoriaNoEncontro(Personagem vencedor) {
+        Personagem oponente = getProximoEncontro();
+        int xp = oponente == null ? 0 : ResultadoBatalha.VITORIA.xpCompetitivo(
+                oponente.getXpRecompensa(), dificuldadeDaTentativa);
+        return registrarVitoria(vencedor, ResultadoBatalha.VITORIA.distribuirXp(vencedor, equipe.getMembros(), xp));
+    }
+
+    public boolean registrarVitoriaNoEncontro(Batalha batalha) {
+        if (batalha.getInimigo() != getProximoEncontro() || batalha.getXpDaVitoria() <= 0) {
+            throw new IllegalArgumentException("A vitória não corresponde ao encontro atual.");
+        }
+        return registrarVitoria(batalha.vencedor(), batalha.ganhosXp());
+    }
+
+    private boolean registrarVitoria(Personagem vencedor, List<ResultadoBatalha.GanhoXp> ganhos) {
         if (ginasioAtual == null || encontrosVencidos >= ginasioAtual.getTotalDeEncontros()) {
             throw new IllegalStateException("Não há encontro ativo para registrar como vitória.");
         }
-        if (!equipe.getMembros().contains(vencedor)) {
-            throw new IllegalArgumentException("O vencedor precisa fazer parte da equipe ativa.");
+        if (!equipe.getMembros().contains(vencedor)
+                || ganhos.stream().anyMatch(ganho -> !equipe.getMembros().contains(ganho.aliado()))) {
+            throw new IllegalArgumentException("Só a equipe ativa pode receber XP de batalha.");
         }
 
         Personagem inimigoDerrotado = getProximoEncontro();
-        vencedor.ganharExperiencia(ResultadoBatalha.VITORIA.xpCompetitivo(
-                inimigoDerrotado.getXpRecompensa(), dificuldadeDaTentativa));
+        ganhos.forEach(ganho -> ganho.aliado().ganharExperiencia(ganho.quantidade()));
         if (dificuldadeDaTentativa == Dificuldade.FACIL) {
             vencedor.liberarPoder(inimigoDerrotado.getHabilidades().get(0));
         }
