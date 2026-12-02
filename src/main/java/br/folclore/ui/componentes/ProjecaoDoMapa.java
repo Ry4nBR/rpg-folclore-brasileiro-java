@@ -37,13 +37,21 @@ public final class ProjecaoDoMapa {
     }
 
     public void desenhar(Graphics2D g, BufferedImage imagem) {
+        desenhar(g, imagem, 0, 0, mapa.largura(), mapa.altura());
+    }
+
+    public void desenhar(Graphics2D g, BufferedImage imagem, double x, double y) {
+        desenhar(g, imagem, x, y, imagem.getWidth(), imagem.getHeight());
+    }
+
+    private void desenhar(Graphics2D g, BufferedImage imagem, double x, double y, int largura, int altura) {
         Graphics2D quadro = (Graphics2D) g.create();
         try {
             quadro.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                     RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-            AffineTransform ajuste = AffineTransform.getTranslateInstance(esquerda, topo);
-            ajuste.scale(mapa.largura() * escala / imagem.getWidth(),
-                    mapa.altura() * escala / imagem.getHeight());
+            Point2D ponto = paraTela(x, y);
+            AffineTransform ajuste = AffineTransform.getTranslateInstance(ponto.getX(), ponto.getY());
+            ajuste.scale(largura * escala / imagem.getWidth(), altura * escala / imagem.getHeight());
             quadro.drawImage(imagem, ajuste, null);
         } finally {
             quadro.dispose();
