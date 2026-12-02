@@ -15,6 +15,7 @@ public class SessaoDeJogo {
     private final Map<Tentativa, Ginasio> tentativas = new HashMap<>();
     private int ginasiosVencidos = 0;
     private int encontrosVencidos = 0;
+    private int pontosDeStatus;
     private Ginasio ginasioAtual;
     private int indiceArenaAtual = -1;
     private Dificuldade dificuldadeDaTentativa = Dificuldade.FACIL;
@@ -51,6 +52,10 @@ public class SessaoDeJogo {
 
     public int getEncontrosVencidos() {
         return encontrosVencidos;
+    }
+
+    public int pontosDeStatus() {
+        return pontosDeStatus;
     }
 
     public Ginasio getGinasioAtual() {
@@ -133,7 +138,9 @@ public class SessaoDeJogo {
         equipe.getTitular().liberarPoder(inimigoDerrotado.getHabilidades().get(0));
         guardarFaseDaTentativa(encontrosVencidos + 1);
         if (encontrosVencidos == ginasioAtual.getTotalDeEncontros()) {
-            if (dificuldadeDaTentativa == Dificuldade.FACIL && indiceArenaAtual == ginasiosVencidos) {
+            if (dificuldadeDaTentativa != Dificuldade.FACIL) {
+                pontosDeStatus++;
+            } else if (indiceArenaAtual == ginasiosVencidos) {
                 avancarCampanha();
             }
             return true;
@@ -187,6 +194,7 @@ public class SessaoDeJogo {
     public Map<String, String> exportarEstado() {
         Map<String, String> estado = new LinkedHashMap<>();
         estado.put("ginasios_vencidos", Integer.toString(ginasiosVencidos));
+        estado.put("pontos_de_status", Integer.toString(pontosDeStatus));
         estado.put("indice_titular", Integer.toString(equipe.getMembros().indexOf(equipe.getTitular())));
         estado.put("total_membros", Integer.toString(equipe.getMembros().size()));
         for (int i = 0; i < equipe.getMembros().size(); i++) {
@@ -252,6 +260,12 @@ public class SessaoDeJogo {
         equipeRestaurada.restaurarIndiceTitular(indiceTitularSalvo);
         SessaoDeJogo sessao = new SessaoDeJogo(equipeRestaurada);
         sessao.ginasiosVencidos = ginasiosSalvos;
+        if (dados.containsKey("pontos_de_status")) {
+            sessao.pontosDeStatus = lerInteiro(dados, "pontos_de_status");
+            if (sessao.pontosDeStatus < 0) {
+                throw new IllegalArgumentException("O saldo de pontos de status não pode ser negativo.");
+            }
+        }
         sessao.restaurarFases(dados);
         for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
             if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
