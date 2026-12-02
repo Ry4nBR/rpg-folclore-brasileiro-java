@@ -11,9 +11,11 @@ import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.componentes.ConfirmacaoDeTeleporte;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -34,6 +36,7 @@ public final class TelaExploracao implements Tela {
     private final Shape gradeDeDepuracao;
     private final DefinicaoMapa mapa;
     private final Consumer<RegiaoDeInteracao> interagir;
+    private ConfirmacaoDeTeleporte confirmacao;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this(catalogo, sessao, estado, regiao -> {});
@@ -83,6 +86,18 @@ public final class TelaExploracao implements Tela {
         return estado;
     }
 
+    public void mostrarConfirmacao(String destino, Consumer<Boolean> responder) {
+        Rectangle areaMapa = projecao.area().getBounds();
+        int largura = Math.min(areaMapa.width - 24, 470);
+        int altura = 104;
+        var area = new Rectangle(areaMapa.x + (areaMapa.width - largura) / 2,
+                areaMapa.y + areaMapa.height - altura - 16, largura, altura);
+        confirmacao = new ConfirmacaoDeTeleporte(area, destino, sim -> {
+            confirmacao = null;
+            responder.accept(sim);
+        });
+    }
+
     @Override
     public void atualizar() {
         long agora = System.nanoTime();
@@ -116,6 +131,9 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
+        if (confirmacao != null) {
+            confirmacao.desenhar(g);
+        }
     }
 
     @Override
@@ -128,6 +146,10 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        if (confirmacao != null) {
+            confirmacao.aoPressionarTecla(codigo);
+            return;
+        }
         if (entrada.pressionar(codigo)) {
             mapa.regiaoEm(estado.x(), estado.y()).ifPresent(interagir);
         }
