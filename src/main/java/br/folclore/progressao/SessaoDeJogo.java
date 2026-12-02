@@ -373,6 +373,7 @@ public class SessaoDeJogo {
         sessao.progressoDeArenas.validarRestauro(ginasiosSalvos, sessao.pontosDeStatus);
         sessao.restaurarInventario(dados);
         if (!elencoSalvo) {
+            sessao.restaurarIniciaisDesbloqueados();
             for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
                 if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
                     sessao.desbloquearAdversarios(CatalogoDeGinasios.criarArena(arena, Dificuldade.FACIL));
@@ -380,6 +381,18 @@ public class SessaoDeJogo {
             }
         }
         return sessao;
+    }
+
+    private void restaurarIniciaisDesbloqueados() {
+        int totalEsperado = Math.min(3, 1 + ginasiosVencidos);
+        long disponiveis = elenco.idsDisponiveis().stream().filter(CatalogoDeHerois::inicial).count();
+        for (Personagem inicial : CatalogoDeHerois.criarTodos()) {
+            String id = CatalogoDePersonagens.idDe(inicial);
+            if (disponiveis < totalEsperado && elenco.aliado(id).isEmpty()) {
+                elenco.registrar(inicial);
+                disponiveis++;
+            }
+        }
     }
 
     private void restaurarInventario(Map<String, String> dados) {

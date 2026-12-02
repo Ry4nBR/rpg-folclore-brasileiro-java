@@ -44,8 +44,12 @@ public final class GerenciadorDeSave {
     }
 
     public static Optional<Map<String, String>> carregar() {
+        return carregar(Path.of(ARQUIVO));
+    }
+
+    public static Optional<Map<String, String>> carregar(Path caminho) {
+        Objects.requireNonNull(caminho, "O caminho do save é obrigatório.");
         try {
-            Path caminho = Path.of(ARQUIVO);
             if (!Files.exists(caminho)) {
                 return Optional.empty();
             }

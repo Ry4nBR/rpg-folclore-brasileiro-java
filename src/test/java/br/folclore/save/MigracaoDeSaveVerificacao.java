@@ -2,15 +2,51 @@ package br.folclore.save;
 
 import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
+import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.SessaoDeJogo;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public final class MigracaoDeSaveVerificacao {
     private MigracaoDeSaveVerificacao() {}
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         verificarExperiencia();
         verificarEquipamentos();
-        System.out.println("Níveis, saldo de XP e atributos preservados ao carregar.");
+        verificarSaveLegado();
+        System.out.println("Save legado, níveis, atributos e amuletos verificados.");
+    }
+
+    private static void verificarSaveLegado() throws IOException {
+        Path exemplo = Path.of(System.getProperty("folclore.teste.raiz", "."), "saves", "save1.properties");
+        Path copia = Files.createTempFile("folclore-save-legado-", ".properties");
+        try {
+            Files.copy(exemplo, copia, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            var legado = GerenciadorDeSave.carregar(copia).orElseThrow();
+            conferir("1".equals(legado.get("versao_save")), "Versão da fixture");
+            for (int concluidas = 0; concluidas <= 3; concluidas++) {
+                legado.put("ginasios_vencidos", Integer.toString(concluidas));
+                var sessao = SessaoDeJogo.restaurar(legado);
+                var titular = sessao.getEquipe().getTitular();
+                conferir(sessao.avatarId().equals("negrinho_do_pastoreio"), "Avatar do v1");
+                conferir(titular.getXp() == 20 && titular.getAtaque() == 10 && titular.getDefesa() == 4
+                        && titular.getVelocidade() == 9 && titular.getPvMaximo() == 45,
+                        "Atributos e XP do v1");
+                conferir(titular.progressaoDeNivel().nivel() == 1 && titular.amuletoEquipado().isEmpty(),
+                        "Nível e slot iniciais");
+                conferir(sessao.moedas() == 0 && sessao.pontosDeStatus() == 0
+                        && sessao.inventario().quantidades().isEmpty(), "Economia inicial");
+                conferir(sessao.elenco().idsDisponiveis().size() == Math.min(3, 1 + concluidas) + 3 * concluidas,
+                        "Elenco inferido pelas conclusões");
+                for (int arena = 0; arena < 3; arena++) {
+                    conferir(sessao.progressoDeArenas().liberada(arena, Dificuldade.MEDIO) == (arena < concluidas),
+                            "Liberação de dificuldade do v1");
+                }
+            }
+        } finally {
+            Files.deleteIfExists(copia);
+        }
     }
 
     private static void verificarEquipamentos() {
