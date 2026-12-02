@@ -31,6 +31,10 @@ public final class ConfirmacaoDeTeleporte {
             case KeyEvent.VK_LEFT, KeyEvent.VK_UP -> selecionar(true);
             case KeyEvent.VK_RIGHT, KeyEvent.VK_DOWN -> selecionar(false);
             case KeyEvent.VK_ENTER -> responder();
+            case KeyEvent.VK_ESCAPE -> {
+                sim = false;
+                responder();
+            }
             default -> { }
         }
     }
