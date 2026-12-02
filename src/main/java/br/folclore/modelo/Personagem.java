@@ -32,6 +32,7 @@ public abstract class Personagem {
     private int defesa;
     private int velocidade;
     private int xp;
+    private ProgressaoDeNivel progressaoDeNivel = new ProgressaoDeNivel(0);
     private int slotsDeHabilidade = MAX_SLOTS;
 
     protected Personagem(String nome, Tipo tipo, int pvMaximo, int ataque, int defesa, int velocidade) {
@@ -190,6 +191,10 @@ public abstract class Personagem {
 
     public int getXp() {
         return xp;
+    }
+
+    public ProgressaoDeNivel progressaoDeNivel() {
+        return progressaoDeNivel;
     }
 
     public void ganharExperiencia(int quantidade) {
