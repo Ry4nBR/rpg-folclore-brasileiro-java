@@ -52,8 +52,9 @@ public final class EntradaESaveNaClareiraVerificacao {
     }
 
     private static void verificarContinuarV1(Path arquivo) throws Exception {
-        Path exemplo = Path.of(System.getProperty("folclore.teste.raiz", "."), "saves", "save1.properties");
-        Files.copy(exemplo, arquivo, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        try (var exemplo = EntradaESaveNaClareiraVerificacao.class.getResourceAsStream("/saves/save-v1.properties")) {
+            Files.copy(exemplo, arquivo, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
         var gerenciador = menu(arquivo);
         gerenciador.aoClicar(480, 338);
         var tela = clareira(gerenciador, "negrinho_do_pastoreio");

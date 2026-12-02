@@ -47,10 +47,11 @@ public final class MigracaoDeSaveVerificacao {
     }
 
     private static void verificarSaveLegado() throws IOException {
-        Path exemplo = Path.of(System.getProperty("folclore.teste.raiz", "."), "saves", "save1.properties");
         Path copia = Files.createTempFile("folclore-save-legado-", ".properties");
         try {
-            Files.copy(exemplo, copia, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            try (var exemplo = MigracaoDeSaveVerificacao.class.getResourceAsStream("/saves/save-v1.properties")) {
+                Files.copy(exemplo, copia, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             var legado = GerenciadorDeSave.carregar(copia).orElseThrow();
             conferir("1".equals(legado.get("versao_save")), "Versão da fixture");
             for (int concluidas = 0; concluidas <= 3; concluidas++) {
