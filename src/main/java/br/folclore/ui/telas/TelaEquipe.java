@@ -31,16 +31,17 @@ public class TelaEquipe implements Tela {
     private final Botao botaoRemover;
     private final Botao botaoAdicionar;
     private final Botao botaoRevigorar;
+    private final Botao botaoPoderes;
     private boolean focoNaReserva;
     private int ativoSelecionado;
     private int reservaSelecionada;
     private String mensagem = "";
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
+        this(gerenciador, sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
     }
 
-    public TelaEquipe(SessaoDeJogo sessao, Runnable voltar) {
+    public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, Runnable voltar) {
         this.sessao = sessao;
         this.voltar = voltar;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
@@ -48,6 +49,8 @@ public class TelaEquipe implements Tela {
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
         botaoAdicionar = new Botao(541, 475, 171, 40, "Adicionar", this::adicionar);
         botaoRevigorar = new Botao(729, 475, 196, 40, "Revigorar equipe", this::revigorar);
+        botaoPoderes = new Botao(776, 25, 149, 40, "Poderes", () -> gerenciador.trocarPara(
+                new TelaPoderes(sessao, () -> gerenciador.trocarPara(this))));
     }
 
     private void revigorar() {
@@ -124,6 +127,7 @@ public class TelaEquipe implements Tela {
         botaoRemover.desenhar(g);
         botaoAdicionar.desenhar(g);
         botaoRevigorar.desenhar(g);
+        botaoPoderes.desenhar(g);
     }
 
     private void desenharAtivos(Graphics2D g) {
@@ -186,6 +190,7 @@ public class TelaEquipe implements Tela {
         botaoRemover.clicar(x, y);
         botaoAdicionar.clicar(x, y);
         botaoRevigorar.clicar(x, y);
+        botaoPoderes.clicar(x, y);
     }
 
     @Override
@@ -195,6 +200,7 @@ public class TelaEquipe implements Tela {
         botaoRemover.atualizarHover(x, y);
         botaoAdicionar.atualizarHover(x, y);
         botaoRevigorar.atualizarHover(x, y);
+        botaoPoderes.atualizarHover(x, y);
     }
 
     @Override
