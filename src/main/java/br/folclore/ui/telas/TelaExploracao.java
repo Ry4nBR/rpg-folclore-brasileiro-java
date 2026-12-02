@@ -166,7 +166,8 @@ public final class TelaExploracao implements Tela {
             return;
         }
         var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
-                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira, this::mostrarAviso);
+                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira,
+                this::retomarExploracao, this::mostrarAviso);
         if (!fluxo.desafiarNpc(this, npc)) {
             mostrarAviso("Este desafio ainda não está disponível.");
         }

@@ -22,6 +22,7 @@ public final class FluxoDeGinasio {
     private final Runnable voltarAoGinasio;
     private final Runnable voltarAoSpawn;
     private final Runnable voltarAposDerrota;
+    private final Runnable aposCreditos;
     private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
@@ -37,12 +38,20 @@ public final class FluxoDeGinasio {
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
                          Consumer<String> avisar) {
+        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota,
+                () -> gerenciador.trocarPara(new br.folclore.ui.telas.TelaInicial(gerenciador)), avisar);
+    }
+
+    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
+                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
+                         Runnable aposCreditos, Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
         this.voltarAoGinasio = voltarAoGinasio;
         this.voltarAoSpawn = voltarAoSpawn;
         this.voltarAposDerrota = voltarAposDerrota;
+        this.aposCreditos = aposCreditos;
         this.avisar = avisar;
     }
 
@@ -126,7 +135,7 @@ public final class FluxoDeGinasio {
     private void aposDialogoDeGinasio(Tela telaDeFundo, Dificuldade modo) {
         if (modo == Dificuldade.FACIL && indiceGinasio == 2 && sessao.jogoConcluido()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo, Roteiro.desfecho(),
-                    () -> gerenciador.trocarPara(new TelaCreditos(gerenciador))));
+                    () -> gerenciador.trocarPara(new TelaCreditos(aposCreditos))));
         } else {
             voltarAoSpawn.run();
         }
