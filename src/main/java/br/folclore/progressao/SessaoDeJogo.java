@@ -209,10 +209,6 @@ public class SessaoDeJogo {
         };
     }
 
-    public void entrarNoGinasio(int indice) {
-        visitarArena(indice);
-    }
-
     public void visitarArena(int indice) {
         if (!portaLiberada(indice)) {
             throw new IllegalStateException(motivoPortaTrancada(indice));

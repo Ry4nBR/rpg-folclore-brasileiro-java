@@ -4,16 +4,15 @@ import br.folclore.batalha.Batalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.exploracao.NpcDeMapa;
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.SessaoDeJogo;
-import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.telas.Tela;
 import br.folclore.ui.telas.TelaBatalha;
 import br.folclore.ui.telas.TelaCreditos;
 import br.folclore.ui.telas.TelaDerrota;
 import br.folclore.ui.telas.TelaDialogo;
-import br.folclore.ui.telas.TelaInicial;
 import br.folclore.ui.telas.TelaVitoria;
 import java.util.function.Consumer;
 
@@ -21,63 +20,27 @@ public final class FluxoDeGinasio {
     private final GerenciadorDeTelas gerenciador;
     private final SessaoDeJogo sessao;
     private final int indiceGinasio;
-    private final Runnable voltarAoGinasio;
-    private final Runnable voltarAoSpawn;
+    private final Runnable retomarExploracao;
     private final Runnable voltarAposDerrota;
-    private final Runnable aposCreditos;
     private final CheckpointDaClareira checkpoint;
     private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
-                         Runnable voltarAoGinasio, Runnable voltarAoSpawn) {
-        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, mensagem -> {});
-    }
-
-    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
-                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Consumer<String> avisar) {
-        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAoSpawn, avisar);
-    }
-
-    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
-                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
-                         Consumer<String> avisar) {
-        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota,
-                () -> gerenciador.trocarPara(new TelaInicial(gerenciador)), avisar);
-    }
-
-    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
-                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
-                         Runnable aposCreditos, Consumer<String> avisar) {
-        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota, aposCreditos,
-                null, avisar);
-    }
-
-    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
-                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
-                         Runnable aposCreditos, CheckpointDaClareira checkpoint, Consumer<String> avisar) {
+                         Runnable retomarExploracao, Runnable voltarAposDerrota,
+                         CheckpointDaClareira checkpoint, Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
-        this.voltarAoGinasio = voltarAoGinasio;
-        this.voltarAoSpawn = voltarAoSpawn;
+        this.retomarExploracao = retomarExploracao;
         this.voltarAposDerrota = voltarAposDerrota;
-        this.aposCreditos = aposCreditos;
         this.checkpoint = checkpoint;
         this.avisar = avisar;
-    }
-
-    public void desafiar(Tela telaDeFundo) {
-        Personagem oponente = sessao.getProximoEncontro();
-        if (oponente == null) {
-            return;
-        }
-        abrirDesafio(telaDeFundo, oponente, false);
     }
 
     public boolean desafiarNpc(Tela telaDeFundo, NpcDeMapa npc) {
         Personagem oponente = sessao.getProximoEncontro();
         if (oponente == null || sessao.getEncontrosVencidos() != npc.indiceEncontro()
-                || !npc.id().equals(NormalizadorDeNomes.paraId(oponente.getNome()))) {
+                || !npc.id().equals(CatalogoDePersonagens.idDe(oponente))) {
             return false;
         }
         abrirDesafio(telaDeFundo, oponente, false);
@@ -90,7 +53,7 @@ public final class FluxoDeGinasio {
             return;
         }
         Personagem oponente = sessao.criarOponenteDeRevanche(indiceGinasio, npc.indiceEncontro());
-        if (npc.id().equals(NormalizadorDeNomes.paraId(oponente.getNome()))) {
+        if (npc.id().equals(CatalogoDePersonagens.idDe(oponente))) {
             abrirDesafio(telaDeFundo, oponente, true);
         }
     }
@@ -111,7 +74,7 @@ public final class FluxoDeGinasio {
 
     private void iniciarBatalha(Personagem oponente, Tela telaDeFundo, boolean revanche) {
         if (!sessao.getEquipe().titularConsciente()) {
-            voltarAoGinasio.run();
+            retomarExploracao.run();
             avisarTitularInconsciente();
             return;
         }
@@ -135,7 +98,7 @@ public final class FluxoDeGinasio {
                 gerenciador.trocarPara(new TelaVitoria(gerenciador, batalha,
                         () -> continuarAposVitoria(telaDeFundo, batalha, modo)));
             }
-            case FUGA -> voltarAoGinasio.run();
+            case FUGA -> retomarExploracao.run();
             case DERROTA -> {
                 if (batalha.isRevanche() && batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)) {
                     sessao.getEquipe().revigorarTodos();
@@ -154,7 +117,7 @@ public final class FluxoDeGinasio {
     private void continuarAposVitoria(Tela telaDeFundo, Batalha batalha, Dificuldade modo) {
         if (batalha.isRevanche()) {
             boolean creditou = sessao.creditarVitoria(batalha);
-            voltarAoGinasio.run();
+            retomarExploracao.run();
             if (creditou && !salvarCheckpoint()) {
                 avisar.accept("Falha ao salvar as recompensas.");
             }
@@ -162,7 +125,7 @@ public final class FluxoDeGinasio {
         }
         if (batalha.vencedor() == null || batalha.getInimigo() != sessao.getProximoEncontro()
                 || modo != sessao.dificuldadeDaTentativa()) {
-            voltarAoGinasio.run();
+            retomarExploracao.run();
             return;
         }
         boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha);
@@ -175,7 +138,7 @@ public final class FluxoDeGinasio {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
-            voltarAoGinasio.run();
+            retomarExploracao.run();
             if (!salvo) {
                 avisar.accept("Falha ao salvar as recompensas.");
             }
@@ -189,9 +152,9 @@ public final class FluxoDeGinasio {
     private void aposDialogoDeGinasio(Tela telaDeFundo, Dificuldade modo) {
         if (modo == Dificuldade.FACIL && indiceGinasio == 2 && sessao.jogoConcluido()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo, Roteiro.desfecho(),
-                    () -> gerenciador.trocarPara(new TelaCreditos(aposCreditos))));
+                    () -> gerenciador.trocarPara(new TelaCreditos(retomarExploracao))));
         } else {
-            voltarAoSpawn.run();
+            retomarExploracao.run();
         }
     }
 }

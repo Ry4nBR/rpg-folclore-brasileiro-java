@@ -190,8 +190,7 @@ public final class TelaExploracao implements Tela {
     private void conversarNaArena(NpcDeMapa npc) {
         int fase = sessao.getEncontrosVencidos();
         var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
-                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira,
-                this::retomarExploracao, checkpoint, this::mostrarAviso);
+                this::retomarExploracao, this::recuperarNaClareira, checkpoint, this::mostrarAviso);
         if (npc.indiceEncontro() < fase) {
             if (sessao.podeDisputarRevanche(mapa.indiceArena())) {
                 perguntar("Deseja enfrentar este adversário em uma revanche?", sim -> {
