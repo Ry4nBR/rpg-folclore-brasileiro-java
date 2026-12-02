@@ -4,6 +4,7 @@ import br.folclore.batalha.Batalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.Roteiro;
 import br.folclore.ui.componentes.Botao;
@@ -31,7 +32,7 @@ public class TelaGinasio implements Tela {
                 : indiceGinasio == 1
                         ? CarregadorDeImagens.carregar("/fundos/ginasio_planta.png")
                         : indiceGinasio == 2
-                                ? CarregadorDeImagens.carregar("/fundos/ginasio_agua.png")
+                                ? CarregadorDeImagens.carregar("/mapas/arena_agua.png")
                                 : null;
         String rotuloDesafio = sessao.getEncontrosVencidos() == 2
                 ? "Enfrentar o Chefe"
@@ -48,7 +49,10 @@ public class TelaGinasio implements Tela {
     @Override
     public void desenhar(Graphics2D g) {
         if (fundo != null) {
-            g.drawImage(fundo, 0, 0, null);
+            int altura = ConfiguracoesUi.ALTURA;
+            int largura = fundo.getWidth() * altura / fundo.getHeight();
+            int esquerda = (ConfiguracoesUi.LARGURA - largura) / 2;
+            g.drawImage(fundo, esquerda, 0, largura, altura, null);
         }
         if (sessao.getGinasioAtual() != null) {
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 36));
