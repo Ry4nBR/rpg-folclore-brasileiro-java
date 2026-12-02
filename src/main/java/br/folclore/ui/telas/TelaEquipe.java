@@ -50,10 +50,6 @@ public class TelaEquipe implements Tela {
     private int reservaSelecionada;
     private String mensagem = "";
 
-    public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this(gerenciador, sessao, null, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
-    }
-
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar) {
         this(gerenciador, sessao, estado, voltar, estado == null ? null : new CheckpointDaClareira(sessao));
     }

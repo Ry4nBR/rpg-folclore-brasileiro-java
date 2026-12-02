@@ -4,7 +4,6 @@ import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.modelo.Atributo;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
-import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
@@ -32,26 +31,16 @@ public class TelaMelhoriaDeAtributos implements Tela {
     private final CheckpointDaClareira checkpoint;
     private String mensagemNotificacao;
 
-    public TelaMelhoriaDeAtributos(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)),
-                "/fundos/spawn_medico.png", null);
-    }
-
     public TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar) {
         this(sessao, voltar, null);
     }
 
     public TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
-        this(sessao, voltar, "/fundos/menu_clareira.png", checkpoint);
-    }
-
-    private TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar, String imagem,
-                                    CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
         this.checkpoint = checkpoint;
         selecionado = sessao.getEquipe().getMembros().indexOf(sessao.getEquipe().getTitular());
-        fundo = CarregadorDeImagens.carregar(imagem);
+        fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
         botaoPv = new Botao(600, 185, 180, 40, "+ PV", () -> melhorar(Atributo.PV, "PV"));
         botaoAtaque = new Botao(600, 235, 180, 40, "+ Ataque", () -> melhorar(Atributo.ATAQUE, "Ataque"));
         botaoDefesa = new Botao(600, 285, 180, 40, "+ Defesa", () -> melhorar(Atributo.DEFESA, "Defesa"));

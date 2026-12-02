@@ -32,12 +32,12 @@ public class TelaGinasio implements Tela {
                 ? "Enfrentar o Chefe"
                 : "Desafiar";
         Runnable voltarAoGinasio = () -> gerenciador.trocarPara(new TelaGinasio(gerenciador, sessao, indiceGinasio));
-        Runnable voltarAoSpawn = () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
+        Runnable voltarAoMenu = () -> gerenciador.trocarPara(new TelaInicial(gerenciador));
         FluxoDeGinasio fluxo = new FluxoDeGinasio(gerenciador, sessao, indiceGinasio,
-                voltarAoGinasio, voltarAoSpawn, mensagem -> aviso = mensagem);
+                voltarAoGinasio, voltarAoMenu, mensagem -> aviso = mensagem);
         botaoDesafiar = new Botao(380, 400, 200, 50, rotuloDesafio, () -> fluxo.desafiar(this));
-        botaoSpawnMedico = new Botao(40, 460, 200, 40, "Spawn Médico",
-                voltarAoSpawn);
+        botaoSpawnMedico = new Botao(40, 460, 200, 40, "Voltar ao menu",
+                voltarAoMenu);
     }
 
     @Override

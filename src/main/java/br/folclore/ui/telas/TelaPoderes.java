@@ -4,7 +4,6 @@ import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
-import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.Color;
@@ -29,20 +28,11 @@ public class TelaPoderes implements Tela {
     private int indiceEquipadoSelecionado = -1;
     private String mensagemNotificacao;
 
-    public TelaPoderes(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)),
-                "/fundos/spawn_medico.png", null);
-    }
-
     public TelaPoderes(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
-        this(sessao, voltar, "/fundos/menu_clareira.png", checkpoint);
-    }
-
-    private TelaPoderes(SessaoDeJogo sessao, Runnable voltar, String imagem, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
         this.checkpoint = checkpoint;
-        fundo = CarregadorDeImagens.carregar(imagem);
+        fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
         botaoEquipar = new Botao(700, 440, 180, 40, "Equipar", this::equiparPoder);
         botaoVoltar = new Botao(40, 465, 180, 40, "Voltar", voltar);
         atualizar();
