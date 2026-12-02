@@ -2,8 +2,10 @@ package br.folclore.ui;
 
 import br.folclore.batalha.Batalha;
 import br.folclore.batalha.ResultadoBatalha;
+import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.telas.Tela;
 import br.folclore.ui.telas.TelaBatalha;
 import br.folclore.ui.telas.TelaCreditos;
@@ -32,6 +34,20 @@ public final class FluxoDeGinasio {
         if (oponente == null) {
             return;
         }
+        abrirDesafio(telaDeFundo, oponente);
+    }
+
+    public boolean desafiarNpc(Tela telaDeFundo, NpcDeMapa npc) {
+        Personagem oponente = sessao.getProximoEncontro();
+        if (oponente == null || sessao.getEncontrosVencidos() != npc.indiceEncontro()
+                || !npc.id().equals(NormalizadorDeNomes.paraId(oponente.getNome()))) {
+            return false;
+        }
+        abrirDesafio(telaDeFundo, oponente);
+        return true;
+    }
+
+    private void abrirDesafio(Tela telaDeFundo, Personagem oponente) {
         Runnable iniciar = () -> iniciarBatalha(oponente, telaDeFundo);
         if (oponente.ehChefe()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,

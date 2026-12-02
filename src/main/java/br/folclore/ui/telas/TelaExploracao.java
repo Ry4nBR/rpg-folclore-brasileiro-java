@@ -14,6 +14,8 @@ import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.exploracao.TransicaoDeMapa;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.FluxoDeGinasio;
+import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoDeTeleporte;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
@@ -44,6 +46,7 @@ public final class TelaExploracao implements Tela {
     private List<NpcDeMapa> npcs;
     private final CatalogoDeMapas catalogo;
     private final TransicaoDeMapa transicao;
+    private final GerenciadorDeTelas gerenciador;
     private final Consumer<RegiaoDeInteracao> interagir;
     private ConfirmacaoDeTeleporte confirmacao;
     private CaixaDeTexto aviso;
@@ -55,9 +58,20 @@ public final class TelaExploracao implements Tela {
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                           Consumer<RegiaoDeInteracao> interagir) {
+        this(catalogo, sessao, estado, null, interagir);
+    }
+
+    public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
+                          GerenciadorDeTelas gerenciador) {
+        this(catalogo, sessao, estado, gerenciador, regiao -> {});
+    }
+
+    private TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
+                           GerenciadorDeTelas gerenciador, Consumer<RegiaoDeInteracao> interagir) {
         this.sessao = sessao;
         this.estado = estado;
         this.catalogo = catalogo;
+        this.gerenciador = gerenciador;
         transicao = new TransicaoDeMapa(catalogo);
         this.interagir = interagir;
         String mapaId = estado.mapaId();
@@ -134,8 +148,27 @@ public final class TelaExploracao implements Tela {
         var portal = catalogo.portal(mapa.id(), regiao.id());
         if (regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL && portal.isPresent()) {
             confirmarTeleporte(portal.get());
+        } else if (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC && mapa.indiceArena() >= 0 && gerenciador != null) {
+            npcs.stream().filter(npc -> npc.regiao().equals(regiao)).findFirst().ifPresent(this::conversarNaArena);
         } else {
             interagir.accept(regiao);
+        }
+    }
+
+    private void conversarNaArena(NpcDeMapa npc) {
+        int fase = sessao.getEncontrosVencidos();
+        if (npc.indiceEncontro() < fase) {
+            mostrarAviso("Você já venceu este desafio nesta dificuldade.");
+            return;
+        }
+        if (npc.indiceEncontro() > fase) {
+            mostrarAviso("Vença o desafio anterior para enfrentar este adversário.");
+            return;
+        }
+        Runnable voltar = () -> gerenciador.trocarPara(this);
+        var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(), voltar, voltar);
+        if (!fluxo.desafiarNpc(this, npc)) {
+            mostrarAviso("Este desafio ainda não está disponível.");
         }
     }
 
