@@ -122,16 +122,11 @@ public class TelaInicial implements Tela {
             return;
         }
 
-        SessaoDeJogo sessao;
         try {
-            sessao = SessaoDeJogo.restaurar(dados.get());
+            entrarNaClareira(SessaoDeJogo.restaurar(dados.get()));
         } catch (IllegalArgumentException e) {
-            System.err.println("Não foi possível restaurar o jogo salvo.");
-            e.printStackTrace(System.err);
             exibirErroDeCarregamento();
-            return;
         }
-        gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
     }
 
     private void iniciarNovoJogo(Personagem personagem) {
