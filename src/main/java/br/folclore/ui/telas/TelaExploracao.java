@@ -1,7 +1,6 @@
 package br.folclore.ui.telas;
 
 import br.folclore.exploracao.CatalogoDeMapas;
-import br.folclore.exploracao.Direcao;
 import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.MovimentoDoAvatar;
@@ -54,7 +53,7 @@ public final class TelaExploracao implements Tela {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         projecao.desenhar(g, imagem);
-        projecao.desenhar(g, folha.repouso(Direcao.SUL), estado.x() - folha.ancoraX(),
+        projecao.desenhar(g, folha.repouso(estado.direcao()), estado.x() - folha.ancoraX(),
                 estado.y() - folha.ancoraY());
     }
 
