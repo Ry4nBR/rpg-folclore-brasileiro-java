@@ -1,6 +1,8 @@
 package br.folclore.ui.telas;
 
+import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -34,8 +36,10 @@ public final class TelaMenuClareira implements Tela {
         }
     }
 
-    public TelaMenuClareira(Runnable voltar) {
+    public TelaMenuClareira(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, Runnable voltar) {
         ligar(Opcao.VOLTAR, voltar);
+        ligar(Opcao.EQUIPE, () -> gerenciador.trocarPara(new TelaEquipe(sessao,
+                () -> gerenciador.trocarPara(this))));
     }
 
     public void ligar(Opcao opcao, Runnable acao) {

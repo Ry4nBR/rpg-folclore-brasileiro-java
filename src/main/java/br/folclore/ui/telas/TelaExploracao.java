@@ -163,7 +163,7 @@ public final class TelaExploracao implements Tela {
     }
 
     private void abrirMenuDaClareira() {
-        gerenciador.trocarPara(new TelaMenuClareira(this::retomarExploracao));
+        gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, this::retomarExploracao));
     }
 
     private void conversarNaArena(NpcDeMapa npc) {

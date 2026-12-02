@@ -36,8 +36,12 @@ public class TelaEquipe implements Tela {
     private String mensagem = "";
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
+        this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
+    }
+
+    public TelaEquipe(SessaoDeJogo sessao, Runnable voltar) {
         this.sessao = sessao;
-        voltar = () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
+        this.voltar = voltar;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
