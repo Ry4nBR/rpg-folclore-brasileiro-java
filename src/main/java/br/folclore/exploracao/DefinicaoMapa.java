@@ -1,10 +1,14 @@
 package br.folclore.exploracao;
 
+import java.util.List;
+import java.util.Optional;
+
 public record DefinicaoMapa(String id, String imagem, int colunas, int linhas, int tamanhoTile,
-                           int colunaInicial, int linhaInicial, Direcao direcaoInicial, int indiceArena) {
+                           int colunaInicial, int linhaInicial, Direcao direcaoInicial, int indiceArena,
+                           List<RegiaoDeInteracao> regioes) {
     public DefinicaoMapa(String id, String imagem, int colunas, int linhas, int tamanhoTile,
                          int colunaInicial, int linhaInicial, Direcao direcaoInicial) {
-        this(id, imagem, colunas, linhas, tamanhoTile, colunaInicial, linhaInicial, direcaoInicial, -1);
+        this(id, imagem, colunas, linhas, tamanhoTile, colunaInicial, linhaInicial, direcaoInicial, -1, List.of());
     }
 
     public DefinicaoMapa {
@@ -24,6 +28,11 @@ public record DefinicaoMapa(String id, String imagem, int colunas, int linhas, i
         if (indiceArena < -1 || indiceArena > 2) {
             throw new IllegalArgumentException("Índice de arena inválido no mapa " + id);
         }
+        regioes = List.copyOf(regioes);
+    }
+
+    public Optional<RegiaoDeInteracao> regiaoEm(double x, double y) {
+        return regioes.stream().filter(regiao -> regiao.contem(x, y)).findFirst();
     }
 
     public int largura() {

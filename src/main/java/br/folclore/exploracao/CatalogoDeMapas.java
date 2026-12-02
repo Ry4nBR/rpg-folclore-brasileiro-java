@@ -73,12 +73,56 @@ public final class CatalogoDeMapas {
             DefinicaoMapa mapa = new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
                     lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
-                    dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1);
-            mascaras.put(mapa.id(), lerColisao(mapa, dados));
+                    dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados));
+            MapaDeColisao colisao = lerColisao(mapa, dados);
+            validarRegioes(mapa, colisao);
+            mascaras.put(mapa.id(), colisao);
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
         }
+    }
+
+    private static List<RegiaoDeInteracao> lerRegioes(Properties dados) {
+        String prefixo = "regiao.";
+        return dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo))
+                .sorted().map(chave -> {
+                    String[] campos = dados.getProperty(chave).split(",", -1);
+                    if (campos.length != 5) {
+                        throw new IllegalArgumentException("Formato inválido em " + chave);
+                    }
+                    return new RegiaoDeInteracao(chave.substring(prefixo.length()),
+                            RegiaoDeInteracao.Tipo.valueOf(campos[0]), Integer.parseInt(campos[1]),
+                            Integer.parseInt(campos[2]), Integer.parseInt(campos[3]), Integer.parseInt(campos[4]));
+                }).toList();
+    }
+
+    private static void validarRegioes(DefinicaoMapa mapa, MapaDeColisao colisao) {
+        List<RegiaoDeInteracao> anteriores = new ArrayList<>();
+        for (RegiaoDeInteracao regiao : mapa.regioes()) {
+            var area = regiao.area();
+            if (area.getMaxX() > mapa.largura() || area.getMaxY() > mapa.altura()) {
+                throw new IllegalArgumentException("Região fora do mapa: " + regiao.id());
+            }
+            if (anteriores.stream().anyMatch(anterior -> area.intersects(anterior.area()))) {
+                throw new IllegalArgumentException("Região sobreposta: " + regiao.id());
+            }
+            if (!temPiso(regiao, colisao)) {
+                throw new IllegalArgumentException("Região sem piso caminhável: " + regiao.id());
+            }
+            anteriores.add(regiao);
+        }
+    }
+
+    private static boolean temPiso(RegiaoDeInteracao regiao, MapaDeColisao colisao) {
+        for (int y = regiao.y(); y < regiao.y() + regiao.altura(); y++) {
+            for (int x = regiao.x(); x < regiao.x() + regiao.largura(); x++) {
+                if (colisao.permite(MovimentoDoAvatar.areaDosPes(x, y))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static MapaDeColisao lerColisao(DefinicaoMapa mapa, Properties dados) {
