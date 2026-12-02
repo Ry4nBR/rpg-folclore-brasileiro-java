@@ -5,7 +5,7 @@ import java.util.Set;
 public final class EstadoExploracao {
     private static final Set<String> AVATARES = Set.of("saci", "lobisomem", "negrinho_do_pastoreio");
 
-    private final DefinicaoMapa mapa;
+    private DefinicaoMapa mapa;
     private final String avatarId;
     private double x;
     private double y;
@@ -50,5 +50,10 @@ public final class EstadoExploracao {
         this.x = x;
         this.y = y;
         this.direcao = direcao;
+    }
+
+    void mudarMapa(DefinicaoMapa mapa, double x, double y, Direcao direcao) {
+        this.mapa = mapa;
+        atualizarPose(x, y, direcao);
     }
 }

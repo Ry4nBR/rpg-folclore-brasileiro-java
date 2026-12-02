@@ -7,10 +7,13 @@ import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.MapaDeColisao;
 import br.folclore.exploracao.MovimentoDoAvatar;
+import br.folclore.exploracao.Portal;
 import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
+import br.folclore.exploracao.TransicaoDeMapa;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoDeTeleporte;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import java.awt.Color;
@@ -26,17 +29,21 @@ public final class TelaExploracao implements Tela {
     private final SessaoDeJogo sessao;
     private final EstadoExploracao estado;
     private final EntradaDeExploracao entrada = new EntradaDeExploracao();
-    private final MovimentoDoAvatar movimento;
+    private MovimentoDoAvatar movimento;
     private long ultimaAtualizacao = System.nanoTime();
-    private final ProjecaoDoMapa projecao;
-    private final BufferedImage imagem;
+    private ProjecaoDoMapa projecao;
+    private BufferedImage imagem;
     private final RepositorioDeSpritesDeExploracao.Folha folha;
     private final AnimacaoDeCaminhada animacao;
-    private final Shape solidosDeDepuracao;
-    private final Shape gradeDeDepuracao;
-    private final DefinicaoMapa mapa;
+    private Shape solidosDeDepuracao;
+    private Shape gradeDeDepuracao;
+    private DefinicaoMapa mapa;
+    private final CatalogoDeMapas catalogo;
+    private final TransicaoDeMapa transicao;
     private final Consumer<RegiaoDeInteracao> interagir;
     private ConfirmacaoDeTeleporte confirmacao;
+    private CaixaDeTexto aviso;
+    private long fimDoAviso;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this(catalogo, sessao, estado, regiao -> {});
@@ -46,15 +53,21 @@ public final class TelaExploracao implements Tela {
                           Consumer<RegiaoDeInteracao> interagir) {
         this.sessao = sessao;
         this.estado = estado;
+        this.catalogo = catalogo;
+        transicao = new TransicaoDeMapa(catalogo);
         this.interagir = interagir;
         String mapaId = estado.mapaId();
-        mapa = catalogo.obter(mapaId);
-        MapaDeColisao colisao = catalogo.colisao(mapaId);
-        movimento = new MovimentoDoAvatar(estado, colisao);
-        projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
-        imagem = catalogo.carregarImagem(mapaId);
         folha = new RepositorioDeSpritesDeExploracao().obter(estado.avatarId());
         animacao = new AnimacaoDeCaminhada(folha);
+        montarCenario(catalogo.obter(mapaId), catalogo.carregarImagem(mapaId));
+    }
+
+    private void montarCenario(DefinicaoMapa mapa, BufferedImage imagem) {
+        MapaDeColisao colisao = catalogo.colisao(mapa.id());
+        this.mapa = mapa;
+        this.imagem = imagem;
+        movimento = new MovimentoDoAvatar(estado, colisao);
+        projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         if (Boolean.getBoolean("folclore.exploracao.debug")) {
             Path2D solidos = new Path2D.Double();
             colisao.paraCadaTrechoSolido(trecho -> solidos.append(trecho, false));
@@ -89,14 +102,54 @@ public final class TelaExploracao implements Tela {
     public void mostrarConfirmacao(String destino, Consumer<Boolean> responder) {
         entrada.suspender();
         animacao.parar();
+        aviso = null;
+        confirmacao = new ConfirmacaoDeTeleporte(areaDaCaixa(), destino, sim -> {
+            confirmacao = null;
+            responder.accept(sim);
+        });
+    }
+
+    private Rectangle areaDaCaixa() {
         Rectangle areaMapa = projecao.area().getBounds();
         int largura = Math.min(areaMapa.width - 24, 470);
         int altura = 104;
-        var area = new Rectangle(areaMapa.x + (areaMapa.width - largura) / 2,
+        return new Rectangle(areaMapa.x + (areaMapa.width - largura) / 2,
                 areaMapa.y + areaMapa.height - altura - 16, largura, altura);
-        confirmacao = new ConfirmacaoDeTeleporte(area, destino, sim -> {
-            confirmacao = null;
-            responder.accept(sim);
+    }
+
+    private void mostrarAviso(String mensagem) {
+        Rectangle area = areaDaCaixa();
+        aviso = new CaixaDeTexto(area.x, area.y, area.width, area.height);
+        aviso.definirTexto(mensagem);
+        aviso.completar();
+        fimDoAviso = System.nanoTime() + 4_000_000_000L;
+    }
+
+    private void interagirCom(RegiaoDeInteracao regiao) {
+        var portal = catalogo.portal(mapa.id(), regiao.id());
+        if (regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL && portal.isPresent()) {
+            confirmarTeleporte(portal.get());
+        } else {
+            interagir.accept(regiao);
+        }
+    }
+
+    private void confirmarTeleporte(Portal portal) {
+        String destino = switch (portal.destino()) {
+            case "arena_fogo" -> "Arena de Fogo";
+            case "arena_planta" -> "Arena de Planta";
+            case "arena_agua" -> "Arena de Água";
+            case "clareira_inicial" -> "Clareira";
+            default -> portal.destino();
+        };
+        mostrarConfirmacao(destino, sim -> {
+            if (sim) {
+                try {
+                    transicao.efetivar(estado, portal, this::montarCenario);
+                } catch (IllegalArgumentException e) {
+                    mostrarAviso("Não foi possível viajar para " + destino + ". Tente novamente.");
+                }
+            }
         });
     }
 
@@ -105,6 +158,9 @@ public final class TelaExploracao implements Tela {
         long agora = System.nanoTime();
         double segundos = (agora - ultimaAtualizacao) / 1_000_000_000.0;
         ultimaAtualizacao = agora;
+        if (aviso != null && agora - fimDoAviso >= 0) {
+            aviso = null;
+        }
         if (confirmacao != null) {
             return;
         }
@@ -139,6 +195,9 @@ public final class TelaExploracao implements Tela {
         if (confirmacao != null) {
             confirmacao.desenhar(g);
         }
+        if (aviso != null) {
+            aviso.desenhar(g);
+        }
     }
 
     @Override
@@ -158,7 +217,7 @@ public final class TelaExploracao implements Tela {
             return;
         }
         if (entrada.pressionar(codigo)) {
-            mapa.regiaoEm(estado.x(), estado.y()).ifPresent(interagir);
+            mapa.regiaoEm(estado.x(), estado.y()).ifPresent(this::interagirCom);
         }
     }
 
