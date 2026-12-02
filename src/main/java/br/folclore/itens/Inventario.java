@@ -6,20 +6,20 @@ import java.util.Map;
 public final class Inventario {
     private final Map<String, Integer> quantidades = new LinkedHashMap<>();
 
-    public int quantidade(String id) {
+    public synchronized int quantidade(String id) {
         return quantidades.getOrDefault(id, 0);
     }
 
-    public Map<String, Integer> quantidades() {
+    public synchronized Map<String, Integer> quantidades() {
         return Map.copyOf(quantidades);
     }
 
-    public void adicionar(String id, int unidades) {
+    public synchronized void adicionar(String id, int unidades) {
         validar(id, unidades);
         quantidades.put(id, Math.addExact(quantidade(id), unidades));
     }
 
-    public boolean retirar(String id, int unidades) {
+    public synchronized boolean retirar(String id, int unidades) {
         validar(id, unidades);
         int anterior = quantidade(id);
         if (anterior < unidades) {
@@ -29,6 +29,31 @@ public final class Inventario {
             quantidades.remove(id);
         } else {
             quantidades.put(id, anterior - unidades);
+        }
+        return true;
+    }
+
+    public synchronized boolean trocarUnidade(String retirarId, String devolverId) {
+        if (java.util.Objects.equals(retirarId, devolverId)) {
+            return false;
+        }
+        if (retirarId != null) {
+            validar(retirarId, 1);
+            if (quantidade(retirarId) == 0) {
+                return false;
+            }
+        }
+        if (devolverId != null) {
+            validar(devolverId, 1);
+            if (quantidade(devolverId) == Integer.MAX_VALUE) {
+                return false;
+            }
+        }
+        if (retirarId != null) {
+            retirar(retirarId, 1);
+        }
+        if (devolverId != null) {
+            adicionar(devolverId, 1);
         }
         return true;
     }

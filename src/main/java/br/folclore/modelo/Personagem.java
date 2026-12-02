@@ -2,6 +2,7 @@ package br.folclore.modelo;
 
 import br.folclore.habilidades.Habilidade;
 import br.folclore.habilidades.ResultadoAcao;
+import br.folclore.itens.Amuleto;
 import br.folclore.progressao.CatalogoDePoderes;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -33,6 +35,7 @@ public abstract class Personagem {
     private int velocidade;
     private int xp;
     private ProgressaoDeNivel progressaoDeNivel = new ProgressaoDeNivel(0);
+    private Amuleto amuleto;
     private int slotsDeHabilidade = MAX_SLOTS;
 
     protected Personagem(String nome, Tipo tipo, int pvMaximo, int ataque, int defesa, int velocidade) {
@@ -195,6 +198,14 @@ public abstract class Personagem {
 
     public ProgressaoDeNivel progressaoDeNivel() {
         return progressaoDeNivel;
+    }
+
+    public Optional<Amuleto> amuletoEquipado() {
+        return Optional.ofNullable(amuleto);
+    }
+
+    public void definirAmuleto(Amuleto amuleto) {
+        this.amuleto = amuleto;
     }
 
     public void ganharExperiencia(int quantidade) {

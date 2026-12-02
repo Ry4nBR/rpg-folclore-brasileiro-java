@@ -2,6 +2,8 @@ package br.folclore.progressao;
 
 import br.folclore.batalha.Batalha;
 import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.itens.Amuleto;
+import br.folclore.itens.CatalogoDeAmuletos;
 import br.folclore.itens.CatalogoDePocoes;
 import br.folclore.itens.Inventario;
 import br.folclore.itens.Loja;
@@ -20,6 +22,7 @@ import java.util.random.RandomGenerator;
 public class SessaoDeJogo {
     private static final int TOTAL_ARENAS = 3;
     private static final CatalogoDePocoes POCOES = new CatalogoDePocoes();
+    private static final CatalogoDeAmuletos AMULETOS = new CatalogoDeAmuletos();
     private static final TabelaDeItensDeOponente ITENS_DOS_OPONENTES = new TabelaDeItensDeOponente(POCOES);
     private static final Loja LOJA_DA_CUCA = new Loja(POCOES);
     private final Equipe equipe;
@@ -74,6 +77,30 @@ public class SessaoDeJogo {
 
     public Inventario inventario() {
         return inventario;
+    }
+
+    public synchronized boolean equiparAmuleto(String aliadoId, String amuletoId) {
+        var aliado = elenco.aliado(aliadoId).orElse(null);
+        var novo = AMULETOS.buscar(amuletoId).orElse(null);
+        if (aliado == null || novo == null) {
+            return false;
+        }
+        String anterior = aliado.amuletoEquipado().map(Amuleto::id).orElse(null);
+        if (!inventario.trocarUnidade(novo.id(), anterior)) {
+            return false;
+        }
+        aliado.definirAmuleto(novo);
+        return true;
+    }
+
+    public synchronized boolean retirarAmuleto(String aliadoId) {
+        var aliado = elenco.aliado(aliadoId).orElse(null);
+        var anterior = aliado == null ? null : aliado.amuletoEquipado().orElse(null);
+        if (anterior == null || !inventario.trocarUnidade(null, anterior.id())) {
+            return false;
+        }
+        aliado.definirAmuleto(null);
+        return true;
     }
 
     public int moedas() {
