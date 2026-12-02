@@ -10,14 +10,27 @@ import javax.imageio.ImageIO;
 public final class CarregadorDeImagens {
 
     private static final Map<String, BufferedImage> CACHE = new HashMap<>();
+    private static final BufferedImage SUBSTITUTA = criarSubstituta();
 
     private CarregadorDeImagens() {
     }
 
     public static synchronized BufferedImage carregar(String caminho) {
+        BufferedImage imagem = carregarDisponivel(caminho);
+        if (imagem != null) {
+            return imagem;
+        }
+        if (!CACHE.containsKey(caminho)) {
+            System.err.println("Imagem nao encontrada: " + caminho);
+            CACHE.put(caminho, SUBSTITUTA);
+        }
+        return SUBSTITUTA;
+    }
+
+    public static synchronized BufferedImage carregarDisponivel(String caminho) {
         BufferedImage imagemCacheada = CACHE.get(caminho);
         if (imagemCacheada != null) {
-            return imagemCacheada;
+            return imagemCacheada == SUBSTITUTA ? null : imagemCacheada;
         }
 
         try (InputStream recurso = CarregadorDeImagens.class.getResourceAsStream(caminho)) {
@@ -32,7 +45,10 @@ public final class CarregadorDeImagens {
             System.err.println("Falha ao carregar imagem: " + caminho);
         }
 
-        System.err.println("Imagem nao encontrada: " + caminho);
+        return null;
+    }
+
+    private static BufferedImage criarSubstituta() {
         BufferedImage substituta = new BufferedImage(32, 32, BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g = substituta.createGraphics();
         try {
@@ -41,7 +57,6 @@ public final class CarregadorDeImagens {
         } finally {
             g.dispose();
         }
-        CACHE.put(caminho, substituta);
         return substituta;
     }
 }

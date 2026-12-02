@@ -1,5 +1,7 @@
 package br.folclore.exploracao;
 
+import br.folclore.ui.componentes.CarregadorDeImagens;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,6 +38,18 @@ public final class CatalogoDeMapas {
             throw new IllegalArgumentException("Mapa desconhecido: " + id);
         }
         return mapa;
+    }
+
+    public BufferedImage carregarImagem(String id) {
+        DefinicaoMapa mapa = obter(id);
+        BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(mapa.imagem());
+        if (imagem == null) {
+            throw new IllegalArgumentException("Imagem ausente ou inválida no mapa " + id + ": " + mapa.imagem());
+        }
+        if ((long) imagem.getWidth() * mapa.altura() != (long) imagem.getHeight() * mapa.largura()) {
+            throw new IllegalArgumentException("Proporção inválida no mapa " + id + ": " + mapa.imagem());
+        }
+        return imagem;
     }
 
     private static DefinicaoMapa carregar(String caminho) {
