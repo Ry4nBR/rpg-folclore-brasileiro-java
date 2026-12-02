@@ -165,11 +165,19 @@ public final class TelaExploracao implements Tela {
             mostrarAviso("Vença o desafio anterior para enfrentar este adversário.");
             return;
         }
-        Runnable voltar = () -> gerenciador.trocarPara(this);
-        var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(), voltar, voltar);
+        var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
+                this::retomarExploracao, this::retomarExploracao);
         if (!fluxo.desafiarNpc(this, npc)) {
             mostrarAviso("Este desafio ainda não está disponível.");
         }
+    }
+
+    private void retomarExploracao() {
+        entrada.limpar();
+        animacao.parar();
+        aviso = null;
+        ultimaAtualizacao = System.nanoTime();
+        gerenciador.trocarPara(this);
     }
 
     private void confirmarTeleporte(Portal portal) {
