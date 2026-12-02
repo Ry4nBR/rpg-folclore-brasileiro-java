@@ -414,6 +414,10 @@ public class Batalha {
         return saque;
     }
 
+    public Saque saque() {
+        return saque;
+    }
+
     public void marcarRecompensaEntregue() {
         recompensaEntregue = true;
     }

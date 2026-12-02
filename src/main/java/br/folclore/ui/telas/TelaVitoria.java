@@ -2,6 +2,10 @@ package br.folclore.ui.telas;
 
 import br.folclore.batalha.Batalha;
 import br.folclore.habilidades.Habilidade;
+import br.folclore.itens.Amuleto;
+import br.folclore.itens.CatalogoDeAmuletos;
+import br.folclore.itens.CatalogoDePocoes;
+import br.folclore.itens.Pocao;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
@@ -12,6 +16,8 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 public class TelaVitoria implements Tela {
+    private static final CatalogoDePocoes POCOES = new CatalogoDePocoes();
+    private static final CatalogoDeAmuletos AMULETOS = new CatalogoDeAmuletos();
     private final GerenciadorDeTelas gerenciador;
     private final Batalha batalha;
     private Runnable aoContinuar;
@@ -43,27 +49,52 @@ public class TelaVitoria implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.drawImage(fundo, 0, 0, null);
+        g.drawImage(fundo, 0, 0, 960, 540, null);
+        g.setColor(new Color(20, 25, 28, 235));
+        g.fillRoundRect(115, 37, 730, 474, 20, 20);
+        g.setColor(new Color(255, 231, 152));
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 38));
+        centralizar(g, "Vitória!", 93);
+
         g.setColor(Color.WHITE);
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
-        String titulo = "Vitória!";
-        FontMetrics metricas = g.getFontMetrics();
-        g.drawString(titulo, (960 - metricas.stringWidth(titulo)) / 2, 180);
-
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
-        String experiencia = batalha.isRevanche() ? "+" + batalha.moedasDaVitoria() + " moedas"
-                : "+" + batalha.getXpDaVitoria() + " XP";
-        metricas = g.getFontMetrics();
-        g.drawString(experiencia, (960 - metricas.stringWidth(experiencia)) / 2, 235);
-
-        if (batalha.liberaPoderNaVitoria() && !batalha.getInimigo().getHabilidades().isEmpty()) {
-            Habilidade habilidade = batalha.getInimigo().getHabilidades().get(0);
-            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-            String poderLiberado = "Novo poder liberado: " + habilidade.getNome();
-            metricas = g.getFontMetrics();
-            g.drawString(poderLiberado, (960 - metricas.stringWidth(poderLiberado)) / 2, 295);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
+        String moedas = "+" + batalha.moedasDaVitoria() + " moedas";
+        centralizar(g, batalha.isRevanche() ? moedas : moedas + "    •    +" + batalha.getXpDaVitoria() + " XP", 132);
+        Batalha.Saque saque = batalha.saque();
+        if (saque != null) {
+            centralizar(g, nomeDoItem(saque.itemId()) + " ×" + saque.quantidade(), 164);
+        }
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
+        String extra = recompensaDeCampanha();
+        if (extra != null) {
+            centralizar(g, extra, 196);
         }
         botaoContinuar.desenhar(g);
+    }
+
+    private static String nomeDoItem(String id) {
+        return POCOES.buscar(id).map(Pocao::nome).orElseGet(
+                () -> AMULETOS.buscar(id).map(Amuleto::nome).orElse(id));
+    }
+
+    private String recompensaDeCampanha() {
+        if (!batalha.isRevanche() && !batalha.liberaPoderNaVitoria() && batalha.getInimigo().ehChefe()) {
+            return "+1 ponto de status";
+        }
+        if (batalha.liberaPoderNaVitoria() && batalha.vencedor() != null
+                && !batalha.getInimigo().getHabilidades().isEmpty()) {
+            Habilidade habilidade = batalha.getInimigo().getHabilidades().get(0);
+            if (batalha.vencedor().getPoderesLiberados().stream().noneMatch(
+                    poder -> poder.getNome().equals(habilidade.getNome()))) {
+                return "Novo poder liberado: " + habilidade.getNome();
+            }
+        }
+        return null;
+    }
+
+    private static void centralizar(Graphics2D g, String texto, int y) {
+        FontMetrics metricas = g.getFontMetrics();
+        g.drawString(texto, (960 - metricas.stringWidth(texto)) / 2, y);
     }
 
     @Override
