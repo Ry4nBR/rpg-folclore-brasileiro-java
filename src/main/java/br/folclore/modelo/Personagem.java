@@ -332,6 +332,7 @@ public abstract class Personagem {
         estado.put("defesa", Integer.toString(defesa));
         estado.put("velocidade", Integer.toString(velocidade));
         estado.put("xp", Integer.toString(xp));
+        estado.put("xp_nivel", Long.toString(progressaoDeNivel.xpAcumulado()));
         estado.put("slots", Integer.toString(slotsDeHabilidade));
         estado.put("equipadas", habilidades.stream()
                 .map(Habilidade::getNome)
@@ -356,6 +357,7 @@ public abstract class Personagem {
         int defesaSalva = lerInteiro(dados, "defesa");
         int velocidadeSalva = lerInteiro(dados, "velocidade");
         int xpSalvo = lerInteiro(dados, "xp");
+        ProgressaoDeNivel progressaoSalva = restaurarProgressao(dados);
         int slotsSalvos = lerInteiro(dados, "slots");
 
         if (pvMaximoSalvo <= 0 || pvAtualSalvo < 0 || pvAtualSalvo > pvMaximoSalvo) {
@@ -386,6 +388,7 @@ public abstract class Personagem {
         defesa = defesaSalva;
         velocidade = velocidadeSalva;
         xp = xpSalvo;
+        progressaoDeNivel = progressaoSalva;
         List<Habilidade> iniciais = new ArrayList<>(habilidades);
         slotsDeHabilidade = MAX_SLOTS;
         habilidades.clear();
@@ -405,6 +408,14 @@ public abstract class Personagem {
                         .filter(liberado -> liberado.getNome().equals(inicial.getNome())).findFirst().orElseThrow();
                 habilidades.add(poder);
             }
+        }
+    }
+
+    private static ProgressaoDeNivel restaurarProgressao(Map<String, String> dados) {
+        try {
+            return new ProgressaoDeNivel(Long.parseLong(dados.getOrDefault("xp_nivel", "0")));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("XP de nível inválido no save.", e);
         }
     }
 
