@@ -14,7 +14,8 @@ import java.util.Properties;
 
 public final class CatalogoDeMapas {
     private static final List<String> CONFIGURACOES = List.of(
-            "/exploracao/mapas/clareira_inicial.properties");
+            "/exploracao/mapas/clareira_inicial.properties",
+            "/exploracao/mapas/arena_fogo.properties");
 
     private final Map<String, DefinicaoMapa> mapas;
     private final Map<String, MapaDeColisao> colisoes;
@@ -69,7 +70,8 @@ public final class CatalogoDeMapas {
             dados.load(new InputStreamReader(fluxo, StandardCharsets.UTF_8));
             DefinicaoMapa mapa = new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
                     lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
-                    lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados));
+                    lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
+                    dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1);
             mascaras.put(mapa.id(), lerColisao(mapa, dados));
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
