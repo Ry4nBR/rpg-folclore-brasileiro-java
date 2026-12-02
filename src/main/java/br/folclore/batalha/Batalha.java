@@ -17,7 +17,8 @@ import java.util.List;
  * A velocidade dos combatentes não altera essa ordem.
  */
 public class Batalha {
-    private final Personagem jogador;
+    private Personagem jogador;
+    private final List<Personagem> equipeAtiva;
     private final Personagem inimigo;
     private final InteligenciaArtificial ia;
     private EstadoBatalha estado = EstadoBatalha.INICIO;
@@ -30,7 +31,7 @@ public class Batalha {
         if (!titular.estaVivo()) {
             throw new IllegalStateException("O titular precisa estar consciente para lutar.");
         }
-        return new Batalha(titular, inimigo);
+        return new Batalha(titular, inimigo, new IaPadrao(), equipe.getMembros());
     }
 
     public Batalha(Personagem jogador, Personagem inimigo) {
@@ -38,6 +39,11 @@ public class Batalha {
     }
 
     public Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia) {
+        this(jogador, inimigo, ia, Collections.singletonList(jogador));
+    }
+
+    private Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia,
+                    List<Personagem> equipeAtiva) {
         if (jogador == null || inimigo == null) {
             throw new IllegalArgumentException("Os combatentes não podem ser nulos.");
         }
@@ -46,6 +52,7 @@ public class Batalha {
         }
 
         this.jogador = jogador;
+        this.equipeAtiva = List.copyOf(equipeAtiva);
         this.inimigo = inimigo;
         this.ia = ia;
         this.fugaPermitida = !inimigo.ehChefe();
@@ -142,6 +149,14 @@ public class Batalha {
 
     public Personagem getJogador() {
         return jogador;
+    }
+
+    public List<Personagem> equipeAtiva() {
+        return equipeAtiva;
+    }
+
+    public List<Personagem> candidatosParaTroca() {
+        return equipeAtiva.stream().filter(aliado -> aliado != jogador && aliado.estaVivo()).toList();
     }
 
     public Personagem getInimigo() {
