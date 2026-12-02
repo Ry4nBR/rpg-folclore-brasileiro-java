@@ -117,9 +117,9 @@ public class Batalha {
         exigirEstado(EstadoBatalha.ESCOLHA_DO_JOGADOR);
         int bonus = bonusAtaque(jogador);
         int dano = bonus == 0 ? jogador.atacar(inimigo) : inimigo.receberDano(preverAtaqueBasico());
-        consumirGolpeComBonus(dano);
         registrar(jogador.getNome() + " usou " + jogador.getNomeAtaqueBasico()
                 + " e causou " + dano + " de dano!");
+        aposGolpeOfensivo(dano);
         aposAcaoDoJogador();
     }
 
@@ -134,9 +134,18 @@ public class Batalha {
             return;
         }
         if (resultado.getEfeito() == ResultadoAcao.Efeito.DANO) {
-            consumirGolpeComBonus(resultado.getValor());
+            aposGolpeOfensivo(resultado.getValor());
         }
         aposAcaoDoJogador();
+    }
+
+    private void aposGolpeOfensivo(int dano) {
+        consumirGolpeComBonus(dano);
+        int percentual = percentualDoAmuleto(jogador, Amuleto.Efeito.CURAR_POR_DANO);
+        int recuperou = jogador.curar((int) ((long) dano * percentual / 100));
+        if (recuperou > 0) {
+            registrar("O Amuleto da Jurema recuperou " + recuperou + " PV de " + jogador.getNome() + ".");
+        }
     }
 
     public String acaoVerStatus() {

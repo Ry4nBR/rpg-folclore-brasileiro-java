@@ -304,14 +304,19 @@ public class TelaBatalha implements Tela {
         }
         exibindoSubmenuHabilidades = false;
         int pvAntes = batalha.getInimigo().getPvAtual();
+        int pvJogadorAntes = batalha.getJogador().getPvAtual();
         batalha.acaoAtacar();
         int dano = pvAntes - batalha.getInimigo().getPvAtual();
+        int cura = batalha.getJogador().getPvAtual() - pvJogadorAntes;
         if (batalha.getJogador() instanceof Saci
-                && iniciarAnimacaoSaci("/efeitos/saci_ataque.gif", dano, 0)) {
+                && iniciarAnimacaoSaci("/efeitos/saci_ataque.gif", dano, cura)) {
             return;
         }
         iniciarEfeitosDeAtaque(batalha.getJogador(), batalha.getInimigo(),
                 dano);
+        if (cura > 0) {
+            iniciarEfeitosDeCura(cura);
+        }
     }
 
     private void atacarComInimigo() {
