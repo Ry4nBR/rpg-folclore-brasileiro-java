@@ -341,6 +341,7 @@ public class SessaoDeJogo {
             }
         }
         sessao.restaurarFases(dados);
+        sessao.progressoDeArenas.validarRestauro(ginasiosSalvos, sessao.pontosDeStatus);
         sessao.restaurarInventario(dados);
         if (!elencoSalvo) {
             for (int arena = 0; arena < TOTAL_ARENAS; arena++) {

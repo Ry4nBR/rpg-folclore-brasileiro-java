@@ -41,6 +41,26 @@ public final class ProgressoDeArenas {
         arena(indiceArena).fases.put(Objects.requireNonNull(dificuldade), fase);
     }
 
+    void validarRestauro(int ginasiosVencidos, int pontosDeStatus) {
+        int conclusoesSuperiores = 0;
+        for (int indice = 0; indice < arenas.size(); indice++) {
+            if (concluida(indice, Dificuldade.FACIL) != (indice < ginasiosVencidos)) {
+                throw new IllegalArgumentException("Conclusão no Fácil incompatível com a campanha na arena " + indice);
+            }
+            for (Dificuldade dificuldade : Dificuldade.values()) {
+                if (fase(indice, dificuldade) > 0 && (indice > ginasiosVencidos || !liberada(indice, dificuldade))) {
+                    throw new IllegalArgumentException("Fase registrada em arena ou dificuldade bloqueada: " + indice);
+                }
+                if (dificuldade != Dificuldade.FACIL && concluida(indice, dificuldade)) {
+                    conclusoesSuperiores++;
+                }
+            }
+        }
+        if (pontosDeStatus > conclusoesSuperiores) {
+            throw new IllegalArgumentException("Saldo de pontos incompatível com as arenas concluídas.");
+        }
+    }
+
     private Arena arena(int indiceArena) {
         if (indiceArena < 0 || indiceArena >= arenas.size()) {
             throw new IllegalArgumentException("Índice de arena inválido: " + indiceArena);
