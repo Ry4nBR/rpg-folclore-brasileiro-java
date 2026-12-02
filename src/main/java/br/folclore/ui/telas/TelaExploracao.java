@@ -27,8 +27,8 @@ public final class TelaExploracao implements Tela {
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this.sessao = sessao;
         this.estado = estado;
-        movimento = new MovimentoDoAvatar(estado);
         String mapaId = estado.mapaId();
+        movimento = new MovimentoDoAvatar(estado, catalogo.colisao(mapaId));
         projecao = new ProjecaoDoMapa(catalogo.obter(mapaId), ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         imagem = catalogo.carregarImagem(mapaId);
         folha = new RepositorioDeSpritesDeExploracao().obter(estado.avatarId());

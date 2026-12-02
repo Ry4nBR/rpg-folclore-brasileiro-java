@@ -1,11 +1,14 @@
 package br.folclore.exploracao;
 
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 public final class MapaDeColisao {
     private final boolean[][] bloqueios;
+    private final DefinicaoMapa mapa;
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas) {
+        this.mapa = mapa;
         bloqueios = new boolean[mapa.linhas()][mapa.colunas()];
         if (linhas.isEmpty()) {
             return;
@@ -31,5 +34,23 @@ public final class MapaDeColisao {
 
     public boolean bloqueado(int coluna, int linha) {
         return bloqueios[linha][coluna];
+    }
+
+    public boolean permite(Rectangle2D pes) {
+        if (pes.getMinX() < 0 || pes.getMinY() < 0
+                || pes.getMaxX() > mapa.largura() || pes.getMaxY() > mapa.altura()) {
+            return false;
+        }
+        int tile = mapa.tamanhoTile();
+        int ultimaLinha = (int) Math.ceil(pes.getMaxY() / tile) - 1;
+        int ultimaColuna = (int) Math.ceil(pes.getMaxX() / tile) - 1;
+        for (int linha = (int) (pes.getMinY() / tile); linha <= ultimaLinha; linha++) {
+            for (int coluna = (int) (pes.getMinX() / tile); coluna <= ultimaColuna; coluna++) {
+                if (bloqueado(coluna, linha)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
