@@ -19,6 +19,10 @@ public final class Inventario {
         return catalogo.todas().stream().filter(pocao -> quantidade(pocao.id()) > 0).toList();
     }
 
+    public synchronized List<Amuleto> amuletosEmEstoque(CatalogoDeAmuletos catalogo) {
+        return catalogo.todos().stream().filter(amuleto -> quantidade(amuleto.id()) > 0).toList();
+    }
+
     public synchronized void adicionar(String id, int unidades) {
         validar(id, unidades);
         quantidades.put(id, Math.addExact(quantidade(id), unidades));

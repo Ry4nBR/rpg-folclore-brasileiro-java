@@ -1,6 +1,7 @@
 package br.folclore.ui.componentes;
 
 import br.folclore.itens.CatalogoDePocoes;
+import br.folclore.itens.CatalogoDeAmuletos;
 import br.folclore.itens.Inventario;
 import br.folclore.itens.Pocao;
 import br.folclore.modelo.Personagem;
@@ -13,6 +14,7 @@ import java.util.function.BiPredicate;
 
 public final class PainelDePocoes {
     private static final CatalogoDePocoes CATALOGO = new CatalogoDePocoes();
+    private static final CatalogoDeAmuletos AMULETOS = new CatalogoDeAmuletos();
     private static final int TOPO = 117;
     private static final int ALTURA_ITEM = 25;
     private static final int TOPO_ALVOS = 213;
@@ -21,6 +23,7 @@ public final class PainelDePocoes {
     private final Inventario inventario;
     private final List<Personagem> equipe;
     private final Personagem usuario;
+    private final boolean temAmuletos;
     private final BiPredicate<Pocao, Personagem> usar;
     private final Runnable voltar;
     private final Botao botaoVoltar;
@@ -35,6 +38,7 @@ public final class PainelDePocoes {
         this.inventario = inventario;
         this.equipe = equipe;
         this.usuario = usuario;
+        temAmuletos = emBatalha && !inventario.amuletosEmEstoque(AMULETOS).isEmpty();
         this.usar = usar;
         this.voltar = voltar;
         itens = inventario.pocoesEmEstoque(CATALOGO).stream().filter(pocao -> emBatalha
@@ -113,6 +117,11 @@ public final class PainelDePocoes {
             g.setColor(Color.WHITE);
             g.drawString(mensagem, 492, 376);
             botaoSelecionar.desenhar(g);
+        }
+        if (temAmuletos) {
+            g.setColor(Color.LIGHT_GRAY);
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+            g.drawString("Amuletos podem ser equipados na Clareira.", 76, 380);
         }
         botaoVoltar.desenhar(g);
     }
