@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ public final class CatalogoDeMapas {
             "/exploracao/mapas/clareira_inicial.properties");
 
     private final Map<String, DefinicaoMapa> mapas;
+    private final Map<String, MapaDeColisao> colisoes;
 
     public CatalogoDeMapas() {
         this(CONFIGURACOES);
@@ -23,13 +25,15 @@ public final class CatalogoDeMapas {
 
     CatalogoDeMapas(List<String> configuracoes) {
         Map<String, DefinicaoMapa> definicoes = new HashMap<>();
+        Map<String, MapaDeColisao> mascaras = new HashMap<>();
         for (String configuracao : configuracoes) {
-            DefinicaoMapa mapa = carregar(configuracao);
+            DefinicaoMapa mapa = carregar(configuracao, mascaras);
             if (definicoes.putIfAbsent(mapa.id(), mapa) != null) {
                 throw new IllegalArgumentException("ID duplicado em " + configuracao + ": " + mapa.id());
             }
         }
         mapas = Map.copyOf(definicoes);
+        colisoes = Map.copyOf(mascaras);
     }
 
     public DefinicaoMapa obter(String id) {
@@ -52,19 +56,44 @@ public final class CatalogoDeMapas {
         return imagem;
     }
 
-    private static DefinicaoMapa carregar(String caminho) {
+    public MapaDeColisao colisao(String id) {
+        return colisoes.get(obter(id).id());
+    }
+
+    private static DefinicaoMapa carregar(String caminho, Map<String, MapaDeColisao> mascaras) {
         try (InputStream fluxo = CatalogoDeMapas.class.getResourceAsStream(caminho)) {
             if (fluxo == null) {
                 throw new IllegalArgumentException("Configuração de mapa ausente: " + caminho);
             }
             Properties dados = new Properties();
             dados.load(new InputStreamReader(fluxo, StandardCharsets.UTF_8));
-            return new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
+            DefinicaoMapa mapa = new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
                     lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados));
+            mascaras.put(mapa.id(), lerColisao(mapa, dados));
+            return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
         }
+    }
+
+    private static MapaDeColisao lerColisao(DefinicaoMapa mapa, Properties dados) {
+        String prefixo = "colisao.linha.";
+        List<String> linhas = new ArrayList<>();
+        long total = dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo)).count();
+        if (total != 0) {
+            if (total != mapa.linhas()) {
+                throw new IllegalArgumentException("A máscara precisa de " + mapa.linhas() + " linhas");
+            }
+            for (int y = 0; y < mapa.linhas(); y++) {
+                String linha = dados.getProperty(prefixo + y);
+                if (linha == null) {
+                    throw new IllegalArgumentException("Linha de colisão ausente: " + y);
+                }
+                linhas.add(linha);
+            }
+        }
+        return new MapaDeColisao(mapa, linhas);
     }
 
     private static int lerInteiro(Properties dados, String chave) {
