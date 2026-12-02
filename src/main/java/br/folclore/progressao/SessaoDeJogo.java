@@ -1,16 +1,21 @@
 package br.folclore.progressao;
 
 import br.folclore.batalha.Batalha;
+import br.folclore.itens.CatalogoDePocoes;
 import br.folclore.itens.Inventario;
+import br.folclore.itens.TabelaDeItensDeOponente;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.random.RandomGenerator;
 
 public class SessaoDeJogo {
     private static final int TOTAL_ARENAS = 3;
+    private static final TabelaDeItensDeOponente ITENS_DOS_OPONENTES =
+            new TabelaDeItensDeOponente(new CatalogoDePocoes());
     private final Equipe equipe;
     private final ElencoDoJogador elenco = new ElencoDoJogador();
     private final Inventario inventario = new Inventario();
@@ -51,12 +56,19 @@ public class SessaoDeJogo {
     }
 
     public boolean creditarVitoria(Batalha batalha) {
+        return creditarVitoria(batalha, RandomGenerator.getDefault());
+    }
+
+    public boolean creditarVitoria(Batalha batalha, RandomGenerator gerador) {
         int premio = batalha.moedasPendentes();
         if (premio == 0 || !equipe.getMembros().contains(batalha.vencedor())) {
             return false;
         }
-        moedas = Math.addExact(moedas, premio);
-        batalha.marcarMoedasEntregues();
+        int novoSaldo = Math.addExact(moedas, premio);
+        Batalha.Saque saque = batalha.prepararSaque(ITENS_DOS_OPONENTES, gerador);
+        inventario.adicionar(saque.itemId(), saque.quantidade());
+        moedas = novoSaldo;
+        batalha.marcarRecompensaEntregue();
         return true;
     }
 

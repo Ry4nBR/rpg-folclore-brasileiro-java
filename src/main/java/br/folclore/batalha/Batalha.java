@@ -5,12 +5,15 @@ import br.folclore.ia.DecisaoIA;
 import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
 import br.folclore.ia.TipoDeDecisao;
+import br.folclore.itens.TabelaDeItensDeOponente;
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.Equipe;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.random.RandomGenerator;
 
 /**
  * Gerencia uma batalha por turnos.
@@ -23,7 +26,8 @@ public class Batalha {
     private Personagem vencedor;
     private final List<Personagem> equipeAtiva;
     private final Dificuldade dificuldade;
-    private boolean moedasEntregues;
+    private boolean recompensaEntregue;
+    private Saque saque;
     private final Personagem inimigo;
     private final InteligenciaArtificial ia;
     private EstadoBatalha estado = EstadoBatalha.INICIO;
@@ -223,12 +227,24 @@ public class Batalha {
     }
 
     public int moedasPendentes() {
-        return moedasEntregues ? 0 : moedasDaVitoria();
+        return recompensaEntregue ? 0 : moedasDaVitoria();
     }
 
-    public void marcarMoedasEntregues() {
-        moedasEntregues = true;
+    public Saque prepararSaque(TabelaDeItensDeOponente tabela, RandomGenerator gerador) {
+        if (getResultado() != ResultadoBatalha.VITORIA) {
+            throw new IllegalStateException("Somente vitórias geram itens.");
+        }
+        if (saque == null) {
+            saque = new Saque(tabela.sortear(CatalogoDePersonagens.idDe(inimigo), gerador), 1);
+        }
+        return saque;
     }
+
+    public void marcarRecompensaEntregue() {
+        recompensaEntregue = true;
+    }
+
+    public record Saque(String itemId, int quantidade) {}
 
     public boolean estaEncerrada() {
         return estado == EstadoBatalha.VITORIA
