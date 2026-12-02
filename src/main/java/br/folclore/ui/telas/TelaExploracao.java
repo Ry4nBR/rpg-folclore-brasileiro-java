@@ -2,8 +2,10 @@ package br.folclore.ui.telas;
 
 import br.folclore.exploracao.AnimacaoDeCaminhada;
 import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.exploracao.DefinicaoMapa;
 import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.exploracao.MapaDeColisao;
 import br.folclore.exploracao.MovimentoDoAvatar;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.progressao.SessaoDeJogo;
@@ -11,6 +13,9 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 
 public final class TelaExploracao implements Tela {
@@ -23,16 +28,41 @@ public final class TelaExploracao implements Tela {
     private final BufferedImage imagem;
     private final RepositorioDeSpritesDeExploracao.Folha folha;
     private final AnimacaoDeCaminhada animacao;
+    private final Shape solidosDeDepuracao;
+    private final Shape gradeDeDepuracao;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this.sessao = sessao;
         this.estado = estado;
         String mapaId = estado.mapaId();
-        movimento = new MovimentoDoAvatar(estado, catalogo.colisao(mapaId));
-        projecao = new ProjecaoDoMapa(catalogo.obter(mapaId), ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        DefinicaoMapa mapa = catalogo.obter(mapaId);
+        MapaDeColisao colisao = catalogo.colisao(mapaId);
+        movimento = new MovimentoDoAvatar(estado, colisao);
+        projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         imagem = catalogo.carregarImagem(mapaId);
         folha = new RepositorioDeSpritesDeExploracao().obter(estado.avatarId());
         animacao = new AnimacaoDeCaminhada(folha);
+        if (Boolean.getBoolean("folclore.exploracao.debug")) {
+            Path2D solidos = new Path2D.Double();
+            colisao.paraCadaTrechoSolido(trecho -> solidos.append(trecho, false));
+            solidosDeDepuracao = projecao.paraTela(solidos);
+            gradeDeDepuracao = projecao.paraTela(criarGrade(mapa));
+        } else {
+            solidosDeDepuracao = null;
+            gradeDeDepuracao = null;
+        }
+    }
+
+    private static Shape criarGrade(DefinicaoMapa mapa) {
+        Path2D grade = new Path2D.Double();
+        int tile = mapa.tamanhoTile();
+        for (int x = 0; x <= mapa.largura(); x += tile) {
+            grade.append(new Line2D.Double(x, 0, x, mapa.altura()), false);
+        }
+        for (int y = 0; y <= mapa.altura(); y += tile) {
+            grade.append(new Line2D.Double(0, y, mapa.largura(), y), false);
+        }
+        return grade;
     }
 
     public SessaoDeJogo sessao() {
@@ -59,6 +89,14 @@ public final class TelaExploracao implements Tela {
         projecao.desenhar(g, imagem);
         projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX(),
                 estado.y() - folha.ancoraY());
+        if (gradeDeDepuracao != null) {
+            g.setColor(new Color(210, 36, 60, 112));
+            g.fill(solidosDeDepuracao);
+            g.setColor(new Color(255, 255, 255, 120));
+            g.draw(gradeDeDepuracao);
+            g.setColor(Color.CYAN);
+            g.draw(projecao.paraTela(MovimentoDoAvatar.areaDosPes(estado.x(), estado.y())));
+        }
     }
 
     @Override

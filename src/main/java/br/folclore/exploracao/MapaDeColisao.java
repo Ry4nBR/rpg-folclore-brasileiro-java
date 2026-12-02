@@ -5,6 +5,7 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class MapaDeColisao {
     private final boolean[][] bloqueios;
@@ -93,6 +94,17 @@ public final class MapaDeColisao {
 
     public boolean bloqueado(int coluna, int linha) {
         return bloqueios[linha][coluna];
+    }
+
+    public void paraCadaTrechoSolido(Consumer<Rectangle> desenhar) {
+        for (int y = 0; y < pixelsSolidos.length; y++) {
+            BitSet linha = pixelsSolidos[y];
+            for (int x = linha.nextSetBit(0); x >= 0;) {
+                int fim = linha.nextClearBit(x);
+                desenhar.accept(new Rectangle(x, y, fim - x, 1));
+                x = linha.nextSetBit(fim);
+            }
+        }
     }
 
     public boolean permite(Rectangle2D pes) {

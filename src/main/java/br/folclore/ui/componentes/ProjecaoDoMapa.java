@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
+import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
@@ -34,6 +35,12 @@ public final class ProjecaoDoMapa {
 
     public Point2D paraMapa(double x, double y) {
         return new Point2D.Double((x - esquerda) / escala, (y - topo) / escala);
+    }
+
+    public Shape paraTela(Shape forma) {
+        AffineTransform ajuste = AffineTransform.getTranslateInstance(esquerda, topo);
+        ajuste.scale(escala, escala);
+        return ajuste.createTransformedShape(forma);
     }
 
     public void desenhar(Graphics2D g, BufferedImage imagem) {
