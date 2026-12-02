@@ -1,6 +1,7 @@
 package br.folclore.modelo;
 
 import br.folclore.habilidades.Habilidade;
+import br.folclore.habilidades.HabilidadeDano;
 import br.folclore.habilidades.ResultadoAcao;
 import br.folclore.itens.Amuleto;
 import br.folclore.progressao.CatalogoDePoderes;
@@ -161,11 +162,19 @@ public abstract class Personagem {
     }
 
     public ResultadoAcao usarHabilidade(int indice, Personagem alvo) {
+        return usarHabilidade(indice, alvo, 0);
+    }
+
+    public ResultadoAcao usarHabilidade(int indice, Personagem alvo, int bonusAtaque) {
         if (indice < 0 || indice >= habilidades.size()) {
             throw new IllegalArgumentException("Índice de habilidade inválido.");
         }
 
-        return habilidades.get(indice).executar(this, alvo);
+        Habilidade habilidade = habilidades.get(indice);
+        if (habilidade instanceof HabilidadeDano ofensiva && bonusAtaque != 0) {
+            return ofensiva.executar(this, alvo, bonusAtaque);
+        }
+        return habilidade.executar(this, alvo);
     }
 
     public int getPvMaximo() {
@@ -310,11 +319,20 @@ public abstract class Personagem {
     }
 
     public int calcularDano(Personagem alvo, int poderBase) {
-        return Math.max(1, getAtaque() + poderBase - alvo.getDefesa());
+        return calcularDano(alvo, poderBase, 0);
+    }
+
+    public int calcularDano(Personagem alvo, int poderBase, int bonusPercentual) {
+        long ataqueEfetivo = getAtaque() + Math.round(getAtaque() * (bonusPercentual / 100.0));
+        return (int) Math.max(1, Math.min(Integer.MAX_VALUE, ataqueEfetivo + poderBase - alvo.getDefesa()));
     }
 
     public int preverDanoAtaqueBasico(Personagem alvo) {
-        return Math.min(alvo.getPvAtual(), calcularDano(alvo, getPoderAtaqueBasico()));
+        return preverDanoAtaqueBasico(alvo, 0);
+    }
+
+    public int preverDanoAtaqueBasico(Personagem alvo, int bonusAtaque) {
+        return Math.min(alvo.getPvAtual(), calcularDano(alvo, getPoderAtaqueBasico(), bonusAtaque));
     }
 
     protected abstract int getPoderAtaqueBasico();

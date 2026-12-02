@@ -12,11 +12,19 @@ public class HabilidadeDano extends HabilidadeBase {
 
     @Override
     public int preverDano(Personagem usuario, Personagem alvo) {
-        return Math.min(alvo.getPvAtual(), usuario.calcularDano(alvo, poderBase));
+        return preverDano(usuario, alvo, 0);
+    }
+
+    public int preverDano(Personagem usuario, Personagem alvo, int bonusAtaque) {
+        return Math.min(alvo.getPvAtual(), usuario.calcularDano(alvo, poderBase, bonusAtaque));
     }
 
     @Override
     public ResultadoAcao executar(Personagem usuario, Personagem alvo) {
+        return executar(usuario, alvo, 0);
+    }
+
+    public ResultadoAcao executar(Personagem usuario, Personagem alvo, int bonusAtaque) {
         if (!temUsosRestantes()) {
             return new ResultadoAcao(
                     ResultadoAcao.Efeito.FALHA,
@@ -25,7 +33,7 @@ public class HabilidadeDano extends HabilidadeBase {
         }
 
         consumirUso();
-        int dano = preverDano(usuario, alvo);
+        int dano = preverDano(usuario, alvo, bonusAtaque);
         int danoAplicado = alvo.receberDano(dano);
 
         return new ResultadoAcao(

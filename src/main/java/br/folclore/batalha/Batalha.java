@@ -1,6 +1,7 @@
 package br.folclore.batalha;
 
 import br.folclore.habilidades.ResultadoAcao;
+import br.folclore.habilidades.HabilidadeDano;
 import br.folclore.ia.DecisaoIA;
 import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
@@ -15,7 +16,9 @@ import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.Equipe;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.random.RandomGenerator;
 import java.util.function.BooleanSupplier;
 
@@ -38,6 +41,7 @@ public class Batalha {
     private EstadoBatalha estado = EstadoBatalha.INICIO;
     private final boolean fugaPermitida;
     private final List<String> registro = new ArrayList<>();
+    private final Map<Personagem, BonusDeAtaque> bonusDeAtaque = new IdentityHashMap<>();
     private int turno = 1;
 
     public static Batalha comTitular(Equipe equipe, Personagem inimigo) {
@@ -104,7 +108,9 @@ public class Batalha {
 
     public void acaoAtacar() {
         exigirEstado(EstadoBatalha.ESCOLHA_DO_JOGADOR);
-        int dano = jogador.atacar(inimigo);
+        int bonus = bonusAtaque(jogador);
+        int dano = bonus == 0 ? jogador.atacar(inimigo) : inimigo.receberDano(preverAtaqueBasico());
+        consumirGolpeComBonus(dano);
         registrar(jogador.getNome() + " usou " + jogador.getNomeAtaqueBasico()
                 + " e causou " + dano + " de dano!");
         aposAcaoDoJogador();
@@ -115,10 +121,13 @@ public class Batalha {
         if (indice < 0 || indice >= jogador.getHabilidades().size()) {
             throw new IllegalArgumentException("Índice de habilidade inválido.");
         }
-        ResultadoAcao resultado = jogador.usarHabilidade(indice, inimigo);
+        ResultadoAcao resultado = jogador.usarHabilidade(indice, inimigo, bonusAtaque(jogador));
         registrar(resultado.getMensagem());
         if (resultado.getEfeito() == ResultadoAcao.Efeito.FALHA) {
             return;
+        }
+        if (resultado.getEfeito() == ResultadoAcao.Efeito.DANO) {
+            consumirGolpeComBonus(resultado.getValor());
         }
         aposAcaoDoJogador();
     }
@@ -137,13 +146,51 @@ public class Batalha {
             return false;
         }
         registrar("Você fugiu da batalha!");
-        estado = EstadoBatalha.FUGA;
+        finalizar(EstadoBatalha.FUGA);
         return true;
     }
 
     public boolean acaoPocao(Inventario inventario, Pocao pocao, Personagem alvo) {
-        return acaoPocao(inventario, pocao, alvo, () -> UsoDePocao.aplicarRecuperacao(pocao, alvo));
+        return acaoPocao(inventario, pocao, alvo, () -> aplicarPocao(pocao, alvo));
     }
+
+    private boolean aplicarPocao(Pocao pocao, Personagem alvo) {
+        if (pocao.tipo() != Pocao.Tipo.ATAQUE) {
+            return UsoDePocao.aplicarRecuperacao(pocao, alvo);
+        }
+        bonusDeAtaque.put(alvo, new BonusDeAtaque(pocao.percentual(), Pocao.GOLPES_POR_POCAO_DE_ATAQUE));
+        return true;
+    }
+
+    private int bonusAtaque(Personagem atacante) {
+        BonusDeAtaque bonus = bonusDeAtaque.get(atacante);
+        return bonus == null ? 0 : bonus.percentual();
+    }
+
+    private void consumirGolpeComBonus(int dano) {
+        BonusDeAtaque bonus = bonusDeAtaque.get(jogador);
+        if (dano > 0 && bonus != null) {
+            if (bonus.golpesRestantes() == 1) {
+                bonusDeAtaque.remove(jogador);
+            } else {
+                bonusDeAtaque.put(jogador, new BonusDeAtaque(bonus.percentual(), bonus.golpesRestantes() - 1));
+            }
+        }
+    }
+
+    public int preverAtaqueBasico() {
+        return jogador.preverDanoAtaqueBasico(inimigo, bonusAtaque(jogador));
+    }
+
+    public String descreverHabilidade(int indice) {
+        var habilidade = jogador.getHabilidades().get(indice);
+        if (habilidade instanceof HabilidadeDano ofensiva) {
+            return "Dano: " + ofensiva.preverDano(jogador, inimigo, bonusAtaque(jogador));
+        }
+        return habilidade.descreverEfeito(jogador, inimigo);
+    }
+
+    private record BonusDeAtaque(int percentual, int golpesRestantes) {}
 
     boolean acaoPocao(Inventario inventario, Pocao pocao, Personagem alvo, BooleanSupplier aplicar) {
         if (estado != EstadoBatalha.ESCOLHA_DO_JOGADOR || !jogador.estaVivo()
@@ -176,7 +223,7 @@ public class Batalha {
         if (!inimigo.estaVivo()) {
             vencedor = jogador;
             registrar(inimigo.getNome() + " foi derrotado!");
-            estado = EstadoBatalha.VITORIA;
+            finalizar(EstadoBatalha.VITORIA);
         } else {
             estado = EstadoBatalha.TURNO_DO_INIMIGO;
         }
@@ -197,11 +244,20 @@ public class Batalha {
 
         if (!jogador.estaVivo()) {
             registrar(jogador.getNome() + " foi derrotado!");
-            estado = candidatosParaTroca().isEmpty() ? EstadoBatalha.DERROTA : EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
+            if (candidatosParaTroca().isEmpty()) {
+                finalizar(EstadoBatalha.DERROTA);
+            } else {
+                estado = EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
+            }
         } else {
             turno++;
             estado = EstadoBatalha.ESCOLHA_DO_JOGADOR;
         }
+    }
+
+    private void finalizar(EstadoBatalha resultado) {
+        bonusDeAtaque.clear();
+        estado = resultado;
     }
 
     private void executarAtaqueBasicoDoInimigo() {

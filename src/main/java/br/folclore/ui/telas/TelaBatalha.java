@@ -464,16 +464,15 @@ public class TelaBatalha implements Tela {
         exibindoSubmenuHabilidades = true;
         botoesHabilidade.clear();
         Personagem jogador = batalha.getJogador();
-        Personagem inimigo = batalha.getInimigo();
         botoesHabilidade.add(new Botao(520, 410, 200, 45, jogador.getNomeAtaqueBasico(),
-                "Dano: " + jogador.preverDanoAtaqueBasico(inimigo) + " | Sem limite", this::atacarComJogador));
+                "Dano: " + batalha.preverAtaqueBasico() + " | Sem limite", this::atacarComJogador));
         List<Habilidade> habilidades = jogador.getHabilidades();
         for (int i = 0; i < habilidades.size() && i < 3; i++) {
             Habilidade habilidade = habilidades.get(i);
             int slot = i + 1;
             int x = slot % 2 == 0 ? 520 : 740;
             int y = 410 + slot / 2 * 55;
-            String detalhe = habilidade.descreverEfeito(jogador, inimigo) + " | "
+            String detalhe = batalha.descreverHabilidade(i) + " | "
                     + habilidade.getUsosRestantes() + "/" + habilidade.getUsosMaximos();
             int indiceHabilidade = i;
             Botao botao = new Botao(x, y, 200, 45, habilidade.getNome(), detalhe,

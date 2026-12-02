@@ -1,6 +1,7 @@
 package br.folclore.itens;
 
 public record Pocao(String id, String nome, Tipo tipo, int percentual, int preco) {
+    public static final int GOLPES_POR_POCAO_DE_ATAQUE = 3;
     public enum Alvo { ALIADO_CONSCIENTE, ALIADO_ABATIDO, EQUIPE }
 
     public enum Tipo {
