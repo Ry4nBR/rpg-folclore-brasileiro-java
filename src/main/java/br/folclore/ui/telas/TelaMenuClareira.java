@@ -47,6 +47,8 @@ public final class TelaMenuClareira implements Tela {
                 () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.DIFICULDADE, () -> gerenciador.trocarPara(new TelaDificuldades(sessao,
                 () -> gerenciador.trocarPara(this), checkpoint)));
+        ligar(Opcao.LOJA, () -> gerenciador.trocarPara(new TelaLojaDaCuca(sessao,
+                () -> gerenciador.trocarPara(this))));
     }
 
     public void ligar(Opcao opcao, Runnable acao) {

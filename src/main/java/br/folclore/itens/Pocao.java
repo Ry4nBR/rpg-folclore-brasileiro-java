@@ -26,4 +26,13 @@ public record Pocao(String id, String nome, Tipo tipo, int percentual, int preco
     public Alvo alvo() {
         return tipo.alvo;
     }
+
+    public String descricao() {
+        return switch (tipo) {
+            case CURA -> "Restaura " + percentual + "% dos PV máximos de um aliado consciente.";
+            case ATAQUE -> "Aumenta o Ataque em " + percentual + "% por três golpes ofensivos.";
+            case DEFESA -> "Reduz o dano inimigo em " + percentual + "% até o fim da batalha.";
+            case REANIMACAO -> "Reanima um aliado com " + percentual + "% dos PV máximos.";
+        };
+    }
 }
