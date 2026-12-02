@@ -305,7 +305,7 @@ public abstract class Personagem {
     }
 
     public int curarPercentualDaVidaMaxima(int percentual) {
-        int valor = Math.max(1, pvMaximo * percentual / 100);
+        int valor = (int) Math.max(1L, Math.min(pvMaximo, (long) pvMaximo * percentual / 100));
         return curar(valor);
     }
 
