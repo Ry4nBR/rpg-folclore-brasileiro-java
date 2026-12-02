@@ -13,6 +13,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 
 public class TelaVitoria implements Tela {
@@ -69,7 +70,25 @@ public class TelaVitoria implements Tela {
         if (extra != null) {
             centralizar(g, extra, 196);
         }
+        desenharGanhosDeXp(g);
         botaoContinuar.desenhar(g);
+    }
+
+    private void desenharGanhosDeXp(Graphics2D g) {
+        int y = 241;
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
+        for (var ganho : batalha.ganhosXp()) {
+            int niveis = ganho.nivelDepois() - ganho.nivelAntes();
+            String texto = ganho.aliado().getNome() + "  +" + ganho.quantidade() + " XP";
+            if (niveis > 0) {
+                texto += "    Nível " + ganho.nivelAntes() + " → " + ganho.nivelDepois()
+                        + "    +" + 5 * niveis + " PV · +" + niveis + " ATQ, DEF e VEL";
+            } else {
+                texto += "    Nível " + ganho.nivelDepois();
+            }
+            centralizar(g, texto, y);
+            y += 27;
+        }
     }
 
     private static String nomeDoItem(String id) {
@@ -109,5 +128,13 @@ public class TelaVitoria implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        if (codigo == KeyEvent.VK_ENTER) {
+            continuar();
+        }
+    }
+
+    @Override
+    public boolean aceitaRepeticaoDeTecla() {
+        return false;
     }
 }
