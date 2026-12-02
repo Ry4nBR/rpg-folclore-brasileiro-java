@@ -11,6 +11,7 @@ import br.folclore.modelo.Saci;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.BarraDeVida;
+import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
@@ -640,8 +641,9 @@ public class TelaBatalha implements Tela {
                 (int) Math.round(pvExibidoJogador), batalha.getJogador().getPvMaximo());
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
-        g.drawString("PV " + (int) Math.round(pvExibidoJogador)
-                + "/" + batalha.getJogador().getPvMaximo(), x + 12, y + 68);
+        String pv = "PV " + (int) Math.round(pvExibidoJogador) + "/" + batalha.getJogador().getPvMaximo();
+        g.drawString(pv, x + largura - 12 - g.getFontMetrics().stringWidth(pv), y + 20);
+        BarraDeXp.desenhar(g, x + 12, y + 51, largura - 24, 18, batalha.getJogador().progressaoDeNivel());
     }
 
     private void atualizarPvExibido() {
