@@ -1,6 +1,7 @@
 package br.folclore.ui.telas;
 
 import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
@@ -12,6 +13,7 @@ import java.awt.image.BufferedImage;
 public final class TelaExploracao implements Tela {
     private final SessaoDeJogo sessao;
     private final EstadoExploracao estado;
+    private final EntradaDeExploracao entrada = new EntradaDeExploracao();
     private final ProjecaoDoMapa projecao;
     private final BufferedImage imagem;
 
@@ -52,5 +54,26 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        entrada.pressionar(codigo);
+    }
+
+    @Override
+    public void aoSoltarTecla(int codigo) {
+        entrada.soltar(codigo);
+    }
+
+    @Override
+    public void aoPerderFoco() {
+        entrada.limpar();
+    }
+
+    @Override
+    public void aoSair() {
+        entrada.limpar();
+    }
+
+    @Override
+    public boolean aceitaRepeticaoDeTecla() {
+        return false;
     }
 }

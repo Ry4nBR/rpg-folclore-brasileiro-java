@@ -22,4 +22,8 @@ public interface Tela {
 
     default void aoSair() {
     }
+
+    default boolean aceitaRepeticaoDeTecla() {
+        return true;
+    }
 }
