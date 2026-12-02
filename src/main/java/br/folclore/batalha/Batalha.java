@@ -105,6 +105,9 @@ public class Batalha {
             registrar("Não é possível fugir de um chefe!");
             return false;
         }
+        if (estado != EstadoBatalha.ESCOLHA_DO_JOGADOR) {
+            return false;
+        }
         registrar("Você fugiu da batalha!");
         estado = EstadoBatalha.FUGA;
         return true;
@@ -134,7 +137,7 @@ public class Batalha {
 
         if (!jogador.estaVivo()) {
             registrar(jogador.getNome() + " foi derrotado!");
-            estado = EstadoBatalha.DERROTA;
+            estado = candidatosParaTroca().isEmpty() ? EstadoBatalha.DERROTA : EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
         } else {
             turno++;
             estado = EstadoBatalha.ESCOLHA_DO_JOGADOR;
@@ -160,12 +163,19 @@ public class Batalha {
     }
 
     public boolean acaoTrocar(Personagem substituto) {
-        if (estado != EstadoBatalha.ESCOLHA_DO_JOGADOR || !candidatosParaTroca().contains(substituto)) {
+        boolean forçada = estado == EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
+        if ((!forçada && estado != EstadoBatalha.ESCOLHA_DO_JOGADOR)
+                || !candidatosParaTroca().contains(substituto)) {
             return false;
         }
         jogador = substituto;
         registrar(substituto.getNome() + " entrou em combate!");
-        estado = EstadoBatalha.TURNO_DO_INIMIGO;
+        if (forçada) {
+            turno++;
+            estado = EstadoBatalha.ESCOLHA_DO_JOGADOR;
+        } else {
+            estado = EstadoBatalha.TURNO_DO_INIMIGO;
+        }
         return true;
     }
 

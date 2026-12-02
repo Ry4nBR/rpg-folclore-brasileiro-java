@@ -136,6 +136,10 @@ public class TelaBatalha implements Tela {
             mostrarProximaMensagem();
         }
         caixaDeTexto.atualizar();
+        if (aguardandoSubstituto() && !exibindoTroca && mensagemAtual == null
+                && filaMensagens.isEmpty() && !gerenciadorDeEfeitos.temAtivas()) {
+            prepararTroca();
+        }
         atualizarHabilitacaoBotoes();
         if (!notificacaoEncerramentoEnviada && batalha.estaEncerrada()
                 && mensagemAtual == null && filaMensagens.isEmpty()
@@ -185,6 +189,10 @@ public class TelaBatalha implements Tela {
         if (!podeAgir() || batalha.candidatosParaTroca().isEmpty()) {
             return;
         }
+        prepararTroca();
+    }
+
+    private void prepararTroca() {
         candidatosEmSelecao = batalha.candidatosParaTroca();
         botoesTroca.clear();
         for (int i = 0; i < candidatosEmSelecao.size(); i++) {
@@ -197,13 +205,19 @@ public class TelaBatalha implements Tela {
     }
 
     private void trocar(Personagem aliado) {
-        if (podeAgir() && batalha.acaoTrocar(aliado)) {
-            fecharTroca();
+        if ((podeAgir() || aguardandoSubstituto()) && batalha.acaoTrocar(aliado)) {
+            exibindoTroca = false;
         }
     }
 
     private void fecharTroca() {
-        exibindoTroca = false;
+        if (!aguardandoSubstituto()) {
+            exibindoTroca = false;
+        }
+    }
+
+    private boolean aguardandoSubstituto() {
+        return batalha.getEstado() == EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
     }
 
     private void desenharTroca(Graphics2D g) {
@@ -212,9 +226,12 @@ public class TelaBatalha implements Tela {
         g.setColor(Color.WHITE);
         g.drawRect(190, 73, 579, 355);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-        g.drawString("Trocar aliado gasta a sua vez", 215, 109);
+        g.drawString(aguardandoSubstituto() ? "Escolha um aliado para continuar" : "Trocar aliado gasta a sua vez",
+                215, 109);
         botoesTroca.forEach(botao -> botao.desenhar(g));
-        botaoCancelarTroca.desenhar(g);
+        if (!aguardandoSubstituto()) {
+            botaoCancelarTroca.desenhar(g);
+        }
     }
 
     private void abrirPainelStatus() {
