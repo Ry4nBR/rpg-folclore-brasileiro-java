@@ -7,6 +7,7 @@ import br.folclore.itens.Inventario;
 import br.folclore.itens.Loja;
 import br.folclore.itens.Pocao;
 import br.folclore.itens.TabelaDeItensDeOponente;
+import br.folclore.modelo.Atributo;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
@@ -124,6 +125,15 @@ public class SessaoDeJogo {
 
     public int pontosDeStatus() {
         return pontosDeStatus;
+    }
+
+    public synchronized boolean gastarPontoDeStatus(Personagem alvo, Atributo atributo) {
+        if (pontosDeStatus <= 0 || atributo == null || !equipe.getMembros().contains(alvo)) {
+            return false;
+        }
+        alvo.aplicarMelhoriaDeAtributo(atributo);
+        pontosDeStatus--;
+        return true;
     }
 
     public Ginasio getGinasioAtual() {

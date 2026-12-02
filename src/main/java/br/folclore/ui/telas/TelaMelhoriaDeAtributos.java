@@ -23,6 +23,8 @@ public class TelaMelhoriaDeAtributos implements Tela {
     private final Botao botaoVoltar;
     private final Botao botaoAnterior;
     private final Botao botaoProximo;
+    private final Botao botaoFonte;
+    private boolean usarPonto;
     private int selecionado;
     private final Runnable voltar;
     private String mensagemNotificacao;
@@ -49,12 +51,13 @@ public class TelaMelhoriaDeAtributos implements Tela {
         botaoVoltar = new Botao(380, 465, 200, 45, "Voltar", voltar);
         botaoAnterior = new Botao(550, 85, 108, 34, "Anterior", () -> selecionar(-1));
         botaoProximo = new Botao(669, 85, 111, 34, "Próximo", () -> selecionar(1));
+        botaoFonte = new Botao(525, 132, 255, 34, "Alternar XP / ponto (P)", this::alternarFonte);
         atualizar();
     }
 
     @Override
     public void atualizar() {
-        boolean podeMelhorar = aliado().podeMelhorar();
+        boolean podeMelhorar = usarPonto ? sessao.pontosDeStatus() > 0 : aliado().podeMelhorar();
         botaoPv.setHabilitado(podeMelhorar);
         botaoAtaque.setHabilitado(podeMelhorar);
         botaoDefesa.setHabilitado(podeMelhorar);
@@ -81,12 +84,17 @@ public class TelaMelhoriaDeAtributos implements Tela {
         g.drawString(selecionado.getNome(), 80, 110);
         g.drawString("XP: " + selecionado.getXp() + " (custo "
                 + Personagem.CUSTO_MELHORIA_XP + " por ponto)", 80, 145);
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
+        g.drawString("Pontos de status: " + sessao.pontosDeStatus() + "   Usando: " + (usarPonto ? "ponto" : "XP"),
+                80, 173);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
         g.drawString("PV máximo: " + selecionado.getPvMaximo(), 80, 215);
         g.drawString("Ataque: " + selecionado.getAtaque(), 80, 265);
         g.drawString("Defesa: " + selecionado.getDefesa(), 80, 315);
         g.drawString("Velocidade: " + selecionado.getVelocidade(), 80, 365);
         botaoAnterior.desenhar(g);
         botaoProximo.desenhar(g);
+        botaoFonte.desenhar(g);
         botaoPv.desenhar(g);
         botaoAtaque.desenhar(g);
         botaoDefesa.desenhar(g);
@@ -103,6 +111,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
     public void aoClicar(int x, int y) {
         botaoAnterior.clicar(x, y);
         botaoProximo.clicar(x, y);
+        botaoFonte.clicar(x, y);
         botaoPv.clicar(x, y);
         botaoAtaque.clicar(x, y);
         botaoDefesa.clicar(x, y);
@@ -114,6 +123,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
     public void aoMoverMouse(int x, int y) {
         botaoAnterior.atualizarHover(x, y);
         botaoProximo.atualizarHover(x, y);
+        botaoFonte.atualizarHover(x, y);
         botaoPv.atualizarHover(x, y);
         botaoAtaque.atualizarHover(x, y);
         botaoDefesa.atualizarHover(x, y);
@@ -127,6 +137,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
             case KeyEvent.VK_ESCAPE -> voltar.run();
             case KeyEvent.VK_LEFT -> selecionar(-1);
             case KeyEvent.VK_RIGHT -> selecionar(1);
+            case KeyEvent.VK_P -> alternarFonte();
             default -> { }
         }
     }
@@ -142,7 +153,16 @@ public class TelaMelhoriaDeAtributos implements Tela {
     }
 
     private void melhorar(Atributo atributo, String rotulo) {
-        mensagemNotificacao = aliado().melhorarAtributo(atributo) ? rotulo + " aumentou!" : "XP insuficiente!";
+        boolean melhorou = usarPonto ? sessao.gastarPontoDeStatus(aliado(), atributo)
+                : aliado().melhorarAtributo(atributo);
+        mensagemNotificacao = melhorou ? rotulo + " aumentou!"
+                : (usarPonto ? "Pontos de status insuficientes." : "XP insuficiente.");
+        atualizar();
+    }
+
+    private void alternarFonte() {
+        usarPonto = !usarPonto;
+        mensagemNotificacao = null;
         atualizar();
     }
 }

@@ -221,7 +221,14 @@ public abstract class Personagem {
         if (!gastarExperiencia(CUSTO_MELHORIA_XP)) {
             return false;
         }
+        aplicarMelhoriaDeAtributo(atributo);
+        return true;
+    }
 
+    public void aplicarMelhoriaDeAtributo(Atributo atributo) {
+        if (atributo == null) {
+            throw new IllegalArgumentException("O atributo não pode ser nulo.");
+        }
         switch (atributo) {
             case PV -> {
                 pvMaximo += 5;
@@ -231,7 +238,6 @@ public abstract class Personagem {
             case DEFESA -> defesa += 1;
             case VELOCIDADE -> velocidade += 1;
         }
-        return true;
     }
 
     public boolean estaVivo() {
