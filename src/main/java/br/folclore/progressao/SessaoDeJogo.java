@@ -224,6 +224,18 @@ public class SessaoDeJogo {
         return ginasiosVencidos == 3;
     }
 
+    public boolean podeDisputarRevanche(int arena) {
+        return jogoConcluido() && indiceArenaAtual == arena
+                && progressoDeArenas.concluida(arena, dificuldadeDaTentativa);
+    }
+
+    public Personagem criarOponenteDeRevanche(int arena, int encontro) {
+        if (!podeDisputarRevanche(arena) || encontro < 0 || encontro >= ProgressoDeArenas.TOTAL_ENCONTROS) {
+            throw new IllegalStateException("Revanche indisponível.");
+        }
+        return CatalogoDeGinasios.criarArena(arena, dificuldadeDaTentativa).getEncontros().get(encontro);
+    }
+
     public Map<String, String> exportarEstado() {
         Map<String, String> estado = new LinkedHashMap<>();
         estado.put("ginasios_vencidos", Integer.toString(ginasiosVencidos));

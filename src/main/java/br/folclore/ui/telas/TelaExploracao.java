@@ -17,7 +17,7 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.FluxoDeGinasio;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CaixaDeTexto;
-import br.folclore.ui.componentes.ConfirmacaoDeTeleporte;
+import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -48,7 +48,7 @@ public final class TelaExploracao implements Tela {
     private final TransicaoDeMapa transicao;
     private final GerenciadorDeTelas gerenciador;
     private final Consumer<RegiaoDeInteracao> interagir;
-    private ConfirmacaoDeTeleporte confirmacao;
+    private ConfirmacaoSimNao confirmacao;
     private CaixaDeTexto aviso;
     private long fimDoAviso;
 
@@ -119,10 +119,14 @@ public final class TelaExploracao implements Tela {
     }
 
     public void mostrarConfirmacao(String destino, Consumer<Boolean> responder) {
+        perguntar("Deseja se teleportar para " + destino + "?", responder);
+    }
+
+    private void perguntar(String pergunta, Consumer<Boolean> responder) {
         entrada.suspender();
         animacao.parar();
         aviso = null;
-        confirmacao = new ConfirmacaoDeTeleporte(areaDaCaixa(), destino, sim -> {
+        confirmacao = new ConfirmacaoSimNao(areaDaCaixa(), pergunta, sim -> {
             confirmacao = null;
             responder.accept(sim);
         });
@@ -164,17 +168,25 @@ public final class TelaExploracao implements Tela {
 
     private void conversarNaArena(NpcDeMapa npc) {
         int fase = sessao.getEncontrosVencidos();
+        var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
+                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira,
+                this::retomarExploracao, this::mostrarAviso);
         if (npc.indiceEncontro() < fase) {
-            mostrarAviso("Você já venceu este desafio nesta dificuldade.");
+            if (sessao.podeDisputarRevanche(mapa.indiceArena())) {
+                perguntar("Deseja enfrentar este adversário em uma revanche?", sim -> {
+                    if (sim) {
+                        fluxo.desafiarRevanche(this, npc);
+                    }
+                });
+            } else {
+                mostrarAviso("Você já venceu este desafio nesta dificuldade.");
+            }
             return;
         }
         if (npc.indiceEncontro() > fase) {
             mostrarAviso("Vença o desafio anterior para enfrentar este adversário.");
             return;
         }
-        var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
-                this::retomarExploracao, this::retomarExploracao, this::recuperarNaClareira,
-                this::retomarExploracao, this::mostrarAviso);
         if (!fluxo.desafiarNpc(this, npc)) {
             mostrarAviso("Este desafio ainda não está disponível.");
         }

@@ -5,16 +5,16 @@ import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
-public final class ConfirmacaoDeTeleporte {
+public final class ConfirmacaoSimNao {
     private final CaixaDeTexto caixa;
     private final String pergunta;
     private final Consumer<Boolean> responder;
     private boolean sim;
     private boolean respondida;
 
-    public ConfirmacaoDeTeleporte(Rectangle area, String destino, Consumer<Boolean> responder) {
+    public ConfirmacaoSimNao(Rectangle area, String pergunta, Consumer<Boolean> responder) {
         this.responder = responder;
-        pergunta = "Deseja se teleportar para " + destino + "?";
+        this.pergunta = pergunta;
         caixa = new CaixaDeTexto(area.x, area.y, area.width, area.height);
         atualizarTexto();
     }

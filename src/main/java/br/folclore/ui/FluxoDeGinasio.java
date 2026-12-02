@@ -60,7 +60,7 @@ public final class FluxoDeGinasio {
         if (oponente == null) {
             return;
         }
-        abrirDesafio(telaDeFundo, oponente);
+        abrirDesafio(telaDeFundo, oponente, false);
     }
 
     public boolean desafiarNpc(Tela telaDeFundo, NpcDeMapa npc) {
@@ -69,17 +69,28 @@ public final class FluxoDeGinasio {
                 || !npc.id().equals(NormalizadorDeNomes.paraId(oponente.getNome()))) {
             return false;
         }
-        abrirDesafio(telaDeFundo, oponente);
+        abrirDesafio(telaDeFundo, oponente, false);
         return true;
     }
 
-    private void abrirDesafio(Tela telaDeFundo, Personagem oponente) {
+    public void desafiarRevanche(Tela telaDeFundo, NpcDeMapa npc) {
+        if (!sessao.podeDisputarRevanche(indiceGinasio)) {
+            avisar.accept("Conclua esta arena na dificuldade atual para disputar uma revanche.");
+            return;
+        }
+        Personagem oponente = sessao.criarOponenteDeRevanche(indiceGinasio, npc.indiceEncontro());
+        if (npc.id().equals(NormalizadorDeNomes.paraId(oponente.getNome()))) {
+            abrirDesafio(telaDeFundo, oponente, true);
+        }
+    }
+
+    private void abrirDesafio(Tela telaDeFundo, Personagem oponente, boolean revanche) {
         if (!sessao.getEquipe().titularConsciente()) {
             avisarTitularInconsciente();
             return;
         }
-        Runnable iniciar = () -> iniciarBatalha(oponente, telaDeFundo);
-        if (oponente.ehChefe()) {
+        Runnable iniciar = () -> iniciarBatalha(oponente, telaDeFundo, revanche);
+        if (oponente.ehChefe() && !revanche) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.preGinasio(indiceGinasio), iniciar));
         } else {
@@ -87,14 +98,15 @@ public final class FluxoDeGinasio {
         }
     }
 
-    private void iniciarBatalha(Personagem oponente, Tela telaDeFundo) {
+    private void iniciarBatalha(Personagem oponente, Tela telaDeFundo, boolean revanche) {
         if (!sessao.getEquipe().titularConsciente()) {
             voltarAoGinasio.run();
             avisarTitularInconsciente();
             return;
         }
         Dificuldade modo = sessao.dificuldadeDaTentativa();
-        Batalha batalha = Batalha.comTitular(sessao.getEquipe(), oponente, modo);
+        Batalha batalha = revanche ? Batalha.revanche(sessao.getEquipe(), oponente, modo)
+                : Batalha.comTitular(sessao.getEquipe(), oponente, modo);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
                 resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
     }
@@ -110,6 +122,11 @@ public final class FluxoDeGinasio {
                     () -> continuarAposVitoria(telaDeFundo, batalha, modo)));
             case FUGA -> voltarAoGinasio.run();
             case DERROTA -> {
+                if (batalha.isRevanche() && batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)) {
+                    sessao.getEquipe().revigorarTodos();
+                    gerenciador.trocarPara(new TelaDerrota(gerenciador, voltarAposDerrota));
+                    return;
+                }
                 if (batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)
                         && batalha.getInimigo() == sessao.getProximoEncontro() && modo == sessao.dificuldadeDaTentativa()) {
                     sessao.registrarDerrota();
@@ -120,6 +137,11 @@ public final class FluxoDeGinasio {
     }
 
     private void continuarAposVitoria(Tela telaDeFundo, Batalha batalha, Dificuldade modo) {
+        if (batalha.isRevanche()) {
+            sessao.creditarVitoria(batalha);
+            voltarAoGinasio.run();
+            return;
+        }
         if (batalha.vencedor() == null || batalha.getInimigo() != sessao.getProximoEncontro()
                 || modo != sessao.dificuldadeDaTentativa()) {
             voltarAoGinasio.run();

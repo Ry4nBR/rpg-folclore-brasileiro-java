@@ -26,6 +26,7 @@ public class Batalha {
     private Personagem vencedor;
     private final List<Personagem> equipeAtiva;
     private final Dificuldade dificuldade;
+    private final boolean revanche;
     private boolean recompensaEntregue;
     private Saque saque;
     private final Personagem inimigo;
@@ -40,11 +41,19 @@ public class Batalha {
     }
 
     public static Batalha comTitular(Equipe equipe, Personagem inimigo, Dificuldade dificuldade) {
+        return comEquipe(equipe, inimigo, dificuldade, false);
+    }
+
+    public static Batalha revanche(Equipe equipe, Personagem inimigo, Dificuldade dificuldade) {
+        return comEquipe(equipe, inimigo, dificuldade, true);
+    }
+
+    private static Batalha comEquipe(Equipe equipe, Personagem inimigo, Dificuldade dificuldade, boolean revanche) {
         Personagem titular = equipe.getTitular();
         if (!titular.estaVivo()) {
             throw new IllegalStateException("O titular precisa estar consciente para lutar.");
         }
-        return new Batalha(titular, inimigo, new IaPadrao(), equipe.getMembros(), dificuldade);
+        return new Batalha(titular, inimigo, new IaPadrao(), equipe.getMembros(), dificuldade, revanche);
     }
 
     public Batalha(Personagem jogador, Personagem inimigo) {
@@ -52,11 +61,11 @@ public class Batalha {
     }
 
     public Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia) {
-        this(jogador, inimigo, ia, Collections.singletonList(jogador), Dificuldade.FACIL);
+        this(jogador, inimigo, ia, Collections.singletonList(jogador), Dificuldade.FACIL, false);
     }
 
     private Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia,
-                    List<Personagem> equipeAtiva, Dificuldade dificuldade) {
+                    List<Personagem> equipeAtiva, Dificuldade dificuldade, boolean revanche) {
         if (jogador == null || inimigo == null) {
             throw new IllegalArgumentException("Os combatentes não podem ser nulos.");
         }
@@ -67,6 +76,7 @@ public class Batalha {
         this.jogador = jogador;
         this.equipeAtiva = List.copyOf(equipeAtiva);
         this.dificuldade = java.util.Objects.requireNonNull(dificuldade, "Dificuldade obrigatória.");
+        this.revanche = revanche;
         this.inimigo = inimigo;
         this.ia = ia;
         this.fugaPermitida = !inimigo.ehChefe();
@@ -216,9 +226,13 @@ public class Batalha {
     }
 
     public int getXpDaVitoria() {
-        return getResultado() == ResultadoBatalha.VITORIA
+        return !revanche && getResultado() == ResultadoBatalha.VITORIA
                 ? inimigo.getXpRecompensa()
                 : 0;
+    }
+
+    public boolean isRevanche() {
+        return revanche;
     }
 
     public int moedasDaVitoria() {
