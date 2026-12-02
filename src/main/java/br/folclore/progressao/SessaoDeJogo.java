@@ -25,6 +25,7 @@ public class SessaoDeJogo {
 
         this.equipe = equipe;
         equipe.getMembros().forEach(elenco::registrar);
+        equipe.vincularAoElenco(elenco);
     }
 
     public Equipe getEquipe() {
@@ -33,6 +34,14 @@ public class SessaoDeJogo {
 
     public ElencoDoJogador elenco() {
         return elenco;
+    }
+
+    public boolean incluirNaEquipe(String id) {
+        return elenco.aliado(id).map(equipe::recrutar).orElse(false);
+    }
+
+    public boolean removerDaEquipe(String id) {
+        return elenco.aliado(id).map(equipe::remover).orElse(false);
     }
 
     public int getGinasiosVencidos() {
