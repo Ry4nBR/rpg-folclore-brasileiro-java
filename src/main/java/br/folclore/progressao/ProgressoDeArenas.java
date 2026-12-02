@@ -20,6 +20,20 @@ public final class ProgressoDeArenas {
         return arena(indiceArena).fases.getOrDefault(Objects.requireNonNull(dificuldade), 0);
     }
 
+    public boolean concluida(int indiceArena, Dificuldade dificuldade) {
+        return fase(indiceArena, dificuldade) == TOTAL_ENCONTROS;
+    }
+
+    public boolean liberada(int indiceArena, Dificuldade dificuldade) {
+        arena(indiceArena);
+        return switch (dificuldade) {
+            case FACIL -> true;
+            case MEDIO -> concluida(indiceArena, Dificuldade.FACIL);
+            case DIFICIL -> concluida(indiceArena, Dificuldade.FACIL)
+                    && concluida(indiceArena, Dificuldade.MEDIO);
+        };
+    }
+
     void guardarFase(int indiceArena, Dificuldade dificuldade, int fase) {
         if (fase < 0 || fase > TOTAL_ENCONTROS) {
             throw new IllegalArgumentException("Fase de arena inválida: " + fase);

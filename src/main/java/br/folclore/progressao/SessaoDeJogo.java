@@ -64,6 +64,14 @@ public class SessaoDeJogo {
         return dificuldadeDaTentativa;
     }
 
+    public boolean selecionarDificuldade(int indiceArena, Dificuldade dificuldade) {
+        if (!progressoDeArenas.liberada(indiceArena, dificuldade)) {
+            return false;
+        }
+        progressoDeArenas.selecionar(indiceArena, dificuldade);
+        return true;
+    }
+
     public boolean portaLiberada(int indiceGinasio) {
         return indiceGinasio >= 0
                 && indiceGinasio < TOTAL_ARENAS
@@ -241,7 +249,6 @@ public class SessaoDeJogo {
         for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
             String prefixo = "arena." + arena + ".";
             String selecao = dados.getOrDefault(prefixo + "dificuldade", Dificuldade.FACIL.id());
-            progressoDeArenas.selecionar(arena, Dificuldade.porId(selecao));
             for (Dificuldade modo : Dificuldade.values()) {
                 String chave = prefixo + "fase." + modo.id();
                 if (dados.containsKey(chave)) {
@@ -249,6 +256,9 @@ public class SessaoDeJogo {
                 } else if (modo == Dificuldade.FACIL && arena < ginasiosVencidos) {
                     progressoDeArenas.guardarFase(arena, modo, ProgressoDeArenas.TOTAL_ENCONTROS);
                 }
+            }
+            if (!selecionarDificuldade(arena, Dificuldade.porId(selecao))) {
+                throw new IllegalArgumentException("Dificuldade bloqueada no save da arena " + arena);
             }
         }
     }
