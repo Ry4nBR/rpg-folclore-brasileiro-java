@@ -1,15 +1,32 @@
 package br.folclore.exploracao;
 
 import java.awt.geom.Rectangle2D;
+import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 public final class MapaDeColisao {
     private final boolean[][] bloqueios;
     private final DefinicaoMapa mapa;
+    private final BitSet[] pixelsSolidos;
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas) {
+        this(mapa, linhas, List.of());
+    }
+
+    MapaDeColisao(DefinicaoMapa mapa, List<String> linhas, List<String> refinamentos) {
         this.mapa = mapa;
         bloqueios = new boolean[mapa.linhas()][mapa.colunas()];
+        pixelsSolidos = new BitSet[mapa.altura()];
+        for (int y = 0; y < mapa.altura(); y++) {
+            pixelsSolidos[y] = new BitSet(mapa.largura());
+        }
+        lerTiles(linhas);
+        aplicarRefinamentos(refinamentos);
+    }
+
+    private void lerTiles(List<String> linhas) {
         if (linhas.isEmpty()) {
             return;
         }
@@ -28,7 +45,49 @@ public final class MapaDeColisao {
                     default -> throw new IllegalArgumentException("Símbolo inválido na máscara de "
                             + mapa.id() + " na célula (" + x + ", " + y + ")");
                 };
+                if (bloqueios[y][x]) {
+                    int tile = mapa.tamanhoTile();
+                    preencher(new Rectangle(x * tile, y * tile, tile, tile), true);
+                }
             }
+        }
+    }
+
+    private void aplicarRefinamentos(List<String> refinamentos) {
+        List<Rectangle> anteriores = new ArrayList<>();
+        int tile = mapa.tamanhoTile();
+        for (String regra : refinamentos) {
+            try {
+                String[] campos = regra.split(",", -1);
+                if (campos.length != 7 || !campos[6].matches("[.#]")) {
+                    throw new IllegalArgumentException("Formato inválido");
+                }
+                int coluna = Integer.parseInt(campos[0]);
+                int linha = Integer.parseInt(campos[1]);
+                int x = Integer.parseInt(campos[2]);
+                int y = Integer.parseInt(campos[3]);
+                int largura = Integer.parseInt(campos[4]);
+                int altura = Integer.parseInt(campos[5]);
+                if (coluna < 0 || coluna >= mapa.colunas() || linha < 0 || linha >= mapa.linhas()
+                        || x < 0 || y < 0 || largura <= 0 || altura <= 0
+                        || (long) x + largura > tile || (long) y + altura > tile) {
+                    throw new IllegalArgumentException("Retângulo fora do tile");
+                }
+                var area = new Rectangle(coluna * tile + x, linha * tile + y, largura, altura);
+                if (anteriores.stream().anyMatch(area::intersects)) {
+                    throw new IllegalArgumentException("Retângulos sobrepostos");
+                }
+                anteriores.add(area);
+                preencher(area, campos[6].equals("#"));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Refinamento inválido em " + mapa.id() + ": " + regra, e);
+            }
+        }
+    }
+
+    private void preencher(Rectangle area, boolean solido) {
+        for (int y = area.y; y < area.y + area.height; y++) {
+            pixelsSolidos[y].set(area.x, area.x + area.width, solido);
         }
     }
 
@@ -41,14 +100,10 @@ public final class MapaDeColisao {
                 || pes.getMaxX() > mapa.largura() || pes.getMaxY() > mapa.altura()) {
             return false;
         }
-        int tile = mapa.tamanhoTile();
-        int ultimaLinha = (int) Math.ceil(pes.getMaxY() / tile) - 1;
-        int ultimaColuna = (int) Math.ceil(pes.getMaxX() / tile) - 1;
-        for (int linha = (int) (pes.getMinY() / tile); linha <= ultimaLinha; linha++) {
-            for (int coluna = (int) (pes.getMinX() / tile); coluna <= ultimaColuna; coluna++) {
-                if (bloqueado(coluna, linha)) {
-                    return false;
-                }
+        for (int y = (int) pes.getMinY(); y < pes.getMaxY(); y++) {
+            int solido = pixelsSolidos[y].nextSetBit((int) pes.getMinX());
+            if (solido >= 0 && solido < pes.getMaxX()) {
+                return false;
             }
         }
         return true;

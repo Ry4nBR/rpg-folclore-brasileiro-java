@@ -93,7 +93,11 @@ public final class CatalogoDeMapas {
                 linhas.add(linha);
             }
         }
-        return new MapaDeColisao(mapa, linhas);
+        // Formato: coluna,linha,x,y,largura,altura,estado
+        List<String> refinamentos = dados.stringPropertyNames().stream()
+                .filter(chave -> chave.startsWith("colisao.ajuste."))
+                .sorted().map(dados::getProperty).toList();
+        return new MapaDeColisao(mapa, linhas, refinamentos);
     }
 
     private static int lerInteiro(Properties dados, String chave) {
