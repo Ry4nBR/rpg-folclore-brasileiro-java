@@ -1,0 +1,69 @@
+# Manutenção da exploração
+
+Os caminhos das imagens nos catálogos são relativos à raiz dos recursos do JAR. No código-fonte, essa raiz é `src/main/resources/`.
+
+## Mapas, colisão e portais
+
+As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 1448 × 1086 e preservam a proporção 4:3. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
+
+| Chave | Formato e efeito |
+| --- | --- |
+| `inicio.coluna`, `inicio.linha`, `inicio.direcao` | Coluna e linha a partir de zero, com a direção inicial. A posição é o centro do tile |
+| `arena` | Índice de encontro do mapa, com `0` para Fogo, `1` para Planta e `2` para Água |
+| `recuperacao` | `x,y,direcao`. Posição de retorno após derrota, configurada na Clareira |
+| `colisao.linha.N` | 20 caracteres por linha, com `.` para piso e `#` para bloqueio |
+| `colisao.ajuste.N` | `coluna,linha,x,y,largura,altura,estado`. Retângulo local dentro do tile que substitui o estado da máscara. Os retângulos dentro de um mesmo tile devem ficar separados |
+| `regiao.ID` | `tipo,x,y,largura,altura`. Retângulo de interação do tipo `PORTAL` ou `NPC`. As regiões do mapa devem ficar separadas e ter acesso pelo piso |
+| `portal.ID` | `regiao,destino,chegadaX,chegadaY,direcao`. A chegada deve estar em piso livre, fora das regiões de interação |
+
+Por exemplo, `portal.clareira_fogo=clareira_fogo,arena_fogo,456,552,NORTE` usa a região da trilha de cinzas e posiciona os pés do avatar em `(456,552)` na Arena do Fogo. A interação com o portal da Planta fica no fim da trilha, antes do brejo. O deslocamento é cardinal e a colisão usa um retângulo de 12 × 8 pixels lógicos centrado nos pés.
+
+## Avatares, NPCs e fundos
+
+Os avatares ficam em `exploracao/sprites.properties`. Cada ID tem `.imagem`, `.colunas`, `.ancoraX` e `.ancoraY`. A folha PNG transparente usa células de 48 × 48 pixels, com a primeira coluna reservada à pose parada. As demais colunas compõem o ciclo de caminhada. As linhas configuradas em `linha.SUL`, `linha.OESTE`, `linha.LESTE` e `linha.NORTE` têm índices de 0 a 3, respectivamente. A âncora dos três avatares é `(24,44)`. A chave opcional `.passoMs` define a duração de cada quadro de caminhada, com padrão de 125 ms. O ID `negrinho_do_pastoreio` aponta para `negrinho_do_pastoreiro_movimentacao.png`.
+
+Para mover um NPC no mapa, edite `npc.ID=x,y,DIRECAO,regiao,indiceEncontro` e seu retângulo `regiao.ID`. O índice `-1` atende à Cuca. Nas arenas, `0` é o encontro à esquerda, `1` é o da direita e `2` é o chefe ao norte. Em `exploracao/npcs.properties`, `pose.ID=caminho,x,y,largura,altura,ancoraX,ancoraY` aponta para um recorte da folha original. As duas últimas coordenadas são locais ao recorte e definem os pés. As poses estáticas podem vir tanto de um quadro de 48 × 48 quanto de um recorte maior.
+
+Os PNG de `mapas/` são os pisos exploráveis. Os fundos de batalha ficam em `fundos/`, com um arquivo temático por arena. A Cuca usa `fundos/menu_clareira.png`.
+
+## Loja, saque e dificuldade
+
+| Arquivo | Formato |
+| --- | --- |
+| `itens/pocoes.properties` | `ID=tipo\|nome\|percentual\|preço`, com `CURA`, `ATAQUE`, `DEFESA` ou `REANIMACAO` |
+| `itens/amuletos.properties` | `ID=EQUIPAVEL\|nome\|efeito\|percentual\|descrição` |
+| `itens/itens_por_oponente.properties` | `oponente=item:peso,item:peso`. A chance de um item é seu peso dividido pela soma da lista do oponente |
+| `progressao/dificuldades.properties` | `modo.recompensa` multiplica as 20 moedas de base. `modo.bonusInimigo` aumenta em percentual os PV máximos, o Ataque e a Defesa do inimigo |
+
+Os modos `facil`, `medio` e `dificil` usam multiplicadores de recompensa 1, 2 e 3, com aumentos de atributos inimigos de 0%, 25% e 50%. Cada vitória concede moedas e faz um sorteio de item. Nas tabelas atuais, cada oponente tem um amuleto com peso 1 em 101.
+
+Aplicar uma poção em combate gasta a vez. Ataque vale pelos próximos três golpes ofensivos válidos do alvo. Defesa reduz o dano inimigo até o fim da luta e preserva o dano mínimo. Reaplicar um tipo substitui seu efeito. Cura e reanimação também podem ser usadas fora do combate com um alvo elegível.
+
+## Níveis e amuletos
+
+O XP acumulado para chegar ao nível `N` é `5 × N × (N - 1)`. O teto é nível 15, com 1.050 XP. As vitórias que avançam a arena concedem XP ao aliado que deu o golpe final. Os pontos de status para melhorias manuais têm saldo próprio.
+
+| Amuleto | Efeito |
+| --- | --- |
+| Uirapuru | Concede ao portador da equipe ativa 50% do XP recebido por outro aliado pelo golpe final |
+| Tatu | Deixa o portador com 1 PV e recupera mais 20% dos PV máximos, arredondados para baixo. A carga é individual por batalha, inclusive após reanimação |
+| Onça | Aumenta o Ataque em 10%. Soma o percentual da poção antes do arredondamento |
+| Jurema | Cura 20% do dano efetivamente causado pelo ataque, arredondado para baixo e limitado pelos PV máximos |
+| Figa | Dá ao portador que desferiu o golpe final 50% de chance de ganhar uma segunda unidade do item sorteado |
+
+## Save
+
+O formato atual grava `versao_save=2`, `avatar`, `elenco.ids`, `equipe.ids` e `equipe.titular`. O prefixo `aliado.ID.` agrupa o estado do personagem, incluindo `xp_nivel`, `xp` e o ID do `amuleto` equipado quando houver. `item.ID`, `moedas`, `pontos_de_status` e `ginasios_vencidos` registram o inventário e o progresso geral.
+
+Cada arena grava `arena.i.dificuldade` e `arena.i.fase.facil`, `arena.i.fase.medio` e `arena.i.fase.dificil`. **Continuar** reaparece na Clareira e usa a fase salva para a próxima visita à arena. A leitura do v1 conserva o progresso e os atributos existentes e usa os padrões do jogo para os campos adicionados. O próximo save bem-sucedido grava a versão 2.
+
+## Como verificar uma edição
+
+```sh
+mvn test
+mvn -Dfolclore.exploracao.debug=true compile exec:java
+```
+
+A partir da Clareira, vá até a área alterada. A sobreposição de depuração mostra grade, bloqueios, regiões de interação, posição e área dos pés. Ao editar um portal, confira o acesso e a posição de chegada. Ao editar uma pose, observe o alinhamento dos pés com a região e a ordem de desenho quando o avatar passa perto.
+
+`mvn test` gera prévias e sobreposições em `target/verificacoes-exploracao/`. Consulte os casos V1 a V5 para mapas e sprites, V9 para migração e V11 a V17 para progressão, loja e amuletos. [Resultados da validação](validacao-exploracao.md)
