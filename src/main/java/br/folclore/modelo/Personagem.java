@@ -166,13 +166,17 @@ public abstract class Personagem {
     }
 
     public ResultadoAcao usarHabilidade(int indice, Personagem alvo, int bonusAtaque) {
+        return usarHabilidade(indice, alvo, bonusAtaque, 0);
+    }
+
+    public ResultadoAcao usarHabilidade(int indice, Personagem alvo, int bonusAtaque, int reducaoDano) {
         if (indice < 0 || indice >= habilidades.size()) {
             throw new IllegalArgumentException("Índice de habilidade inválido.");
         }
 
         Habilidade habilidade = habilidades.get(indice);
-        if (habilidade instanceof HabilidadeDano ofensiva && bonusAtaque != 0) {
-            return ofensiva.executar(this, alvo, bonusAtaque);
+        if (habilidade instanceof HabilidadeDano ofensiva && (bonusAtaque != 0 || reducaoDano != 0)) {
+            return ofensiva.executar(this, alvo, bonusAtaque, reducaoDano);
         }
         return habilidade.executar(this, alvo);
     }
@@ -323,8 +327,14 @@ public abstract class Personagem {
     }
 
     public int calcularDano(Personagem alvo, int poderBase, int bonusPercentual) {
+        return calcularDano(alvo, poderBase, bonusPercentual, 0);
+    }
+
+    public int calcularDano(Personagem alvo, int poderBase, int bonusPercentual, int reducaoDano) {
         long ataqueEfetivo = getAtaque() + Math.round(getAtaque() * (bonusPercentual / 100.0));
-        return (int) Math.max(1, Math.min(Integer.MAX_VALUE, ataqueEfetivo + poderBase - alvo.getDefesa()));
+        long danoBase = Math.max(1, ataqueEfetivo + poderBase - alvo.getDefesa());
+        long ajustado = Math.round(danoBase * (100 - reducaoDano) / 100.0);
+        return (int) Math.max(1, Math.min(Integer.MAX_VALUE, ajustado));
     }
 
     public int preverDanoAtaqueBasico(Personagem alvo) {
@@ -332,7 +342,11 @@ public abstract class Personagem {
     }
 
     public int preverDanoAtaqueBasico(Personagem alvo, int bonusAtaque) {
-        return Math.min(alvo.getPvAtual(), calcularDano(alvo, getPoderAtaqueBasico(), bonusAtaque));
+        return preverDanoAtaqueBasico(alvo, bonusAtaque, 0);
+    }
+
+    public int preverDanoAtaqueBasico(Personagem alvo, int bonusAtaque, int reducaoDano) {
+        return Math.min(alvo.getPvAtual(), calcularDano(alvo, getPoderAtaqueBasico(), bonusAtaque, reducaoDano));
     }
 
     protected abstract int getPoderAtaqueBasico();

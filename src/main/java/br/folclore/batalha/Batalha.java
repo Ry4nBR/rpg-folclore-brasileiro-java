@@ -42,6 +42,7 @@ public class Batalha {
     private final boolean fugaPermitida;
     private final List<String> registro = new ArrayList<>();
     private final Map<Personagem, BonusDeAtaque> bonusDeAtaque = new IdentityHashMap<>();
+    private int reducaoDeDano;
     private int turno = 1;
 
     public static Batalha comTitular(Equipe equipe, Personagem inimigo) {
@@ -155,11 +156,17 @@ public class Batalha {
     }
 
     private boolean aplicarPocao(Pocao pocao, Personagem alvo) {
-        if (pocao.tipo() != Pocao.Tipo.ATAQUE) {
-            return UsoDePocao.aplicarRecuperacao(pocao, alvo);
-        }
-        bonusDeAtaque.put(alvo, new BonusDeAtaque(pocao.percentual(), Pocao.GOLPES_POR_POCAO_DE_ATAQUE));
-        return true;
+        return switch (pocao.tipo()) {
+            case ATAQUE -> {
+                bonusDeAtaque.put(alvo, new BonusDeAtaque(pocao.percentual(), Pocao.GOLPES_POR_POCAO_DE_ATAQUE));
+                yield true;
+            }
+            case DEFESA -> {
+                reducaoDeDano = pocao.percentual();
+                yield true;
+            }
+            case CURA, REANIMACAO -> UsoDePocao.aplicarRecuperacao(pocao, alvo);
+        };
     }
 
     private int bonusAtaque(Personagem atacante) {
@@ -235,7 +242,7 @@ public class Batalha {
         if (decisao.getTipo() == TipoDeDecisao.ATACAR) {
             executarAtaqueBasicoDoInimigo();
         } else {
-            ResultadoAcao resultado = inimigo.usarHabilidade(decisao.getIndiceHabilidade(), jogador);
+            ResultadoAcao resultado = inimigo.usarHabilidade(decisao.getIndiceHabilidade(), jogador, 0, reducaoDeDano);
             registrar(resultado.getMensagem());
             if (resultado.getEfeito() == ResultadoAcao.Efeito.FALHA) {
                 executarAtaqueBasicoDoInimigo();
@@ -257,11 +264,13 @@ public class Batalha {
 
     private void finalizar(EstadoBatalha resultado) {
         bonusDeAtaque.clear();
+        reducaoDeDano = 0;
         estado = resultado;
     }
 
     private void executarAtaqueBasicoDoInimigo() {
-        int dano = inimigo.atacar(jogador);
+        int dano = reducaoDeDano == 0 ? inimigo.atacar(jogador)
+                : jogador.receberDano(inimigo.preverDanoAtaqueBasico(jogador, 0, reducaoDeDano));
         registrar(inimigo.getNome() + " usou " + inimigo.getNomeAtaqueBasico()
                 + " e causou " + dano + " de dano!");
     }
