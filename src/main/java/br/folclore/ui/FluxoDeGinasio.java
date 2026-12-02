@@ -60,7 +60,7 @@ public final class FluxoDeGinasio {
 
     private void iniciarBatalha(Personagem oponente, Tela telaDeFundo) {
         Dificuldade modo = sessao.dificuldadeDaTentativa();
-        Batalha batalha = new Batalha(sessao.getEquipe().getTitular(), oponente);
+        Batalha batalha = Batalha.comTitular(sessao.getEquipe(), oponente);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
                 resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
     }

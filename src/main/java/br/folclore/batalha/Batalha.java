@@ -6,6 +6,7 @@ import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
 import br.folclore.ia.TipoDeDecisao;
 import br.folclore.modelo.Personagem;
+import br.folclore.progressao.Equipe;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,6 +24,14 @@ public class Batalha {
     private final boolean fugaPermitida;
     private final List<String> registro = new ArrayList<>();
     private int turno = 1;
+
+    public static Batalha comTitular(Equipe equipe, Personagem inimigo) {
+        Personagem titular = equipe.getTitular();
+        if (!titular.estaVivo()) {
+            throw new IllegalStateException("O titular precisa estar consciente para lutar.");
+        }
+        return new Batalha(titular, inimigo);
+    }
 
     public Batalha(Personagem jogador, Personagem inimigo) {
         this(jogador, inimigo, new IaPadrao());
