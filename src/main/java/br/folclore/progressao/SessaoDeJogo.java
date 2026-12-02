@@ -7,9 +7,12 @@ import java.util.Map;
 
 public class SessaoDeJogo {
     private final Equipe equipe;
+    private final ProgressoDeArenas progressoDeArenas = new ProgressoDeArenas();
     private int ginasiosVencidos = 0;
     private int encontrosVencidos = 0;
     private Ginasio ginasioAtual;
+    private int indiceArenaAtual = -1;
+    private Dificuldade dificuldadeDaTentativa = Dificuldade.FACIL;
 
     public SessaoDeJogo(Equipe equipe) {
         if (equipe == null) {
@@ -33,6 +36,14 @@ public class SessaoDeJogo {
 
     public Ginasio getGinasioAtual() {
         return ginasioAtual;
+    }
+
+    public ProgressoDeArenas progressoDeArenas() {
+        return progressoDeArenas;
+    }
+
+    public Dificuldade dificuldadeDaTentativa() {
+        return dificuldadeDaTentativa;
     }
 
     public boolean portaLiberada(int indiceGinasio) {
@@ -63,7 +74,9 @@ public class SessaoDeJogo {
             case 2 -> CatalogoDeGinasios.criarGinasioDeAgua();
             default -> throw new IllegalArgumentException("Índice de ginásio inválido.");
         };
-        encontrosVencidos = 0;
+        indiceArenaAtual = indice;
+        dificuldadeDaTentativa = Dificuldade.FACIL;
+        guardarFaseDaTentativa(0);
     }
 
     public Personagem getProximoEncontro() {
@@ -82,7 +95,7 @@ public class SessaoDeJogo {
         Personagem inimigoDerrotado = getProximoEncontro();
         equipe.getTitular().ganharExperiencia(inimigoDerrotado.getXpRecompensa());
         equipe.getTitular().liberarPoder(inimigoDerrotado.getHabilidades().get(0));
-        encontrosVencidos++;
+        guardarFaseDaTentativa(encontrosVencidos + 1);
         if (encontrosVencidos == ginasioAtual.getTotalDeEncontros()) {
             ginasiosVencidos++;
             if (ginasiosVencidos == 1 || ginasiosVencidos == 2) {
@@ -115,8 +128,13 @@ public class SessaoDeJogo {
         };
 
         equipe.revigorarTodos();
-        encontrosVencidos = 0;
+        guardarFaseDaTentativa(0);
         ginasioAtual = ginasioReiniciado;
+    }
+
+    private void guardarFaseDaTentativa(int fase) {
+        progressoDeArenas.guardarFase(indiceArenaAtual, dificuldadeDaTentativa, fase);
+        encontrosVencidos = fase;
     }
 
     public boolean jogoConcluido() {
