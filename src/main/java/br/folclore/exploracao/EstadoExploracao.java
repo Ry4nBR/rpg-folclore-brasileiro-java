@@ -5,7 +5,7 @@ import java.util.Set;
 public final class EstadoExploracao {
     private static final Set<String> AVATARES = Set.of("saci", "lobisomem", "negrinho_do_pastoreio");
 
-    private final String mapaId;
+    private final DefinicaoMapa mapa;
     private final String avatarId;
     private double x;
     private double y;
@@ -15,7 +15,7 @@ public final class EstadoExploracao {
         if (avatarId == null || !AVATARES.contains(avatarId)) {
             throw new IllegalArgumentException("Avatar de exploração inválido: " + avatarId);
         }
-        this.mapaId = mapaInicial.id();
+        this.mapa = mapaInicial;
         this.avatarId = avatarId;
         this.x = (mapaInicial.colunaInicial() + 0.5) * mapaInicial.tamanhoTile();
         this.y = (mapaInicial.linhaInicial() + 0.5) * mapaInicial.tamanhoTile();
@@ -23,7 +23,11 @@ public final class EstadoExploracao {
     }
 
     public String mapaId() {
-        return mapaId;
+        return mapa.id();
+    }
+
+    DefinicaoMapa mapa() {
+        return mapa;
     }
 
     public String avatarId() {
