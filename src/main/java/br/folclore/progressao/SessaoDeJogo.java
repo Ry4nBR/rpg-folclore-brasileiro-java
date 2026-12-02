@@ -1,6 +1,7 @@
 package br.folclore.progressao;
 
 import br.folclore.modelo.CatalogoDeHerois;
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -143,6 +144,7 @@ public class SessaoDeJogo {
 
     private void avancarCampanha() {
         ginasiosVencidos++;
+        desbloquearAdversarios(ginasioAtual);
         if (ginasiosVencidos < TOTAL_ARENAS) {
             for (Personagem inicial : CatalogoDeHerois.criarTodos()) {
                 boolean jaRecrutado = equipe.getMembros().stream()
@@ -154,6 +156,12 @@ public class SessaoDeJogo {
             }
         }
         equipe.desbloquearSlotParaTodos();
+    }
+
+    private void desbloquearAdversarios(Ginasio ginasio) {
+        for (Personagem adversario : ginasio.getEncontros()) {
+            elenco.desbloquear(CatalogoDePersonagens.idDe(adversario));
+        }
     }
 
     public void registrarDerrota() {
@@ -182,7 +190,9 @@ public class SessaoDeJogo {
         estado.put("indice_titular", Integer.toString(equipe.getMembros().indexOf(equipe.getTitular())));
         estado.put("total_membros", Integer.toString(equipe.getMembros().size()));
         for (int i = 0; i < equipe.getMembros().size(); i++) {
-            Map<String, String> estadoMembro = equipe.getMembros().get(i).exportarEstado();
+            Personagem membro = equipe.getMembros().get(i);
+            Map<String, String> estadoMembro = membro.exportarEstado();
+            estado.put("membro." + i + ".id", CatalogoDePersonagens.idDe(membro));
             for (Map.Entry<String, String> entrada : estadoMembro.entrySet()) {
                 estado.put("membro." + i + "." + entrada.getKey(), entrada.getValue());
             }
@@ -229,7 +239,8 @@ public class SessaoDeJogo {
             if (nome == null) {
                 throw new IllegalArgumentException("O nome do membro " + i + " está ausente.");
             }
-            Personagem membro = CatalogoDeHerois.criarPorNome(nome);
+            String id = estadoMembro.get("id");
+            Personagem membro = id == null ? CatalogoDeHerois.criarPorNome(nome) : CatalogoDePersonagens.criar(id);
             membro.restaurarEstado(estadoMembro);
             if (equipeRestaurada == null) {
                 equipeRestaurada = new Equipe(membro);
@@ -242,6 +253,11 @@ public class SessaoDeJogo {
         SessaoDeJogo sessao = new SessaoDeJogo(equipeRestaurada);
         sessao.ginasiosVencidos = ginasiosSalvos;
         sessao.restaurarFases(dados);
+        for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
+            if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
+                sessao.desbloquearAdversarios(criarGinasio(arena));
+            }
+        }
         return sessao;
     }
 
