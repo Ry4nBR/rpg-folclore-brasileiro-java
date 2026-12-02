@@ -129,13 +129,20 @@ public class SessaoDeJogo {
     }
 
     public boolean registrarVitoriaNoEncontro() {
+        return registrarVitoriaNoEncontro(equipe.getTitular());
+    }
+
+    public boolean registrarVitoriaNoEncontro(Personagem vencedor) {
         if (ginasioAtual == null || encontrosVencidos >= ginasioAtual.getTotalDeEncontros()) {
             throw new IllegalStateException("Não há encontro ativo para registrar como vitória.");
         }
+        if (!equipe.getMembros().contains(vencedor)) {
+            throw new IllegalArgumentException("O vencedor precisa fazer parte da equipe ativa.");
+        }
 
         Personagem inimigoDerrotado = getProximoEncontro();
-        equipe.getTitular().ganharExperiencia(inimigoDerrotado.getXpRecompensa());
-        equipe.getTitular().liberarPoder(inimigoDerrotado.getHabilidades().get(0));
+        vencedor.ganharExperiencia(inimigoDerrotado.getXpRecompensa());
+        vencedor.liberarPoder(inimigoDerrotado.getHabilidades().get(0));
         guardarFaseDaTentativa(encontrosVencidos + 1);
         if (encontrosVencidos == ginasioAtual.getTotalDeEncontros()) {
             if (dificuldadeDaTentativa != Dificuldade.FACIL) {

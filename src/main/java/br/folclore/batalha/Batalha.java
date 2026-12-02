@@ -18,6 +18,7 @@ import java.util.List;
  */
 public class Batalha {
     private Personagem jogador;
+    private Personagem vencedor;
     private final List<Personagem> equipeAtiva;
     private final Personagem inimigo;
     private final InteligenciaArtificial ia;
@@ -115,6 +116,7 @@ public class Batalha {
 
     private void aposAcaoDoJogador() {
         if (!inimigo.estaVivo()) {
+            vencedor = jogador;
             registrar(inimigo.getNome() + " foi derrotado!");
             estado = EstadoBatalha.VITORIA;
         } else {
@@ -181,6 +183,10 @@ public class Batalha {
 
     public Personagem getInimigo() {
         return inimigo;
+    }
+
+    public Personagem vencedor() {
+        return vencedor;
     }
 
     public EstadoBatalha getEstado() {

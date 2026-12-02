@@ -107,7 +107,7 @@ public final class FluxoDeGinasio {
                                     Dificuldade modo) {
         switch (resultado) {
             case VITORIA -> gerenciador.trocarPara(new TelaVitoria(gerenciador, batalha,
-                    () -> continuarAposVitoria(telaDeFundo, batalha.getInimigo(), modo)));
+                    () -> continuarAposVitoria(telaDeFundo, batalha, modo)));
             case FUGA -> voltarAoGinasio.run();
             case DERROTA -> {
                 if (batalha.equipeAtiva().stream().noneMatch(Personagem::estaVivo)
@@ -119,12 +119,13 @@ public final class FluxoDeGinasio {
         }
     }
 
-    private void continuarAposVitoria(Tela telaDeFundo, Personagem oponente, Dificuldade modo) {
-        if (oponente != sessao.getProximoEncontro() || modo != sessao.dificuldadeDaTentativa()) {
+    private void continuarAposVitoria(Tela telaDeFundo, Batalha batalha, Dificuldade modo) {
+        if (batalha.vencedor() == null || batalha.getInimigo() != sessao.getProximoEncontro()
+                || modo != sessao.dificuldadeDaTentativa()) {
             voltarAoGinasio.run();
             return;
         }
-        if (sessao.registrarVitoriaNoEncontro()) {
+        if (sessao.registrarVitoriaNoEncontro(batalha.vencedor())) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
