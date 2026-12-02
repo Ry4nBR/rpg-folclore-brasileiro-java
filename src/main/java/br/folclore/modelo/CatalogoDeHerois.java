@@ -10,9 +10,9 @@ public final class CatalogoDeHerois {
 
     public static List<Personagem> criarTodos() {
         List<Personagem> herois = new ArrayList<>();
-        herois.add(new Saci());
-        herois.add(new Lobisomem());
-        herois.add(new NegrinhoDoPastoreio());
+        herois.add(CatalogoDePersonagens.criar("saci"));
+        herois.add(CatalogoDePersonagens.criar("lobisomem"));
+        herois.add(CatalogoDePersonagens.criar("negrinho_do_pastoreio"));
         return herois;
     }
 
@@ -22,9 +22,9 @@ public final class CatalogoDeHerois {
         }
 
         return switch (nome) {
-            case "Saci" -> new Saci();
-            case "Lobisomem" -> new Lobisomem();
-            case "Negrinho do Pastoreio" -> new NegrinhoDoPastoreio();
+            case "Saci" -> CatalogoDePersonagens.criar("saci");
+            case "Lobisomem" -> CatalogoDePersonagens.criar("lobisomem");
+            case "Negrinho do Pastoreio" -> CatalogoDePersonagens.criar("negrinho_do_pastoreio");
             default -> throw new IllegalArgumentException("Herói desconhecido: " + nome);
         };
     }

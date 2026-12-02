@@ -1,15 +1,6 @@
 package br.folclore.progressao;
 
-import br.folclore.modelo.Batatao;
-import br.folclore.modelo.BotoCorDeRosa;
-import br.folclore.modelo.Caipora;
-import br.folclore.modelo.Capelobo;
-import br.folclore.modelo.Curupira;
-import br.folclore.modelo.Honorato;
-import br.folclore.modelo.Iara;
-import br.folclore.modelo.MaeDeOuro;
-import br.folclore.modelo.MulaSemCabeca;
-import br.folclore.modelo.Personagem;
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Tipo;
 import java.util.List;
 
@@ -18,23 +9,23 @@ public final class CatalogoDeGinasios {
     }
 
     public static Ginasio criarGinasioDeFogo() {
-        return new Ginasio("Ginásio do Fogo", Tipo.FOGO, List.<Personagem>of(
-                new MaeDeOuro(),
-                new Batatao(),
-                new MulaSemCabeca()));
+        return new Ginasio("Ginásio do Fogo", Tipo.FOGO, List.of(
+                CatalogoDePersonagens.criar("mae_de_ouro"),
+                CatalogoDePersonagens.criar("batatao"),
+                CatalogoDePersonagens.criar("mula_sem_cabeca")));
     }
 
     public static Ginasio criarGinasioDePlanta() {
-        return new Ginasio("Ginásio da Planta", Tipo.PLANTA, List.<Personagem>of(
-                new Curupira(),
-                new Caipora(),
-                new Capelobo()));
+        return new Ginasio("Ginásio da Planta", Tipo.PLANTA, List.of(
+                CatalogoDePersonagens.criar("curupira"),
+                CatalogoDePersonagens.criar("caipora"),
+                CatalogoDePersonagens.criar("capelobo")));
     }
 
     public static Ginasio criarGinasioDeAgua() {
-        return new Ginasio("Ginásio da Água", Tipo.AGUA, List.<Personagem>of(
-                new Iara(),
-                new BotoCorDeRosa(),
-                new Honorato()));
+        return new Ginasio("Ginásio da Água", Tipo.AGUA, List.of(
+                CatalogoDePersonagens.criar("iara"),
+                CatalogoDePersonagens.criar("boto_cor_de_rosa"),
+                CatalogoDePersonagens.criar("honorato")));
     }
 }
