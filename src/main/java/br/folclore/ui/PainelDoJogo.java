@@ -5,6 +5,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Color;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -47,6 +49,12 @@ public class PainelDoJogo extends JPanel {
             @Override
             public void keyReleased(KeyEvent event) {
                 gerenciadorDeTelas.aoSoltarTecla(event.getKeyCode());
+            }
+        });
+        addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent event) {
+                gerenciadorDeTelas.aoPerderFoco();
             }
         });
         Timer timer = new Timer(1000 / ConfiguracoesUi.FPS, event -> {

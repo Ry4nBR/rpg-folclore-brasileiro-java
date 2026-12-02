@@ -16,4 +16,10 @@ public interface Tela {
 
     default void aoSoltarTecla(int codigo) {
     }
+
+    default void aoPerderFoco() {
+    }
+
+    default void aoSair() {
+    }
 }

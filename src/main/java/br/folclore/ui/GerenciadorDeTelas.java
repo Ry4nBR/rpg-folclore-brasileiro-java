@@ -8,6 +8,9 @@ public class GerenciadorDeTelas {
     private Tela telaAtual;
 
     public void trocarPara(Tela nova) {
+        if (telaAtual != null && telaAtual != nova) {
+            telaAtual.aoSair();
+        }
         telaAtual = nova;
     }
 
@@ -44,6 +47,12 @@ public class GerenciadorDeTelas {
     public void aoSoltarTecla(int codigo) {
         if (telaAtual != null) {
             telaAtual.aoSoltarTecla(codigo);
+        }
+    }
+
+    public void aoPerderFoco() {
+        if (telaAtual != null) {
+            telaAtual.aoPerderFoco();
         }
     }
 }
