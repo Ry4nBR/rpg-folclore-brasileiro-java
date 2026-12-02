@@ -25,6 +25,10 @@ public class Equipe {
         return membros.get(indiceTitular);
     }
 
+    public boolean titularConsciente() {
+        return getTitular().estaVivo();
+    }
+
     public List<Personagem> getMembros() {
         return Collections.unmodifiableList(membros);
     }

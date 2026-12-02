@@ -17,6 +17,7 @@ public class TelaGinasio implements Tela {
     private final BufferedImage fundo;
     private final Botao botaoDesafiar;
     private final Botao botaoSpawnMedico;
+    private String aviso = "";
 
     public TelaGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio) {
         this.sessao = sessao;
@@ -33,7 +34,7 @@ public class TelaGinasio implements Tela {
         Runnable voltarAoGinasio = () -> gerenciador.trocarPara(new TelaGinasio(gerenciador, sessao, indiceGinasio));
         Runnable voltarAoSpawn = () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
         FluxoDeGinasio fluxo = new FluxoDeGinasio(gerenciador, sessao, indiceGinasio,
-                voltarAoGinasio, voltarAoSpawn);
+                voltarAoGinasio, voltarAoSpawn, mensagem -> aviso = mensagem);
         botaoDesafiar = new Botao(380, 400, 200, 50, rotuloDesafio, () -> fluxo.desafiar(this));
         botaoSpawnMedico = new Botao(40, 460, 200, 40, "Spawn Médico",
                 voltarAoSpawn);
@@ -68,6 +69,11 @@ public class TelaGinasio implements Tela {
             botaoDesafiar.desenhar(g);
         }
         botaoSpawnMedico.desenhar(g);
+        if (!aviso.isEmpty()) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
+            g.drawString(aviso, (ConfiguracoesUi.LARGURA - g.getFontMetrics().stringWidth(aviso)) / 2, 375);
+        }
     }
 
     @Override

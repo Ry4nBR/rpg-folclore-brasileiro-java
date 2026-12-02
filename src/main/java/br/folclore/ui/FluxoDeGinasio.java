@@ -13,6 +13,7 @@ import br.folclore.ui.telas.TelaCreditos;
 import br.folclore.ui.telas.TelaDerrota;
 import br.folclore.ui.telas.TelaDialogo;
 import br.folclore.ui.telas.TelaVitoria;
+import java.util.function.Consumer;
 
 public final class FluxoDeGinasio {
     private final GerenciadorDeTelas gerenciador;
@@ -20,14 +21,21 @@ public final class FluxoDeGinasio {
     private final int indiceGinasio;
     private final Runnable voltarAoGinasio;
     private final Runnable voltarAoSpawn;
+    private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn) {
+        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, mensagem -> {});
+    }
+
+    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
+                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
         this.voltarAoGinasio = voltarAoGinasio;
         this.voltarAoSpawn = voltarAoSpawn;
+        this.avisar = avisar;
     }
 
     public void desafiar(Tela telaDeFundo) {
@@ -49,6 +57,10 @@ public final class FluxoDeGinasio {
     }
 
     private void abrirDesafio(Tela telaDeFundo, Personagem oponente) {
+        if (!sessao.getEquipe().titularConsciente()) {
+            avisarTitularInconsciente();
+            return;
+        }
         Runnable iniciar = () -> iniciarBatalha(oponente, telaDeFundo);
         if (oponente.ehChefe()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
@@ -59,10 +71,19 @@ public final class FluxoDeGinasio {
     }
 
     private void iniciarBatalha(Personagem oponente, Tela telaDeFundo) {
+        if (!sessao.getEquipe().titularConsciente()) {
+            voltarAoGinasio.run();
+            avisarTitularInconsciente();
+            return;
+        }
         Dificuldade modo = sessao.dificuldadeDaTentativa();
         Batalha batalha = Batalha.comTitular(sessao.getEquipe(), oponente);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
                 resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
+    }
+
+    private void avisarTitularInconsciente() {
+        avisar.accept("O titular está inconsciente. Troque de titular ou procure a Cuca para se recuperar.");
     }
 
     private void processarResultado(Batalha batalha, ResultadoBatalha resultado, Tela telaDeFundo,
