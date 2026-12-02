@@ -80,7 +80,7 @@ public class TelaEquipe implements Tela {
                 mensagem = "Escolha um aliado para equipar.";
             } else {
                 Personagem aliado = candidatos.get(focoNaReserva ? reservaSelecionada : ativoSelecionado);
-                gerenciador.trocarPara(new TelaAmuletos(sessao, aliado, () -> gerenciador.trocarPara(this)));
+                gerenciador.trocarPara(new TelaAmuletos(sessao, aliado, () -> gerenciador.trocarPara(this), checkpoint));
             }
         });
     }

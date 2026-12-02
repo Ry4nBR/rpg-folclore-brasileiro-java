@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.itens.Amuleto;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
@@ -20,16 +21,18 @@ public final class TelaAmuletos implements Tela {
     private final Personagem aliado;
     private final List<Amuleto> opcoes;
     private final Runnable voltar;
+    private final CheckpointDaClareira checkpoint;
     private final Botao botaoVoltar;
     private final Botao botaoEquipar;
     private final Botao botaoRetirar;
     private int selecionado;
     private String mensagem = "";
 
-    public TelaAmuletos(SessaoDeJogo sessao, Personagem aliado, Runnable voltar) {
+    public TelaAmuletos(SessaoDeJogo sessao, Personagem aliado, Runnable voltar, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.aliado = aliado;
         this.voltar = voltar;
+        this.checkpoint = checkpoint;
         opcoes = sessao.amuletosDisponiveis();
         botaoVoltar = new Botao(84, 446, 169, 41, "Voltar (Esc)", voltar);
         botaoEquipar = new Botao(479, 446, 203, 41, "Equipar (Enter)", this::equipar);
@@ -40,14 +43,25 @@ public final class TelaAmuletos implements Tela {
         Amuleto item = opcoes.get(selecionado);
         if (sessao.equiparAmuleto(CatalogoDePersonagens.idDe(aliado), item.id())) {
             mensagem = item.nome() + " equipado.";
+            salvar();
         } else {
             mensagem = "Esse amuleto já está equipado ou indisponível.";
         }
     }
 
     private void retirar() {
-        mensagem = sessao.retirarAmuleto(CatalogoDePersonagens.idDe(aliado))
-                ? "Amuleto devolvido à mochila." : "Não há um amuleto para retirar.";
+        if (sessao.retirarAmuleto(CatalogoDePersonagens.idDe(aliado))) {
+            mensagem = "Amuleto devolvido à mochila.";
+            salvar();
+        } else {
+            mensagem = "Não foi possível retirar o amuleto.";
+        }
+    }
+
+    private void salvar() {
+        if (checkpoint != null && !checkpoint.salvar()) {
+            mensagem = "Equipamento alterado. Falha ao salvar.";
+        }
     }
 
     @Override
