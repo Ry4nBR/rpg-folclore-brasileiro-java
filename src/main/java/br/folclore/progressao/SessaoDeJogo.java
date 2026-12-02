@@ -313,16 +313,6 @@ public class SessaoDeJogo {
         estado.put("pontos_de_status", Integer.toString(pontosDeStatus));
         estado.put("moedas", Integer.toString(moedas));
         inventario.quantidades().forEach((id, quantidade) -> estado.put("item." + id, Integer.toString(quantidade)));
-        estado.put("indice_titular", Integer.toString(equipe.getMembros().indexOf(equipe.getTitular())));
-        estado.put("total_membros", Integer.toString(equipe.getMembros().size()));
-        for (int i = 0; i < equipe.getMembros().size(); i++) {
-            Personagem membro = equipe.getMembros().get(i);
-            Map<String, String> estadoMembro = membro.exportarEstado();
-            estado.put("membro." + i + ".id", CatalogoDePersonagens.idDe(membro));
-            for (Map.Entry<String, String> entrada : estadoMembro.entrySet()) {
-                estado.put("membro." + i + "." + entrada.getKey(), entrada.getValue());
-            }
-        }
         exportarElenco(estado);
         for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
             String prefixo = "arena." + arena + ".";
@@ -361,6 +351,9 @@ public class SessaoDeJogo {
             throw new IllegalArgumentException("A quantidade de ginásios vencidos não é válida.");
         }
         boolean elencoSalvo = dados.containsKey("elenco.ids");
+        if ("2".equals(dados.get("versao_save")) && (!elencoSalvo || !dados.containsKey("avatar"))) {
+            throw new IllegalArgumentException("Elenco ou avatar ausente no save v2.");
+        }
         SessaoDeJogo sessao = elencoSalvo ? restaurarElenco(dados) : restaurarEquipeLegada(dados);
         sessao.ginasiosVencidos = ginasiosSalvos;
         if (dados.containsKey("pontos_de_status")) {

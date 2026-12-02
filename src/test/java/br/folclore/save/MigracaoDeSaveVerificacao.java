@@ -15,7 +15,35 @@ public final class MigracaoDeSaveVerificacao {
         verificarExperiencia();
         verificarEquipamentos();
         verificarSaveLegado();
+        verificarGravacaoV2();
         System.out.println("Save legado, níveis, atributos e amuletos verificados.");
+    }
+
+    private static void verificarGravacaoV2() throws IOException {
+        Path pasta = Files.createTempDirectory("folclore-save-v2-");
+        Path caminho = pasta.resolve("save.properties");
+        try {
+            var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+            conferir(GerenciadorDeSave.salvar(caminho, sessao.exportarEstado()), "Gravação v2");
+            var salvo = GerenciadorDeSave.carregar(caminho).orElseThrow();
+            conferir("2".equals(salvo.get("versao_save")), "Versão escrita");
+            conferir(sessao.exportarEstado().equals(SessaoDeJogo.restaurar(salvo).exportarEstado()), "Carga do v2");
+            byte[] anterior = Files.readAllBytes(caminho);
+            sessao.getEquipe().getTitular().ganharExperiencia(40);
+            conferir(!GerenciadorDeSave.salvar(caminho, sessao.exportarEstado(), (temporario, destino) -> {
+                conferir(Files.size(temporario) > 0 && temporario.getParent().equals(pasta), "Temporário pronto");
+                throw new IOException("Falha simulada antes de substituir");
+            }), "Falha de gravação");
+            conferir(java.util.Arrays.equals(anterior, Files.readAllBytes(caminho)), "Save anterior intacto");
+            try (var arquivos = Files.list(pasta)) {
+                conferir(arquivos.count() == 1, "Limpeza do temporário");
+            }
+            Files.writeString(caminho, "versao_save=99\n");
+            conferir(GerenciadorDeSave.carregar(caminho).isEmpty(), "Versão desconhecida");
+        } finally {
+            Files.deleteIfExists(caminho);
+            Files.deleteIfExists(pasta);
+        }
     }
 
     private static void verificarSaveLegado() throws IOException {
