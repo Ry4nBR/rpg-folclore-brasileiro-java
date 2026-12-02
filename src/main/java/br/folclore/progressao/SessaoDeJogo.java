@@ -270,10 +270,12 @@ public class SessaoDeJogo {
         return CatalogoDeGinasios.criarArena(arena, dificuldadeDaTentativa).getEncontros().get(encontro);
     }
 
-    public Map<String, String> exportarEstado() {
+    public synchronized Map<String, String> exportarEstado() {
         Map<String, String> estado = new LinkedHashMap<>();
         estado.put("ginasios_vencidos", Integer.toString(ginasiosVencidos));
         estado.put("pontos_de_status", Integer.toString(pontosDeStatus));
+        estado.put("moedas", Integer.toString(moedas));
+        inventario.quantidades().forEach((id, quantidade) -> estado.put("item." + id, Integer.toString(quantidade)));
         estado.put("indice_titular", Integer.toString(equipe.getMembros().indexOf(equipe.getTitular())));
         estado.put("total_membros", Integer.toString(equipe.getMembros().size()));
         for (int i = 0; i < equipe.getMembros().size(); i++) {
@@ -329,6 +331,7 @@ public class SessaoDeJogo {
             }
         }
         sessao.restaurarFases(dados);
+        sessao.restaurarInventario(dados);
         if (!elencoSalvo) {
             for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
                 if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
@@ -337,6 +340,28 @@ public class SessaoDeJogo {
             }
         }
         return sessao;
+    }
+
+    private void restaurarInventario(Map<String, String> dados) {
+        moedas = dados.containsKey("moedas") ? lerInteiro(dados, "moedas") : 0;
+        if (moedas < 0) {
+            throw new IllegalArgumentException("O saldo de moedas não pode ser negativo.");
+        }
+        String prefixo = "item.";
+        for (String chave : dados.keySet()) {
+            if (!chave.startsWith(prefixo)) {
+                continue;
+            }
+            String id = chave.substring(prefixo.length());
+            if (POCOES.buscar(id).isEmpty()) {
+                throw new IllegalArgumentException("Item desconhecido no save: " + id);
+            }
+            int quantidade = lerInteiro(dados, chave);
+            if (quantidade <= 0) {
+                throw new IllegalArgumentException("Quantidade inválida no save: " + id);
+            }
+            inventario.adicionar(id, quantidade);
+        }
     }
 
     private static SessaoDeJogo restaurarElenco(Map<String, String> dados) {
