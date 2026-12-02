@@ -177,7 +177,8 @@ public class Batalha {
 
     private int bonusAtaque(Personagem atacante) {
         BonusDeAtaque bonus = bonusDeAtaque.get(atacante);
-        return bonus == null ? 0 : bonus.percentual();
+        int pocao = bonus == null ? 0 : bonus.percentual();
+        return pocao + percentualDoAmuleto(atacante, Amuleto.Efeito.BONUS_ATAQUE);
     }
 
     private void consumirGolpeComBonus(int dano) {
