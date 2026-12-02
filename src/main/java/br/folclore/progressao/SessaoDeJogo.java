@@ -1,5 +1,6 @@
 package br.folclore.progressao;
 
+import br.folclore.itens.Inventario;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
@@ -11,11 +12,13 @@ public class SessaoDeJogo {
     private static final int TOTAL_ARENAS = 3;
     private final Equipe equipe;
     private final ElencoDoJogador elenco = new ElencoDoJogador();
+    private final Inventario inventario = new Inventario();
     private final ProgressoDeArenas progressoDeArenas = new ProgressoDeArenas();
     private final Map<Tentativa, Ginasio> tentativas = new HashMap<>();
     private int ginasiosVencidos = 0;
     private int encontrosVencidos = 0;
     private int pontosDeStatus;
+    private int moedas;
     private Ginasio ginasioAtual;
     private int indiceArenaAtual = -1;
     private Dificuldade dificuldadeDaTentativa = Dificuldade.FACIL;
@@ -36,6 +39,14 @@ public class SessaoDeJogo {
 
     public ElencoDoJogador elenco() {
         return elenco;
+    }
+
+    public Inventario inventario() {
+        return inventario;
+    }
+
+    public int moedas() {
+        return moedas;
     }
 
     public boolean incluirNaEquipe(String id) {
