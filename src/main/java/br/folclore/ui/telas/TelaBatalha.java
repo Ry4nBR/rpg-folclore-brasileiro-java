@@ -4,6 +4,7 @@ import br.folclore.batalha.Batalha;
 import br.folclore.batalha.EstadoBatalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.habilidades.Habilidade;
+import br.folclore.itens.Inventario;
 import br.folclore.modelo.Personagem;
 import br.folclore.modelo.Saci;
 import br.folclore.ui.ConfiguracoesUi;
@@ -12,6 +13,7 @@ import br.folclore.ui.componentes.BarraDeVida;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
+import br.folclore.ui.componentes.PainelDePocoes;
 import br.folclore.ui.componentes.PosicoesDeBatalha;
 import br.folclore.ui.componentes.RepositorioDeFundosDeBatalha;
 import br.folclore.ui.componentes.RepositorioDeSprites;
@@ -47,6 +49,7 @@ public class TelaBatalha implements Tela {
 
     private final GerenciadorDeTelas gerenciador;
     private final Batalha batalha;
+    private final Inventario inventario;
     private final Consumer<ResultadoBatalha> aoEncerrar;
     private final BufferedImage fundo;
     private final GerenciadorDeEfeitos gerenciadorDeEfeitos = new GerenciadorDeEfeitos();
@@ -69,6 +72,7 @@ public class TelaBatalha implements Tela {
     private boolean exibindoPainelStatus;
     private boolean notificacaoEncerramentoEnviada;
     private boolean exibindoMochila;
+    private PainelDePocoes painelDePocoes;
     private boolean exibindoTroca;
     private int quadrosDeslocamentoJogador;
     private int quadrosDeslocamentoInimigo;
@@ -90,8 +94,14 @@ public class TelaBatalha implements Tela {
 
     public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
                        Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio) {
+        this(gerenciador, batalha, aoEncerrar, indiceGinasio, new Inventario());
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio, Inventario inventario) {
         this.gerenciador = gerenciador;
         this.batalha = batalha;
+        this.inventario = inventario;
         this.aoEncerrar = aoEncerrar;
         this.fundo = RepositorioDeFundosDeBatalha.obter(indiceGinasio);
         this.caixaDeTexto = new CaixaDeTexto(CAIXA_TEXTO_X, CAIXA_TEXTO_Y,
@@ -179,8 +189,11 @@ public class TelaBatalha implements Tela {
                 botaoTrocar.desenhar(g);
             }
         }
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoPainelStatus) {
             desenharPainelStatus(g);
+        }
+        if (exibindoMochila) {
+            painelDePocoes.desenhar(g);
         }
         if (exibindoTroca) {
             desenharTroca(g);
@@ -258,6 +271,8 @@ public class TelaBatalha implements Tela {
     private void abrirMochila() {
         if (podeAgir()) {
             exibindoMochila = true;
+            painelDePocoes = new PainelDePocoes(inventario, batalha.equipeAtiva(), true,
+                    (pocao, alvo) -> false, this::fecharPainelStatus);
         }
     }
 
@@ -405,16 +420,9 @@ public class TelaBatalha implements Tela {
         g.setColor(Color.WHITE);
         g.drawRect(90, 90, 779, 299);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
-        g.drawString(exibindoMochila ? "Mochila" : "Status dos combatentes", 120, 125);
-        if (exibindoMochila) {
-            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
-            g.drawString("Sua mochila está vazia.", 120, 205);
-            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
-            g.drawString("Abrir a mochila não consome seu turno.", 120, 240);
-        } else {
-            desenharStatusCombatente(g, batalha.getJogador(), "Seu personagem", 120);
-            desenharStatusCombatente(g, batalha.getInimigo(), "Inimigo", 510);
-        }
+        g.drawString("Status dos combatentes", 120, 125);
+        desenharStatusCombatente(g, batalha.getJogador(), "Seu personagem", 120);
+        desenharStatusCombatente(g, batalha.getInimigo(), "Inimigo", 510);
         botaoFecharStatus.desenhar(g);
     }
 
@@ -624,7 +632,11 @@ public class TelaBatalha implements Tela {
             botaoCancelarTroca.clicar(x, y);
             return;
         }
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoMochila) {
+            painelDePocoes.aoClicar(x, y);
+            return;
+        }
+        if (exibindoPainelStatus) {
             botaoFecharStatus.clicar(x, y);
             return;
         }
@@ -649,6 +661,10 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoMoverMouse(int x, int y) {
+        if (exibindoMochila) {
+            painelDePocoes.aoMoverMouse(x, y);
+            return;
+        }
         botaoAtacar.atualizarHover(x, y);
         botaoMochila.atualizarHover(x, y);
         botaoVerStatus.atualizarHover(x, y);
@@ -673,7 +689,11 @@ public class TelaBatalha implements Tela {
             }
             return;
         }
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoMochila) {
+            painelDePocoes.aoPressionarTecla(codigo);
+            return;
+        }
+        if (exibindoPainelStatus) {
             if (codigo == KeyEvent.VK_ESCAPE || codigo == KeyEvent.VK_ENTER) {
                 fecharPainelStatus();
             }

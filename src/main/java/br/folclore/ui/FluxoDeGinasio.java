@@ -118,7 +118,8 @@ public final class FluxoDeGinasio {
         Batalha batalha = revanche ? Batalha.revanche(sessao.getEquipe(), oponente, modo)
                 : Batalha.comTitular(sessao.getEquipe(), oponente, modo);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
-                resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
+                resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio,
+                sessao.inventario()));
     }
 
     private void avisarTitularInconsciente() {

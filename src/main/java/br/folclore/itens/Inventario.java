@@ -1,6 +1,7 @@
 package br.folclore.itens;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Inventario {
@@ -12,6 +13,10 @@ public final class Inventario {
 
     public synchronized Map<String, Integer> quantidades() {
         return Map.copyOf(quantidades);
+    }
+
+    public synchronized List<Pocao> pocoesEmEstoque(CatalogoDePocoes catalogo) {
+        return catalogo.todas().stream().filter(pocao -> quantidade(pocao.id()) > 0).toList();
     }
 
     public synchronized void adicionar(String id, int unidades) {
