@@ -13,4 +13,7 @@ public interface Tela {
     void aoMoverMouse(int x, int y);
 
     void aoPressionarTecla(int codigo);
+
+    default void aoSoltarTecla(int codigo) {
+    }
 }

@@ -40,4 +40,10 @@ public class GerenciadorDeTelas {
             telaAtual.aoPressionarTecla(codigo);
         }
     }
+
+    public void aoSoltarTecla(int codigo) {
+        if (telaAtual != null) {
+            telaAtual.aoSoltarTecla(codigo);
+        }
+    }
 }

@@ -43,6 +43,11 @@ public class PainelDoJogo extends JPanel {
             public void keyPressed(KeyEvent event) {
                 gerenciadorDeTelas.aoPressionarTecla(event.getKeyCode());
             }
+
+            @Override
+            public void keyReleased(KeyEvent event) {
+                gerenciadorDeTelas.aoSoltarTecla(event.getKeyCode());
+            }
         });
         Timer timer = new Timer(1000 / ConfiguracoesUi.FPS, event -> {
             gerenciadorDeTelas.atualizar();
