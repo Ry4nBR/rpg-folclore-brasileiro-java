@@ -6,6 +6,7 @@ import br.folclore.ia.DecisaoIA;
 import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
 import br.folclore.ia.TipoDeDecisao;
+import br.folclore.itens.Amuleto;
 import br.folclore.itens.Inventario;
 import br.folclore.itens.Pocao;
 import br.folclore.itens.TabelaDeItensDeOponente;
@@ -19,6 +20,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.function.BooleanSupplier;
 
@@ -44,6 +46,9 @@ public class Batalha {
     private final List<String> registro = new ArrayList<>();
     private final Map<Personagem, BonusDeAtaque> bonusDeAtaque = new IdentityHashMap<>();
     private int reducaoDeDano;
+    private final Set<Personagem> portadoresProtegidos = Collections.newSetFromMap(new IdentityHashMap<>());
+    private boolean tatuAtivadoNesteTurno;
+    private int curaDoTatuNoTurno;
     private int turno = 1;
 
     public static Batalha comTitular(Equipe equipe, Personagem inimigo) {
@@ -240,15 +245,24 @@ public class Batalha {
 
     public void executarTurnoDoInimigo() {
         exigirEstado(EstadoBatalha.TURNO_DO_INIMIGO);
+        tatuAtivadoNesteTurno = false;
+        curaDoTatuNoTurno = 0;
         DecisaoIA decisao = ia.decidir(inimigo, jogador, turno);
         if (decisao.getTipo() == TipoDeDecisao.ATACAR) {
             executarAtaqueBasicoDoInimigo();
         } else {
-            ResultadoAcao resultado = inimigo.usarHabilidade(decisao.getIndiceHabilidade(), jogador, 0, reducaoDeDano);
+            int indice = decisao.getIndiceHabilidade();
+            var habilidade = inimigo.getHabilidades().get(indice);
+            ResultadoAcao resultado = habilidade instanceof HabilidadeDano ofensiva
+                    ? ofensiva.executar(inimigo, jogador, 0, reducaoDeDano, this::aplicarDanoNoJogador)
+                    : inimigo.usarHabilidade(indice, jogador);
             registrar(resultado.getMensagem());
             if (resultado.getEfeito() == ResultadoAcao.Efeito.FALHA) {
                 executarAtaqueBasicoDoInimigo();
             }
+        }
+        if (tatuAtivadoNesteTurno) {
+            registrar("O Amuleto do Tatu protegeu " + jogador.getNome() + " e recuperou " + curaDoTatuNoTurno + " PV.");
         }
 
         if (!jogador.estaVivo()) {
@@ -271,10 +285,32 @@ public class Batalha {
     }
 
     private void executarAtaqueBasicoDoInimigo() {
-        int dano = reducaoDeDano == 0 ? inimigo.atacar(jogador)
-                : jogador.receberDano(inimigo.preverDanoAtaqueBasico(jogador, 0, reducaoDeDano));
+        int dano = aplicarDanoNoJogador(inimigo.preverDanoAtaqueBasico(jogador, 0, reducaoDeDano));
         registrar(inimigo.getNome() + " usou " + inimigo.getNomeAtaqueBasico()
                 + " e causou " + dano + " de dano!");
+    }
+
+    private int aplicarDanoNoJogador(int dano) {
+        if (dano >= jogador.getPvAtual() && jogador.estaVivo() && !portadoresProtegidos.contains(jogador)) {
+            int percentual = percentualDoAmuleto(jogador, Amuleto.Efeito.EVITAR_FATAL);
+            if (percentual > 0) {
+                portadoresProtegidos.add(jogador);
+                tatuAtivadoNesteTurno = true;
+                int danoAplicado = jogador.receberDano(jogador.getPvAtual() - 1);
+                curaDoTatuNoTurno = jogador.curar((int) ((long) jogador.getPvMaximo() * percentual / 100));
+                return danoAplicado;
+            }
+        }
+        return jogador.receberDano(dano);
+    }
+
+    private static int percentualDoAmuleto(Personagem aliado, Amuleto.Efeito efeito) {
+        return aliado.amuletoEquipado().filter(amuleto -> amuleto.efeito() == efeito)
+                .map(Amuleto::percentual).orElse(0);
+    }
+
+    public int curaDoTatuNoTurno() {
+        return curaDoTatuNoTurno;
     }
 
     public Personagem getJogador() {

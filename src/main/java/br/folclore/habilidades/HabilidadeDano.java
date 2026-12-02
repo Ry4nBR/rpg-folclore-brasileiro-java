@@ -1,6 +1,7 @@
 package br.folclore.habilidades;
 
 import br.folclore.modelo.Personagem;
+import java.util.function.IntUnaryOperator;
 
 public class HabilidadeDano extends HabilidadeBase {
     private final int poderBase;
@@ -33,6 +34,11 @@ public class HabilidadeDano extends HabilidadeBase {
     }
 
     public ResultadoAcao executar(Personagem usuario, Personagem alvo, int bonusAtaque, int reducaoDano) {
+        return executar(usuario, alvo, bonusAtaque, reducaoDano, alvo::receberDano);
+    }
+
+    public ResultadoAcao executar(Personagem usuario, Personagem alvo, int bonusAtaque, int reducaoDano,
+                                  IntUnaryOperator aplicarDano) {
         if (!temUsosRestantes()) {
             return new ResultadoAcao(
                     ResultadoAcao.Efeito.FALHA,
@@ -42,7 +48,7 @@ public class HabilidadeDano extends HabilidadeBase {
 
         consumirUso();
         int dano = preverDano(usuario, alvo, bonusAtaque, reducaoDano);
-        int danoAplicado = alvo.receberDano(dano);
+        int danoAplicado = aplicarDano.applyAsInt(dano);
 
         return new ResultadoAcao(
                 ResultadoAcao.Efeito.DANO,

@@ -317,8 +317,12 @@ public class TelaBatalha implements Tela {
     private void atacarComInimigo() {
         int pvAntes = batalha.getJogador().getPvAtual();
         batalha.executarTurnoDoInimigo();
+        int cura = batalha.curaDoTatuNoTurno();
         iniciarEfeitosDeAtaque(batalha.getInimigo(), batalha.getJogador(),
-                pvAntes - batalha.getJogador().getPvAtual());
+                pvAntes - batalha.getJogador().getPvAtual() + cura);
+        if (cura > 0) {
+            iniciarEfeitosDeCura(cura);
+        }
     }
 
     private void iniciarEfeitosDeAtaque(Personagem atacante, Personagem alvo, int dano) {
