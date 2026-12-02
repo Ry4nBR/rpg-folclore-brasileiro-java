@@ -30,7 +30,7 @@ public class TelaGinasio implements Tela {
         fundo = indiceGinasio == 0
                 ? CarregadorDeImagens.carregar("/mapas/arena_fogo.png")
                 : indiceGinasio == 1
-                        ? CarregadorDeImagens.carregar("/fundos/ginasio_planta.png")
+                        ? CarregadorDeImagens.carregar("/mapas/arena_planta.png")
                         : indiceGinasio == 2
                                 ? CarregadorDeImagens.carregar("/mapas/arena_agua.png")
                                 : null;

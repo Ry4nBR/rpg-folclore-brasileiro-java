@@ -2500,6 +2500,7 @@ Pré-requisito: Fases 6 e 7. O bloco 8.1 (Ryan) deve estar mesclado antes dos bl
 - Tarefa: 8.3.3
 - Responsável: Guilherme Aparecido
 - Arquivo(s) Alvo: `RES fundos/ginasio_planta.png`, `SRC ui/telas/TelaGinasio.java`
+- Migração: este caminho pertence ao card histórico. A arena está em `RES mapas/arena_planta.png`.
 - Ação: Adicionar a imagem 960x540 e carregá-la quando `indiceGinasio == 1`.
 - Commit: `feat: carregamento do cenario do ginasio da planta`
 - Tag: `v0.5.255`
