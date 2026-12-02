@@ -117,14 +117,14 @@ public final class FluxoDeGinasio {
         }
         if (sessao.registrarVitoriaNoEncontro()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
-                    Roteiro.aposGinasio(indiceGinasio), () -> aposDialogoDeGinasio(telaDeFundo)));
+                    Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
             voltarAoGinasio.run();
         }
     }
 
-    private void aposDialogoDeGinasio(Tela telaDeFundo) {
-        if (sessao.jogoConcluido()) {
+    private void aposDialogoDeGinasio(Tela telaDeFundo, Dificuldade modo) {
+        if (modo == Dificuldade.FACIL && indiceGinasio == 2 && sessao.jogoConcluido()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo, Roteiro.desfecho(),
                     () -> gerenciador.trocarPara(new TelaCreditos(gerenciador))));
         } else {

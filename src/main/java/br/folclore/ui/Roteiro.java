@@ -1,5 +1,6 @@
 package br.folclore.ui;
 
+import br.folclore.progressao.Dificuldade;
 import br.folclore.ui.componentes.LinhaDeDialogo;
 import java.util.List;
 
@@ -75,6 +76,14 @@ public final class Roteiro {
                             "Com os três guardiões em paz, o equilíbrio foi restaurado."));
             default -> throw new IllegalArgumentException("Índice de ginásio inválido.");
         };
+    }
+
+    public static List<LinhaDeDialogo> aposGinasio(int indice, Dificuldade dificuldade) {
+        if (dificuldade == Dificuldade.FACIL) {
+            return aposGinasio(indice);
+        }
+        return List.of(new LinhaDeDialogo(null, "Narrador",
+                "Você concluiu esta arena no " + dificuldade.nome() + " e ganhou um ponto de status."));
     }
 
     public static List<LinhaDeDialogo> desfecho() {
