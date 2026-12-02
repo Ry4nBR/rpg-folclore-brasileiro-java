@@ -1,0 +1,83 @@
+package br.folclore.exploracao;
+
+import br.folclore.batalha.Batalha;
+import br.folclore.modelo.CatalogoDePersonagens;
+import br.folclore.modelo.MaeDeOuro;
+import br.folclore.progressao.Equipe;
+import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.telas.Tela;
+import br.folclore.ui.telas.TelaBatalha;
+import br.folclore.ui.telas.TelaExploracao;
+import br.folclore.ui.telas.TelaMenuClareira;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import javax.imageio.ImageIO;
+
+public final class RenderizacaoDaExploracaoVerificacao {
+    private static final Path PREVIAS = Path.of("target", "verificacoes-exploracao");
+
+    public static void main(String[] args) throws IOException {
+        RecursosDeMapaVerificacao.main(args);
+        RecursosDeSpriteVerificacao.main(args);
+        var mapas = new CatalogoDeMapas();
+        var folhas = new RepositorioDeSpritesDeExploracao();
+        var gerenciador = new GerenciadorDeTelas();
+        var clareira = mapas.obter("clareira_inicial");
+        for (String id : List.of("saci", "lobisomem", "negrinho_do_pastoreio")) {
+            var folha = folhas.obter(id);
+            conferir(folha.passos() == (id.equals("saci") ? 2 : 4), "Quadros de " + id);
+            var sessao = new SessaoDeJogo(new Equipe(CatalogoDePersonagens.criar(id)));
+            var estado = new EstadoExploracao(clareira, id);
+            salvar(new TelaExploracao(mapas, sessao, estado), "avatar-" + id);
+        }
+
+        var saci = CatalogoDePersonagens.criar("saci");
+        var sessao = new SessaoDeJogo(new Equipe(saci));
+        BufferedImage anterior = null;
+        int totalNpcs = 0;
+        for (String id : List.of("clareira_inicial", "arena_fogo", "arena_planta", "arena_agua")) {
+            var mapa = mapas.obter(id);
+            for (var npc : mapas.npcs(id)) {
+                totalNpcs++;
+                var imagem = npc.pose().imagem();
+                int[] pixels = imagem.getRGB(0, 0, imagem.getWidth(), imagem.getHeight(), null, 0, imagem.getWidth());
+                conferir(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127), "Pose de " + npc.id());
+            }
+            salvar(new TelaExploracao(mapas, sessao, new EstadoExploracao(mapa, "saci")), id);
+            if (mapa.indiceArena() >= 0) {
+                var quadro = salvar(new TelaBatalha(gerenciador, new Batalha(saci, new MaeDeOuro()),
+                        resultado -> {}, mapa.indiceArena()), "combate-" + id);
+                conferir(anterior == null || anterior.getRGB(475, 200) != quadro.getRGB(475, 200),
+                        "Fundo temático de " + id);
+                anterior = quadro;
+            }
+        }
+        conferir(totalNpcs == 10, "Dez NPCs renderizados");
+        salvar(new TelaMenuClareira(gerenciador, sessao, new EstadoExploracao(clareira, "saci"), () -> {},
+                new CheckpointDaClareira(sessao, dados -> true)), "menu-cuca");
+    }
+
+    static BufferedImage salvar(Tela tela, String nome) throws IOException {
+        Files.createDirectories(PREVIAS);
+        var imagem = new BufferedImage(ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, BufferedImage.TYPE_INT_RGB);
+        var graficos = imagem.createGraphics();
+        try {
+            tela.desenhar(graficos);
+        } finally {
+            graficos.dispose();
+        }
+        ImageIO.write(imagem, "png", PREVIAS.resolve(nome + ".png").toFile());
+        return imagem;
+    }
+
+    static void conferir(boolean condicao, String mensagem) {
+        if (!condicao) {
+            throw new AssertionError(mensagem);
+        }
+    }
+}
