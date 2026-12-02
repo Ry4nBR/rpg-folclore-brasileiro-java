@@ -3,6 +3,7 @@ package br.folclore.ui.telas;
 import br.folclore.exploracao.CatalogoDeMapas;
 import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.exploracao.MovimentoDoAvatar;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
@@ -14,12 +15,15 @@ public final class TelaExploracao implements Tela {
     private final SessaoDeJogo sessao;
     private final EstadoExploracao estado;
     private final EntradaDeExploracao entrada = new EntradaDeExploracao();
+    private final MovimentoDoAvatar movimento;
+    private long ultimaAtualizacao = System.nanoTime();
     private final ProjecaoDoMapa projecao;
     private final BufferedImage imagem;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this.sessao = sessao;
         this.estado = estado;
+        movimento = new MovimentoDoAvatar(estado);
         String mapaId = estado.mapaId();
         projecao = new ProjecaoDoMapa(catalogo.obter(mapaId), ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         imagem = catalogo.carregarImagem(mapaId);
@@ -35,6 +39,10 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void atualizar() {
+        long agora = System.nanoTime();
+        double segundos = (agora - ultimaAtualizacao) / 1_000_000_000.0;
+        ultimaAtualizacao = agora;
+        movimento.atualizar(entrada.direcaoAtiva(), segundos);
     }
 
     @Override
