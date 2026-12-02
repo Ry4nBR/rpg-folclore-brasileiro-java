@@ -5,6 +5,7 @@ import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.save.GerenciadorDeSave;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
@@ -35,6 +36,7 @@ public class TelaEquipe implements Tela {
     private final Botao botaoRevigorar;
     private final Botao botaoPoderes;
     private final Botao botaoAvatar;
+    private final Botao botaoSalvar;
     private boolean focoNaReserva;
     private int ativoSelecionado;
     private int reservaSelecionada;
@@ -56,6 +58,11 @@ public class TelaEquipe implements Tela {
         botaoPoderes = new Botao(776, 25, 149, 40, "Poderes", () -> gerenciador.trocarPara(
                 new TelaPoderes(sessao, () -> gerenciador.trocarPara(this))));
         botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
+        botaoSalvar = new Botao(407, 25, 146, 40, "Salvar jogo", this::salvar);
+    }
+
+    private void salvar() {
+        mensagem = GerenciadorDeSave.salvar(sessao.exportarEstado()) ? "Jogo salvo." : "Falha ao salvar o jogo.";
     }
 
     private void escolherAvatar() {
@@ -150,6 +157,7 @@ public class TelaEquipe implements Tela {
         botaoPoderes.desenhar(g);
         if (estado != null) {
             botaoAvatar.desenhar(g);
+            botaoSalvar.desenhar(g);
             sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.setColor(Color.WHITE);
@@ -221,6 +229,7 @@ public class TelaEquipe implements Tela {
         botaoPoderes.clicar(x, y);
         if (estado != null) {
             botaoAvatar.clicar(x, y);
+            botaoSalvar.clicar(x, y);
         }
     }
 
@@ -233,6 +242,7 @@ public class TelaEquipe implements Tela {
         botaoRevigorar.atualizarHover(x, y);
         botaoPoderes.atualizarHover(x, y);
         botaoAvatar.atualizarHover(x, y);
+        botaoSalvar.atualizarHover(x, y);
     }
 
     @Override
