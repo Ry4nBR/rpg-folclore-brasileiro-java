@@ -8,6 +8,20 @@ public final class CatalogoDeGinasios {
     private CatalogoDeGinasios() {
     }
 
+    public static Ginasio criarArena(int indice, Dificuldade dificuldade) {
+        Ginasio arena = switch (indice) {
+            case 0 -> criarGinasioDeFogo();
+            case 1 -> criarGinasioDePlanta();
+            case 2 -> criarGinasioDeAgua();
+            default -> throw new IllegalArgumentException("Índice de ginásio inválido.");
+        };
+        int percentual = dificuldade.parametros().bonusInimigoPercentual();
+        if (percentual != 0) {
+            arena.getEncontros().forEach(oponente -> oponente.aplicarBonusDeDificuldade(percentual));
+        }
+        return arena;
+    }
+
     public static Ginasio criarGinasioDeFogo() {
         return new Ginasio("Ginásio do Fogo", Tipo.FOGO, List.of(
                 CatalogoDePersonagens.criar("mae_de_ouro"),

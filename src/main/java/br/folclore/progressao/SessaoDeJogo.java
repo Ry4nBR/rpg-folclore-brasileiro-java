@@ -127,19 +127,11 @@ public class SessaoDeJogo {
         }
         Dificuldade modo = progressoDeArenas.selecionada(indice);
         Tentativa tentativa = new Tentativa(indice, modo);
-        ginasioAtual = tentativas.computeIfAbsent(tentativa, chave -> criarGinasio(chave.arena()));
+        ginasioAtual = tentativas.computeIfAbsent(tentativa,
+                chave -> CatalogoDeGinasios.criarArena(chave.arena(), chave.dificuldade()));
         indiceArenaAtual = indice;
         dificuldadeDaTentativa = modo;
         encontrosVencidos = progressoDeArenas.fase(indice, modo);
-    }
-
-    private static Ginasio criarGinasio(int indice) {
-        return switch (indice) {
-            case 0 -> CatalogoDeGinasios.criarGinasioDeFogo();
-            case 1 -> CatalogoDeGinasios.criarGinasioDePlanta();
-            case 2 -> CatalogoDeGinasios.criarGinasioDeAgua();
-            default -> throw new IllegalArgumentException("Índice de ginásio inválido.");
-        };
     }
 
     public Personagem getProximoEncontro() {
@@ -207,7 +199,7 @@ public class SessaoDeJogo {
 
         equipe.revigorarTodos();
         guardarFaseDaTentativa(0);
-        ginasioAtual = criarGinasio(indiceArenaAtual);
+        ginasioAtual = CatalogoDeGinasios.criarArena(indiceArenaAtual, dificuldadeDaTentativa);
         tentativas.put(new Tentativa(indiceArenaAtual, dificuldadeDaTentativa), ginasioAtual);
     }
 
@@ -298,7 +290,7 @@ public class SessaoDeJogo {
         sessao.restaurarFases(dados);
         for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
             if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
-                sessao.desbloquearAdversarios(criarGinasio(arena));
+                sessao.desbloquearAdversarios(CatalogoDeGinasios.criarArena(arena, Dificuldade.FACIL));
             }
         }
         return sessao;

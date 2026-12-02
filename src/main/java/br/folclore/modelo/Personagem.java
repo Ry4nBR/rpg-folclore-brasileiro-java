@@ -96,6 +96,20 @@ public abstract class Personagem {
         restaurarUsosDasHabilidades();
     }
 
+    public void aplicarBonusDeDificuldade(int percentual) {
+        if (percentual < 0) {
+            throw new IllegalArgumentException("O bônus de dificuldade não pode ser negativo.");
+        }
+        double incremento = 1 + percentual / 100.0;
+        int pvAjustado = Math.toIntExact(Math.round(pvMaximo * incremento));
+        int ataqueAjustado = Math.toIntExact(Math.round(ataque * incremento));
+        int defesaAjustada = Math.toIntExact(Math.round(defesa * incremento));
+        pvMaximo = pvAjustado;
+        pvAtual = pvAjustado;
+        ataque = ataqueAjustado;
+        defesa = defesaAjustada;
+    }
+
     protected void adicionarHabilidade(Habilidade habilidade) {
         if (habilidade == null) {
             throw new IllegalArgumentException("A habilidade não pode ser nula.");
