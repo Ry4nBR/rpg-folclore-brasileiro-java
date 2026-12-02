@@ -7,6 +7,7 @@ import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.MapaDeColisao;
 import br.folclore.exploracao.MovimentoDoAvatar;
+import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.exploracao.Portal;
 import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
@@ -23,6 +24,8 @@ import java.awt.Shape;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Consumer;
 
 public final class TelaExploracao implements Tela {
@@ -38,6 +41,7 @@ public final class TelaExploracao implements Tela {
     private Shape solidosDeDepuracao;
     private Shape gradeDeDepuracao;
     private DefinicaoMapa mapa;
+    private List<NpcDeMapa> npcs;
     private final CatalogoDeMapas catalogo;
     private final TransicaoDeMapa transicao;
     private final Consumer<RegiaoDeInteracao> interagir;
@@ -66,6 +70,7 @@ public final class TelaExploracao implements Tela {
         MapaDeColisao colisao = catalogo.colisao(mapa.id());
         this.mapa = mapa;
         this.imagem = imagem;
+        npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         if (Boolean.getBoolean("folclore.exploracao.debug")) {
@@ -180,8 +185,7 @@ public final class TelaExploracao implements Tela {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         projecao.desenhar(g, imagem);
-        projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX(),
-                estado.y() - folha.ancoraY());
+        desenharPersonagens(g);
         if (gradeDeDepuracao != null) {
             g.setColor(new Color(210, 36, 60, 112));
             g.fill(solidosDeDepuracao);
@@ -205,6 +209,27 @@ public final class TelaExploracao implements Tela {
         if (aviso != null) {
             aviso.desenhar(g);
         }
+    }
+
+    private void desenharPersonagens(Graphics2D g) {
+        boolean avatarDesenhado = false;
+        for (NpcDeMapa npc : npcs) {
+            if (!avatarDesenhado && estado.y() < npc.y()) {
+                desenharAvatar(g);
+                avatarDesenhado = true;
+            }
+            var pose = npc.pose();
+            projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * pose.escala(),
+                    npc.y() - pose.ancoraY() * pose.escala(), pose.escala());
+        }
+        if (!avatarDesenhado) {
+            desenharAvatar(g);
+        }
+    }
+
+    private void desenharAvatar(Graphics2D g) {
+        projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX(),
+                estado.y() - folha.ancoraY());
     }
 
     @Override

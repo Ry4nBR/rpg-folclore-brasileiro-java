@@ -51,7 +51,11 @@ public final class ProjecaoDoMapa {
         desenhar(g, imagem, x, y, imagem.getWidth(), imagem.getHeight());
     }
 
-    private void desenhar(Graphics2D g, BufferedImage imagem, double x, double y, int largura, int altura) {
+    public void desenhar(Graphics2D g, BufferedImage imagem, double x, double y, double escalaDaPose) {
+        desenhar(g, imagem, x, y, imagem.getWidth() * escalaDaPose, imagem.getHeight() * escalaDaPose);
+    }
+
+    private void desenhar(Graphics2D g, BufferedImage imagem, double x, double y, double largura, double altura) {
         Graphics2D quadro = (Graphics2D) g.create();
         try {
             quadro.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
