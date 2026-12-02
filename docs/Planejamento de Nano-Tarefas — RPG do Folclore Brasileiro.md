@@ -2490,6 +2490,7 @@ Pré-requisito: Fases 6 e 7. O bloco 8.1 (Ryan) deve estar mesclado antes dos bl
 - Tarefa: 8.3.2
 - Responsável: Guilherme Aparecido
 - Arquivo(s) Alvo: `RES fundos/ginasio_fogo.png`, `SRC ui/telas/TelaGinasio.java`
+- Migração: este caminho pertence ao card histórico. A arena está em `RES mapas/arena_fogo.png`.
 - Ação: Adicionar a imagem 960x540 e carregá-la quando `indiceGinasio == 0`.
 - Commit: `feat: carregamento do cenario do ginasio do fogo`
 - Tag: `v0.5.254`

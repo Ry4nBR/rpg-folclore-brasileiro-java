@@ -28,7 +28,7 @@ public class TelaGinasio implements Tela {
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
         fundo = indiceGinasio == 0
-                ? CarregadorDeImagens.carregar("/fundos/ginasio_fogo.png")
+                ? CarregadorDeImagens.carregar("/mapas/arena_fogo.png")
                 : indiceGinasio == 1
                         ? CarregadorDeImagens.carregar("/fundos/ginasio_planta.png")
                         : indiceGinasio == 2
