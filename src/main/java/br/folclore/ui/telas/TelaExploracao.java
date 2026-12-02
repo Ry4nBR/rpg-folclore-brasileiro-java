@@ -2,6 +2,7 @@ package br.folclore.ui.telas;
 
 import br.folclore.exploracao.AnimacaoDeCaminhada;
 import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.exploracao.DefinicaoMapa;
 import br.folclore.exploracao.EntradaDeExploracao;
 import br.folclore.exploracao.EstadoExploracao;
@@ -49,6 +50,7 @@ public final class TelaExploracao implements Tela {
     private final CatalogoDeMapas catalogo;
     private final TransicaoDeMapa transicao;
     private final GerenciadorDeTelas gerenciador;
+    private final CheckpointDaClareira checkpoint;
     private final Consumer<RegiaoDeInteracao> interagir;
     private ConfirmacaoSimNao confirmacao;
     private CaixaDeTexto aviso;
@@ -60,20 +62,27 @@ public final class TelaExploracao implements Tela {
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                           Consumer<RegiaoDeInteracao> interagir) {
-        this(catalogo, sessao, estado, null, interagir);
+        this(catalogo, sessao, estado, null, null, interagir);
     }
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                           GerenciadorDeTelas gerenciador) {
-        this(catalogo, sessao, estado, gerenciador, regiao -> {});
+        this(catalogo, sessao, estado, gerenciador, new CheckpointDaClareira(sessao));
+    }
+
+    public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
+                          GerenciadorDeTelas gerenciador, CheckpointDaClareira checkpoint) {
+        this(catalogo, sessao, estado, gerenciador, checkpoint, regiao -> {});
     }
 
     private TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
-                           GerenciadorDeTelas gerenciador, Consumer<RegiaoDeInteracao> interagir) {
+                           GerenciadorDeTelas gerenciador, CheckpointDaClareira checkpoint,
+                           Consumer<RegiaoDeInteracao> interagir) {
         this.sessao = sessao;
         this.estado = estado;
         this.catalogo = catalogo;
         this.gerenciador = gerenciador;
+        this.checkpoint = checkpoint;
         if (gerenciador != null) {
             sessao.vincularExploracao(estado);
         }
@@ -175,7 +184,7 @@ public final class TelaExploracao implements Tela {
     }
 
     private void abrirMenuDaClareira() {
-        gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, estado, this::retomarExploracao));
+        gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, estado, this::retomarExploracao, checkpoint));
     }
 
     private void conversarNaArena(NpcDeMapa npc) {
@@ -216,6 +225,13 @@ public final class TelaExploracao implements Tela {
     private void recuperarNaClareira() {
         transicao.retornarAClareira(estado, this::montarCenario);
         retomarExploracao();
+        salvarCheckpoint();
+    }
+
+    private void salvarCheckpoint() {
+        if (checkpoint != null && !checkpoint.salvar()) {
+            mostrarAviso("Falha ao salvar o progresso na Clareira.");
+        }
     }
 
     private void confirmarTeleporte(Portal portal) {
@@ -235,6 +251,9 @@ public final class TelaExploracao implements Tela {
             if (sim) {
                 try {
                     transicao.efetivar(sessao, estado, portal, this::montarCenario);
+                    if (estado.mapaId().equals("clareira_inicial")) {
+                        salvarCheckpoint();
+                    }
                 } catch (IllegalStateException e) {
                     mostrarAviso(e.getMessage());
                 } catch (IllegalArgumentException e) {

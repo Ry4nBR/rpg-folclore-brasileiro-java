@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.modelo.Atributo;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
@@ -27,20 +28,27 @@ public class TelaMelhoriaDeAtributos implements Tela {
     private boolean usarPonto;
     private int selecionado;
     private final Runnable voltar;
+    private final CheckpointDaClareira checkpoint;
     private String mensagemNotificacao;
 
     public TelaMelhoriaDeAtributos(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
         this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)),
-                "/fundos/spawn_medico.png");
+                "/fundos/spawn_medico.png", null);
     }
 
     public TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar) {
-        this(sessao, voltar, "/fundos/menu_clareira.png");
+        this(sessao, voltar, null);
     }
 
-    private TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar, String imagem) {
+    public TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
+        this(sessao, voltar, "/fundos/menu_clareira.png", checkpoint);
+    }
+
+    private TelaMelhoriaDeAtributos(SessaoDeJogo sessao, Runnable voltar, String imagem,
+                                    CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
+        this.checkpoint = checkpoint;
         selecionado = sessao.getEquipe().getMembros().indexOf(sessao.getEquipe().getTitular());
         fundo = CarregadorDeImagens.carregar(imagem);
         botaoPv = new Botao(600, 185, 180, 40, "+ PV", () -> melhorar(Atributo.PV, "PV"));
@@ -157,6 +165,9 @@ public class TelaMelhoriaDeAtributos implements Tela {
                 : aliado().melhorarAtributo(atributo);
         mensagemNotificacao = melhorou ? rotulo + " aumentou!"
                 : (usarPonto ? "Pontos de status insuficientes." : "XP insuficiente.");
+        if (melhorou && checkpoint != null && !checkpoint.salvar()) {
+            mensagemNotificacao = "Melhoria aplicada. Falha ao salvar o jogo.";
+        }
         atualizar();
     }
 

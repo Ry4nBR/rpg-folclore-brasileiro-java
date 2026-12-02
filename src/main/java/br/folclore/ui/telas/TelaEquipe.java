@@ -1,11 +1,11 @@
 package br.folclore.ui.telas;
 
 import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
-import br.folclore.save.GerenciadorDeSave;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
@@ -29,6 +29,7 @@ public class TelaEquipe implements Tela {
     private final SessaoDeJogo sessao;
     private final Runnable voltar;
     private final EstadoExploracao estado;
+    private final CheckpointDaClareira checkpoint;
     private final Botao botaoVoltar;
     private final Botao botaoTitular;
     private final Botao botaoRemover;
@@ -47,22 +48,28 @@ public class TelaEquipe implements Tela {
     }
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar) {
+        this(gerenciador, sessao, estado, voltar, estado == null ? null : new CheckpointDaClareira(sessao));
+    }
+
+    public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar,
+                      CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
         this.estado = estado;
+        this.checkpoint = checkpoint;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
         botaoAdicionar = new Botao(541, 475, 171, 40, "Adicionar", this::adicionar);
         botaoRevigorar = new Botao(729, 475, 196, 40, "Revigorar equipe", this::revigorar);
         botaoPoderes = new Botao(776, 25, 149, 40, "Poderes", () -> gerenciador.trocarPara(
-                new TelaPoderes(sessao, () -> gerenciador.trocarPara(this))));
+                new TelaPoderes(sessao, () -> gerenciador.trocarPara(this), checkpoint)));
         botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
         botaoSalvar = new Botao(407, 25, 146, 40, "Salvar jogo", this::salvar);
     }
 
     private void salvar() {
-        mensagem = GerenciadorDeSave.salvar(sessao.exportarEstado()) ? "Jogo salvo." : "Falha ao salvar o jogo.";
+        mensagem = checkpoint.salvar() ? "Jogo salvo." : "Falha ao salvar o jogo.";
     }
 
     private void escolherAvatar() {
@@ -75,9 +82,15 @@ public class TelaEquipe implements Tela {
             return;
         }
         var aliado = candidatos.get(focoNaReserva ? reservaSelecionada : ativoSelecionado);
-        mensagem = estado.escolherAvatar(CatalogoDePersonagens.idDe(aliado), sessao.elenco())
-                ? aliado.getNome() + " é o personagem do mapa."
-                : "Apenas os três iniciais podem andar pelo mapa.";
+        String anterior = estado.avatarId();
+        if (estado.escolherAvatar(CatalogoDePersonagens.idDe(aliado), sessao.elenco())) {
+            mensagem = aliado.getNome() + " é o personagem do mapa.";
+            if (!anterior.equals(estado.avatarId())) {
+                registrarAlteracao();
+            }
+        } else {
+            mensagem = "Apenas os três iniciais podem andar pelo mapa.";
+        }
     }
 
     private void revigorar() {
@@ -97,8 +110,12 @@ public class TelaEquipe implements Tela {
     }
 
     private void tornarTitular() {
+        var anterior = sessao.getEquipe().getTitular();
         if (sessao.getEquipe().trocarTitular(ativoSelecionado)) {
             mensagem = ativos().get(ativoSelecionado).getNome() + " é o titular.";
+            if (anterior != sessao.getEquipe().getTitular()) {
+                registrarAlteracao();
+            }
         } else {
             mensagem = "Escolha um aliado consciente.";
         }
@@ -109,6 +126,7 @@ public class TelaEquipe implements Tela {
         if (sessao.removerDaEquipe(CatalogoDePersonagens.idDe(selecionado))) {
             mensagem = selecionado.getNome() + " foi para a reserva.";
             ativoSelecionado = Math.min(ativoSelecionado, ativos().size() - 1);
+            registrarAlteracao();
         } else {
             mensagem = "Escolha outro titular antes de removê-lo.";
         }
@@ -125,8 +143,15 @@ public class TelaEquipe implements Tela {
             mensagem = selecionado.getNome() + " entrou na equipe.";
             ativoSelecionado = ativos().size() - 1;
             reservaSelecionada = Math.max(0, Math.min(reservaSelecionada, candidatos.size() - 2));
+            registrarAlteracao();
         } else {
             mensagem = "As seis vagas estão ocupadas.";
+        }
+    }
+
+    private void registrarAlteracao() {
+        if (checkpoint != null && !checkpoint.salvar()) {
+            mensagem = "Alteração aplicada. Falha ao salvar o jogo.";
         }
     }
 

@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
@@ -16,6 +17,7 @@ public final class TelaDificuldades implements Tela {
     private static final Dificuldade[] MODOS = Dificuldade.values();
     private final SessaoDeJogo sessao;
     private final Runnable voltar;
+    private final CheckpointDaClareira checkpoint;
     private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
     private final Botao botaoAplicar = new Botao(547, 457, 254, 42, "Aplicar (Enter)", this::aplicar);
     private final Botao botaoVoltar;
@@ -25,8 +27,13 @@ public final class TelaDificuldades implements Tela {
     private String mensagem = "";
 
     public TelaDificuldades(SessaoDeJogo sessao, Runnable voltar) {
+        this(sessao, voltar, null);
+    }
+
+    public TelaDificuldades(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
+        this.checkpoint = checkpoint;
         modo = sessao.progressoDeArenas().selecionada(arena);
         botaoVoltar = new Botao(155, 457, 175, 42, "Voltar (Esc)", voltar);
         for (int i = 0; i < NOMES.length; i++) {
@@ -47,8 +54,12 @@ public final class TelaDificuldades implements Tela {
     }
 
     private void aplicar() {
+        Dificuldade anterior = sessao.progressoDeArenas().selecionada(arena);
         if (sessao.selecionarDificuldade(arena, modo)) {
             mensagem = "Arena de " + NOMES[arena] + " em " + modo.nome() + ".";
+            if (anterior != modo && checkpoint != null && !checkpoint.salvar()) {
+                mensagem = "Dificuldade alterada. Falha ao salvar o jogo.";
+            }
         } else {
             mensagem = motivoDaTrava(arena, modo);
         }

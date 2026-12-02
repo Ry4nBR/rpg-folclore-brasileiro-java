@@ -1,6 +1,7 @@
 package br.folclore.ui.telas;
 
 import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
@@ -37,14 +38,15 @@ public final class TelaMenuClareira implements Tela {
         }
     }
 
-    public TelaMenuClareira(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar) {
+    public TelaMenuClareira(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado,
+                            Runnable voltar, CheckpointDaClareira checkpoint) {
         ligar(Opcao.VOLTAR, voltar);
         ligar(Opcao.EQUIPE, () -> gerenciador.trocarPara(new TelaEquipe(gerenciador, sessao, estado,
-                () -> gerenciador.trocarPara(this))));
+                () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.STATUS, () -> gerenciador.trocarPara(new TelaMelhoriaDeAtributos(sessao,
-                () -> gerenciador.trocarPara(this))));
+                () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.DIFICULDADE, () -> gerenciador.trocarPara(new TelaDificuldades(sessao,
-                () -> gerenciador.trocarPara(this))));
+                () -> gerenciador.trocarPara(this), checkpoint)));
     }
 
     public void ligar(Opcao opcao, Runnable acao) {

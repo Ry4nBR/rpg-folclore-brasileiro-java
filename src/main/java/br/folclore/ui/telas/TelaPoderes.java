@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
@@ -20,6 +21,7 @@ public class TelaPoderes implements Tela {
 
     private final SessaoDeJogo sessao;
     private final Runnable voltar;
+    private final CheckpointDaClareira checkpoint;
     private final BufferedImage fundo;
     private final Botao botaoEquipar;
     private final Botao botaoVoltar;
@@ -29,16 +31,17 @@ public class TelaPoderes implements Tela {
 
     public TelaPoderes(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
         this(sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)),
-                "/fundos/spawn_medico.png");
+                "/fundos/spawn_medico.png", null);
     }
 
-    public TelaPoderes(SessaoDeJogo sessao, Runnable voltar) {
-        this(sessao, voltar, "/fundos/menu_clareira.png");
+    public TelaPoderes(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
+        this(sessao, voltar, "/fundos/menu_clareira.png", checkpoint);
     }
 
-    private TelaPoderes(SessaoDeJogo sessao, Runnable voltar, String imagem) {
+    private TelaPoderes(SessaoDeJogo sessao, Runnable voltar, String imagem, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
         this.voltar = voltar;
+        this.checkpoint = checkpoint;
         fundo = CarregadorDeImagens.carregar(imagem);
         botaoEquipar = new Botao(700, 440, 180, 40, "Equipar", this::equiparPoder);
         botaoVoltar = new Botao(40, 465, 180, 40, "Voltar", voltar);
@@ -161,8 +164,12 @@ public class TelaPoderes implements Tela {
     private void equiparPoder() {
         Personagem titular = sessao.getEquipe().getTitular();
         Habilidade poder = titular.getPoderesLiberados().get(indicePoderSelecionado);
+        Habilidade anterior = titular.getHabilidades().get(indiceEquipadoSelecionado);
         if (titular.trocarPoderEquipado(indiceEquipadoSelecionado, poder)) {
             mensagemNotificacao = "Poder equipado!";
+            if (!anterior.getNome().equals(poder.getNome()) && checkpoint != null && !checkpoint.salvar()) {
+                mensagemNotificacao = "Poder equipado. Falha ao salvar.";
+            }
         } else {
             mensagemNotificacao = "Não foi possível equipar esse poder.";
         }
