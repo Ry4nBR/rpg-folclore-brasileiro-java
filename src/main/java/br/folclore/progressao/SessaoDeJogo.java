@@ -1,6 +1,7 @@
 package br.folclore.progressao;
 
 import br.folclore.batalha.Batalha;
+import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.itens.Amuleto;
 import br.folclore.itens.CatalogoDeAmuletos;
@@ -238,8 +239,11 @@ public class SessaoDeJogo {
         }
 
         Personagem inimigoDerrotado = getProximoEncontro();
-        vencedor.ganharExperiencia(inimigoDerrotado.getXpRecompensa());
-        vencedor.liberarPoder(inimigoDerrotado.getHabilidades().get(0));
+        vencedor.ganharExperiencia(ResultadoBatalha.VITORIA.xpCompetitivo(
+                inimigoDerrotado.getXpRecompensa(), dificuldadeDaTentativa));
+        if (dificuldadeDaTentativa == Dificuldade.FACIL) {
+            vencedor.liberarPoder(inimigoDerrotado.getHabilidades().get(0));
+        }
         guardarFaseDaTentativa(encontrosVencidos + 1);
         if (encontrosVencidos == ginasioAtual.getTotalDeEncontros()) {
             if (dificuldadeDaTentativa != Dificuldade.FACIL) {

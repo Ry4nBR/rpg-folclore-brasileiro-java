@@ -327,8 +327,12 @@ public class Batalha {
 
     public int getXpDaVitoria() {
         return !revanche && getResultado() == ResultadoBatalha.VITORIA
-                ? inimigo.getXpRecompensa()
+                ? ResultadoBatalha.VITORIA.xpCompetitivo(inimigo.getXpRecompensa(), dificuldade)
                 : 0;
+    }
+
+    public boolean liberaPoderNaVitoria() {
+        return !revanche && dificuldade == Dificuldade.FACIL;
     }
 
     public boolean isRevanche() {

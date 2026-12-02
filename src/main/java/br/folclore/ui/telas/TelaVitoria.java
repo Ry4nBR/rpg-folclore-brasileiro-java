@@ -56,7 +56,7 @@ public class TelaVitoria implements Tela {
         metricas = g.getFontMetrics();
         g.drawString(experiencia, (960 - metricas.stringWidth(experiencia)) / 2, 235);
 
-        if (!batalha.isRevanche() && !batalha.getInimigo().getHabilidades().isEmpty()) {
+        if (batalha.liberaPoderNaVitoria() && !batalha.getInimigo().getHabilidades().isEmpty()) {
             Habilidade habilidade = batalha.getInimigo().getHabilidades().get(0);
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
             String poderLiberado = "Novo poder liberado: " + habilidade.getNome();
