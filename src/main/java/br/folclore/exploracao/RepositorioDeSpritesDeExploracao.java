@@ -95,6 +95,38 @@ public final class RepositorioDeSpritesDeExploracao {
         }
     }
 
+    static PoseEstatica poseEstatica(String id, String configuracao) {
+        if (configuracao == null) {
+            throw new IllegalArgumentException("Pose ausente para o NPC " + id);
+        }
+        try {
+            String[] campos = configuracao.split(",", -1);
+            if (campos.length != 7 || !campos[0].startsWith("/sprites_movimentacao/")) {
+                throw new IllegalArgumentException("Formato de pose inválido");
+            }
+            BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(campos[0]);
+            int x = Integer.parseInt(campos[1]);
+            int y = Integer.parseInt(campos[2]);
+            int largura = Integer.parseInt(campos[3]);
+            int altura = Integer.parseInt(campos[4]);
+            int ancoraX = Integer.parseInt(campos[5]);
+            int ancoraY = Integer.parseInt(campos[6]);
+            if (imagem == null || !imagem.getColorModel().hasAlpha() || x < 0 || y < 0
+                    || largura <= 0 || altura <= 0 || (long) x + largura > imagem.getWidth()
+                    || (long) y + altura > imagem.getHeight() || ancoraX < 0 || ancoraX >= largura
+                    || ancoraY < 0 || ancoraY >= altura) {
+                throw new IllegalArgumentException("Imagem, recorte ou âncora inválida: " + campos[0]);
+            }
+            BufferedImage recorte = imagem.getSubimage(x, y, largura, altura);
+            double escala = (double) CELULA / Math.max(largura, altura);
+            return new PoseEstatica(recorte, ancoraX, ancoraY, escala);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Pose inválida para o NPC " + id + ": " + e.getMessage(), e);
+        }
+    }
+
+    public record PoseEstatica(BufferedImage imagem, int ancoraX, int ancoraY, double escala) {}
+
     public static final class Folha {
         private final Map<Direcao, BufferedImage[]> quadros;
         private final int passos;

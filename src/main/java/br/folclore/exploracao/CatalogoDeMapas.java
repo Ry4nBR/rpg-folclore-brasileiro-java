@@ -23,17 +23,24 @@ public final class CatalogoDeMapas {
     private final Map<String, DefinicaoMapa> mapas;
     private final Map<String, MapaDeColisao> colisoes;
     private final Map<String, List<Portal>> portais;
+    private final Map<String, List<NpcDeMapa>> npcs;
 
     public CatalogoDeMapas() {
         this(CONFIGURACOES);
     }
 
     CatalogoDeMapas(List<String> configuracoes) {
+        this(configuracoes, "/exploracao/npcs.properties");
+    }
+
+    CatalogoDeMapas(List<String> configuracoes, String caminhoPoses) {
         Map<String, DefinicaoMapa> definicoes = new HashMap<>();
         Map<String, MapaDeColisao> mascaras = new HashMap<>();
         Map<String, List<Portal>> rotas = new HashMap<>();
+        Map<String, List<NpcDeMapa>> personagens = new HashMap<>();
+        Properties poses = lerPoses(caminhoPoses);
         for (String configuracao : configuracoes) {
-            DefinicaoMapa mapa = carregar(configuracao, mascaras, rotas);
+            DefinicaoMapa mapa = carregar(configuracao, mascaras, rotas, personagens, poses);
             if (definicoes.putIfAbsent(mapa.id(), mapa) != null) {
                 throw new IllegalArgumentException("ID duplicado em " + configuracao + ": " + mapa.id());
             }
@@ -41,6 +48,7 @@ public final class CatalogoDeMapas {
         mapas = Map.copyOf(definicoes);
         colisoes = Map.copyOf(mascaras);
         portais = Map.copyOf(rotas);
+        npcs = Map.copyOf(personagens);
         validarPortais();
     }
 
@@ -72,8 +80,26 @@ public final class CatalogoDeMapas {
         return portais.get(obter(mapa).id()).stream().filter(item -> item.regiao().equals(regiao)).findFirst();
     }
 
+    public List<NpcDeMapa> npcs(String mapa) {
+        return npcs.get(obter(mapa).id());
+    }
+
+    private static Properties lerPoses(String caminho) {
+        var poses = new Properties();
+        try (InputStream fluxo = CatalogoDeMapas.class.getResourceAsStream(caminho)) {
+            if (fluxo == null) {
+                throw new IllegalArgumentException("Catálogo de poses ausente: " + caminho);
+            }
+            poses.load(fluxo);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Erro ao ler poses em " + caminho, e);
+        }
+        return poses;
+    }
+
     private static DefinicaoMapa carregar(String caminho, Map<String, MapaDeColisao> mascaras,
-                                         Map<String, List<Portal>> rotas) {
+                                         Map<String, List<Portal>> rotas, Map<String, List<NpcDeMapa>> personagens,
+                                         Properties poses) {
         try (InputStream fluxo = CatalogoDeMapas.class.getResourceAsStream(caminho)) {
             if (fluxo == null) {
                 throw new IllegalArgumentException("Configuração de mapa ausente: " + caminho);
@@ -88,10 +114,38 @@ public final class CatalogoDeMapas {
             validarRegioes(mapa, colisao);
             mascaras.put(mapa.id(), colisao);
             rotas.put(mapa.id(), lerPortais(mapa.id(), dados));
+            personagens.put(mapa.id(), lerNpcs(mapa, dados, poses));
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
         }
+    }
+
+    private static List<NpcDeMapa> lerNpcs(DefinicaoMapa mapa, Properties dados, Properties poses) {
+        String prefixo = "npc.";
+        var regioes = new java.util.HashSet<String>();
+        var indices = new java.util.HashSet<Integer>();
+        return dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo))
+                .sorted().map(chave -> {
+                    String[] campos = dados.getProperty(chave).split(",", -1);
+                    String id = chave.substring(prefixo.length());
+                    if (campos.length != 5) {
+                        throw new IllegalArgumentException("Formato inválido em " + chave);
+                    }
+                    int indice = Integer.parseInt(campos[4]);
+                    if (mapa.indiceArena() >= 0 ? indice < 0 || !indices.add(indice) : indice != -1) {
+                        throw new IllegalArgumentException("Índice de encontro inválido ou repetido: " + id);
+                    }
+                    if (!regioes.add(campos[3])) {
+                        throw new IllegalArgumentException("Região de NPC repetida: " + campos[3]);
+                    }
+                    RegiaoDeInteracao regiao = mapa.regioes().stream()
+                            .filter(item -> item.id().equals(campos[3]) && item.tipo() == RegiaoDeInteracao.Tipo.NPC)
+                            .findFirst().orElseThrow(() -> new IllegalArgumentException("Região ausente para " + id));
+                    return new NpcDeMapa(id, Integer.parseInt(campos[0]), Integer.parseInt(campos[1]),
+                            Direcao.valueOf(campos[2]), regiao, indice,
+                            RepositorioDeSpritesDeExploracao.poseEstatica(id, poses.getProperty("pose." + id)));
+                }).toList();
     }
 
     private static List<Portal> lerPortais(String origem, Properties dados) {
