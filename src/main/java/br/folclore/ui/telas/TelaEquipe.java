@@ -1,97 +1,217 @@
 package br.folclore.ui.telas;
 
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.util.ArrayList;
+import java.awt.event.KeyEvent;
 import java.util.List;
 
 public class TelaEquipe implements Tela {
-    private final GerenciadorDeTelas gerenciador;
+    private static final int TOPO_LISTAS = 103;
+    private static final int ALTURA_ATIVO = 49;
+    private static final int ALTURA_RESERVA = 26;
+    private static final int ESQUERDA_ATIVOS = 35;
+    private static final int ESQUERDA_RESERVA = 541;
+    private static final int LARGURA_ATIVOS = 472;
+    private static final int LARGURA_RESERVA = 384;
+    private static final Color PAINEL = new Color(45, 55, 50);
+    private static final Color SELECAO = new Color(66, 103, 84);
+
     private final SessaoDeJogo sessao;
-    private final List<Botao> botoesTitular = new ArrayList<>();
+    private final Runnable voltar;
     private final Botao botaoVoltar;
+    private final Botao botaoTitular;
+    private final Botao botaoRemover;
+    private final Botao botaoAdicionar;
+    private boolean focoNaReserva;
+    private int ativoSelecionado;
+    private int reservaSelecionada;
+    private String mensagem = "";
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this.gerenciador = gerenciador;
         this.sessao = sessao;
-        botaoVoltar = new Botao(380, 470, 200, 50, "Voltar",
-                () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
-        Equipe equipe = sessao.getEquipe();
-        for (int i = 0; i < equipe.getMembros().size(); i++) {
-            final int indice = i;
-            Botao botao = new Botao(700, 105 + i * 70, 220, 40,
-                    "Tornar titular", () -> equipe.trocarTitular(indice));
-            botoesTitular.add(botao);
+        voltar = () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
+        botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
+        botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
+        botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
+        botaoAdicionar = new Botao(541, 475, 171, 40, "Adicionar", this::adicionar);
+    }
+
+    private List<Personagem> ativos() {
+        return sessao.getEquipe().getMembros();
+    }
+
+    private List<Personagem> reserva() {
+        var ativos = ativos();
+        var elenco = sessao.elenco();
+        return elenco.idsDisponiveis().stream().map(id -> elenco.aliado(id).orElseThrow())
+                .filter(personagem -> !ativos.contains(personagem)).toList();
+    }
+
+    private void tornarTitular() {
+        if (sessao.getEquipe().trocarTitular(ativoSelecionado)) {
+            mensagem = ativos().get(ativoSelecionado).getNome() + " é o titular.";
+        } else {
+            mensagem = "Escolha um aliado consciente.";
+        }
+    }
+
+    private void remover() {
+        Personagem selecionado = ativos().get(ativoSelecionado);
+        if (sessao.removerDaEquipe(CatalogoDePersonagens.idDe(selecionado))) {
+            mensagem = selecionado.getNome() + " foi para a reserva.";
+            ativoSelecionado = Math.min(ativoSelecionado, ativos().size() - 1);
+        } else {
+            mensagem = "Escolha outro titular antes de removê-lo.";
+        }
+    }
+
+    private void adicionar() {
+        var candidatos = reserva();
+        if (candidatos.isEmpty()) {
+            mensagem = "Nenhum aliado na reserva.";
+            return;
+        }
+        var selecionado = candidatos.get(reservaSelecionada);
+        if (sessao.incluirNaEquipe(CatalogoDePersonagens.idDe(selecionado))) {
+            mensagem = selecionado.getNome() + " entrou na equipe.";
+            ativoSelecionado = ativos().size() - 1;
+            reservaSelecionada = Math.max(0, Math.min(reservaSelecionada, candidatos.size() - 2));
+        } else {
+            mensagem = "As seis vagas estão ocupadas.";
         }
     }
 
     @Override
-    public void atualizar() {
-    }
+    public void atualizar() {}
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.setColor(new Color(35, 35, 35));
-        g.fillRect(0, 0, 960, 540);
-
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 36));
+        g.setColor(new Color(27, 34, 31));
+        g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         g.setColor(Color.WHITE);
-        g.drawString("Equipe", 380, 70);
-
-        Equipe equipe = sessao.getEquipe();
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-        for (int i = 0; i < equipe.getMembros().size(); i++) {
-            Personagem membro = equipe.getMembros().get(i);
-            int y = 130 + i * 70;
-            g.setColor(Color.WHITE);
-            g.drawString(membro.getNome() + " - " + membro.getTipo().getRotulo(),
-                    40, y);
-            g.drawString("PV: " + membro.getPvAtual() + "/" + membro.getPvMaximo(),
-                    380, y);
-            if (membro == equipe.getTitular()) {
-                g.drawString("Titular", 600, y);
-            }
-            Botao botao = botoesTitular.get(i);
-            botao.setHabilitado(membro != equipe.getTitular() && membro.estaVivo());
-            botao.desenhar(g);
-        }
-
-        for (int i = equipe.getMembros().size(); i < Equipe.MAX_VAGAS; i++) {
-            int y = 130 + i * 70;
-            if (i == Equipe.MAX_VAGAS - 1) {
-                g.setColor(Color.GRAY);
-                g.drawString("Vaga reservada", 40, y);
-            } else {
-                g.setColor(Color.WHITE);
-                g.drawString("Vaga disponível", 40, y);
-            }
-        }
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 28));
+        g.drawString("Equipe", ESQUERDA_ATIVOS, 49);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 17));
+        g.drawString("Ativos  " + ativos().size() + " de " + Equipe.MAX_VAGAS, ESQUERDA_ATIVOS, 89);
+        g.drawString("Reserva", ESQUERDA_RESERVA, 89);
+        desenharAtivos(g);
+        desenharReserva(g);
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+        g.setColor(Color.WHITE);
+        g.drawString(mensagem.isEmpty() ? "Setas selecionam   Enter confirma   Delete remove   Esc volta" : mensagem,
+                ESQUERDA_ATIVOS, 445);
         botaoVoltar.desenhar(g);
+        botaoTitular.desenhar(g);
+        botaoRemover.desenhar(g);
+        botaoAdicionar.desenhar(g);
+    }
+
+    private void desenharAtivos(Graphics2D g) {
+        var membros = ativos();
+        for (int i = 0; i < Equipe.MAX_VAGAS; i++) {
+            int y = TOPO_LISTAS + i * ALTURA_ATIVO;
+            g.setColor(!focoNaReserva && i == ativoSelecionado ? SELECAO : PAINEL);
+            g.fillRoundRect(ESQUERDA_ATIVOS, y, LARGURA_ATIVOS, ALTURA_ATIVO - 4, 8, 8);
+            g.setColor(Color.WHITE);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
+            if (i < membros.size()) {
+                Personagem membro = membros.get(i);
+                g.drawString(membro.getNome(), ESQUERDA_ATIVOS + 13, y + 19);
+                if (membro == sessao.getEquipe().getTitular()) {
+                    g.drawString("Titular", ESQUERDA_ATIVOS + LARGURA_ATIVOS - 80, y + 19);
+                }
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+                g.drawString("PV " + membro.getPvAtual() + "/" + membro.getPvMaximo(), ESQUERDA_ATIVOS + 13, y + 36);
+            } else {
+                g.setColor(Color.LIGHT_GRAY);
+                g.drawString("Vaga disponível", ESQUERDA_ATIVOS + 13, y + 26);
+            }
+        }
+    }
+
+    private void desenharReserva(Graphics2D g) {
+        var candidatos = reserva();
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
+        if (candidatos.isEmpty()) {
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString("Nenhum aliado na reserva.", ESQUERDA_RESERVA + 12, TOPO_LISTAS + 18);
+        }
+        for (int i = 0; i < candidatos.size(); i++) {
+            int y = TOPO_LISTAS + i * ALTURA_RESERVA;
+            g.setColor(focoNaReserva && i == reservaSelecionada ? SELECAO : PAINEL);
+            g.fillRoundRect(ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 6, 6);
+            g.setColor(Color.WHITE);
+            g.drawString(candidatos.get(i).getNome(), ESQUERDA_RESERVA + 12, y + 17);
+        }
     }
 
     @Override
     public void aoClicar(int x, int y) {
-        for (Botao botao : botoesTitular) {
-            botao.clicar(x, y);
+        if (y >= TOPO_LISTAS && y < TOPO_LISTAS + Equipe.MAX_VAGAS * ALTURA_ATIVO
+                && x >= ESQUERDA_ATIVOS && x < ESQUERDA_ATIVOS + LARGURA_ATIVOS) {
+            int indice = (y - TOPO_LISTAS) / ALTURA_ATIVO;
+            if (indice < ativos().size()) {
+                ativoSelecionado = indice;
+                focoNaReserva = false;
+            }
+        } else if (y >= TOPO_LISTAS && x >= ESQUERDA_RESERVA && x < ESQUERDA_RESERVA + LARGURA_RESERVA) {
+            int indice = (y - TOPO_LISTAS) / ALTURA_RESERVA;
+            if (indice < reserva().size()) {
+                reservaSelecionada = indice;
+                focoNaReserva = true;
+            }
         }
         botaoVoltar.clicar(x, y);
+        botaoTitular.clicar(x, y);
+        botaoRemover.clicar(x, y);
+        botaoAdicionar.clicar(x, y);
     }
 
     @Override
     public void aoMoverMouse(int x, int y) {
-        for (Botao botao : botoesTitular) {
-            botao.atualizarHover(x, y);
-        }
         botaoVoltar.atualizarHover(x, y);
+        botaoTitular.atualizarHover(x, y);
+        botaoRemover.atualizarHover(x, y);
+        botaoAdicionar.atualizarHover(x, y);
     }
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        switch (codigo) {
+            case KeyEvent.VK_LEFT -> focoNaReserva = false;
+            case KeyEvent.VK_RIGHT -> focoNaReserva = true;
+            case KeyEvent.VK_UP -> moverSelecao(-1);
+            case KeyEvent.VK_DOWN -> moverSelecao(1);
+            case KeyEvent.VK_ENTER -> {
+                if (focoNaReserva) {
+                    adicionar();
+                } else {
+                    tornarTitular();
+                }
+            }
+            case KeyEvent.VK_DELETE -> {
+                if (!focoNaReserva) {
+                    remover();
+                }
+            }
+            case KeyEvent.VK_ESCAPE -> voltar.run();
+            default -> { }
+        }
+    }
+
+    private void moverSelecao(int passo) {
+        if (focoNaReserva) {
+            reservaSelecionada = Math.max(0, Math.min(reservaSelecionada + passo, reserva().size() - 1));
+        } else {
+            ativoSelecionado = Math.max(0, Math.min(ativoSelecionado + passo, ativos().size() - 1));
+        }
     }
 }
