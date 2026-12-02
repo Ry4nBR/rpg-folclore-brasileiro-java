@@ -2,12 +2,15 @@ package br.folclore.progressao;
 
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.Personagem;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class SessaoDeJogo {
+    private static final int TOTAL_ARENAS = 3;
     private final Equipe equipe;
     private final ProgressoDeArenas progressoDeArenas = new ProgressoDeArenas();
+    private final Map<Tentativa, Ginasio> tentativas = new HashMap<>();
     private int ginasiosVencidos = 0;
     private int encontrosVencidos = 0;
     private Ginasio ginasioAtual;
@@ -48,7 +51,7 @@ public class SessaoDeJogo {
 
     public boolean portaLiberada(int indiceGinasio) {
         return indiceGinasio >= 0
-                && indiceGinasio < 3
+                && indiceGinasio < TOTAL_ARENAS
                 && indiceGinasio <= ginasiosVencidos;
     }
 
@@ -68,15 +71,32 @@ public class SessaoDeJogo {
             throw new IllegalStateException("A porta do ginásio está trancada.");
         }
 
-        ginasioAtual = switch (indice) {
+        ginasioAtual = criarGinasio(indice);
+        indiceArenaAtual = indice;
+        dificuldadeDaTentativa = Dificuldade.FACIL;
+        tentativas.put(new Tentativa(indice, dificuldadeDaTentativa), ginasioAtual);
+        guardarFaseDaTentativa(0);
+    }
+
+    public void visitarArena(int indice) {
+        if (!portaLiberada(indice)) {
+            throw new IllegalStateException(motivoPortaTrancada(indice));
+        }
+        Dificuldade modo = progressoDeArenas.selecionada(indice);
+        Tentativa tentativa = new Tentativa(indice, modo);
+        ginasioAtual = tentativas.computeIfAbsent(tentativa, chave -> criarGinasio(chave.arena()));
+        indiceArenaAtual = indice;
+        dificuldadeDaTentativa = modo;
+        encontrosVencidos = progressoDeArenas.fase(indice, modo);
+    }
+
+    private static Ginasio criarGinasio(int indice) {
+        return switch (indice) {
             case 0 -> CatalogoDeGinasios.criarGinasioDeFogo();
             case 1 -> CatalogoDeGinasios.criarGinasioDePlanta();
             case 2 -> CatalogoDeGinasios.criarGinasioDeAgua();
             default -> throw new IllegalArgumentException("Índice de ginásio inválido.");
         };
-        indiceArenaAtual = indice;
-        dificuldadeDaTentativa = Dificuldade.FACIL;
-        guardarFaseDaTentativa(0);
     }
 
     public Personagem getProximoEncontro() {
@@ -120,16 +140,10 @@ public class SessaoDeJogo {
             throw new IllegalStateException("Não há ginásio atual para reiniciar.");
         }
 
-        Ginasio ginasioReiniciado = switch (ginasioAtual.getElemento()) {
-            case FOGO -> CatalogoDeGinasios.criarGinasioDeFogo();
-            case PLANTA -> CatalogoDeGinasios.criarGinasioDePlanta();
-            case AGUA -> CatalogoDeGinasios.criarGinasioDeAgua();
-            default -> throw new IllegalStateException("O elemento do ginásio atual não é válido.");
-        };
-
         equipe.revigorarTodos();
         guardarFaseDaTentativa(0);
-        ginasioAtual = ginasioReiniciado;
+        ginasioAtual = criarGinasio(indiceArenaAtual);
+        tentativas.put(new Tentativa(indiceArenaAtual, dificuldadeDaTentativa), ginasioAtual);
     }
 
     private void guardarFaseDaTentativa(int fase) {
@@ -150,6 +164,13 @@ public class SessaoDeJogo {
             Map<String, String> estadoMembro = equipe.getMembros().get(i).exportarEstado();
             for (Map.Entry<String, String> entrada : estadoMembro.entrySet()) {
                 estado.put("membro." + i + "." + entrada.getKey(), entrada.getValue());
+            }
+        }
+        for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
+            String prefixo = "arena." + arena + ".";
+            estado.put(prefixo + "dificuldade", progressoDeArenas.selecionada(arena).id());
+            for (Dificuldade modo : Dificuldade.values()) {
+                estado.put(prefixo + "fase." + modo.id(), Integer.toString(progressoDeArenas.fase(arena, modo)));
             }
         }
         return estado;
@@ -199,8 +220,27 @@ public class SessaoDeJogo {
         equipeRestaurada.restaurarIndiceTitular(indiceTitularSalvo);
         SessaoDeJogo sessao = new SessaoDeJogo(equipeRestaurada);
         sessao.ginasiosVencidos = ginasiosSalvos;
+        sessao.restaurarFases(dados);
         return sessao;
     }
+
+    private void restaurarFases(Map<String, String> dados) {
+        for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
+            String prefixo = "arena." + arena + ".";
+            String selecao = dados.getOrDefault(prefixo + "dificuldade", Dificuldade.FACIL.id());
+            progressoDeArenas.selecionar(arena, Dificuldade.porId(selecao));
+            for (Dificuldade modo : Dificuldade.values()) {
+                String chave = prefixo + "fase." + modo.id();
+                if (dados.containsKey(chave)) {
+                    progressoDeArenas.guardarFase(arena, modo, lerInteiro(dados, chave));
+                } else if (modo == Dificuldade.FACIL && arena < ginasiosVencidos) {
+                    progressoDeArenas.guardarFase(arena, modo, ProgressoDeArenas.TOTAL_ENCONTROS);
+                }
+            }
+        }
+    }
+
+    private record Tentativa(int arena, Dificuldade dificuldade) {}
 
     private static int lerInteiro(Map<String, String> dados, String chave) {
         String valor = dados.get(chave);

@@ -34,6 +34,9 @@ public final class TransicaoDeMapa {
             throw new IllegalArgumentException("Chegada indisponível.");
         }
         montarCenario.accept(destino, catalogo.carregarImagem(destino.id()));
+        if (destino.indiceArena() >= 0) {
+            sessao.visitarArena(destino.indiceArena());
+        }
         estado.mudarMapa(destino, portal.chegadaX(), portal.chegadaY(), portal.direcao());
     }
 }
