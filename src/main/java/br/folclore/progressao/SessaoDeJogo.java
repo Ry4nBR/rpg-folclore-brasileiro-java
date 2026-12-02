@@ -345,7 +345,9 @@ public class SessaoDeJogo {
         }
         for (String id : ids) {
             Personagem aliado = elenco.aliado(id).orElseThrow();
-            aliado.exportarEstado().forEach((chave, valor) -> estado.put("aliado." + id + "." + chave, valor));
+            String prefixo = "aliado." + id + ".";
+            aliado.exportarEstado().forEach((chave, valor) -> estado.put(prefixo + chave, valor));
+            aliado.amuletoEquipado().ifPresent(amuleto -> estado.put(prefixo + "amuleto", amuleto.id()));
         }
     }
 
@@ -391,7 +393,7 @@ public class SessaoDeJogo {
                 continue;
             }
             String id = chave.substring(prefixo.length());
-            if (POCOES.buscar(id).isEmpty()) {
+            if (POCOES.buscar(id).isEmpty() && AMULETOS.buscar(id).isEmpty()) {
                 throw new IllegalArgumentException("Item desconhecido no save: " + id);
             }
             int quantidade = lerInteiro(dados, chave);
@@ -409,7 +411,13 @@ public class SessaoDeJogo {
                 throw new IllegalArgumentException("Aliado duplicado: " + id);
             }
             Personagem aliado = elenco.desbloquear(id);
-            aliado.restaurarEstado(lerGrupo(dados, "aliado." + id + "."));
+            Map<String, String> estadoAliado = lerGrupo(dados, "aliado." + id + ".");
+            aliado.restaurarEstado(estadoAliado);
+            String item = estadoAliado.get("amuleto");
+            if (item != null) {
+                aliado.definirAmuleto(AMULETOS.buscar(item).orElseThrow(
+                        () -> new IllegalArgumentException("Amuleto inválido para " + id + ": " + item)));
+            }
         }
         List<String> ativos = lerIds(dados, "equipe.ids");
         if (ativos.isEmpty() || ativos.size() > Equipe.MAX_VAGAS || ativos.stream().distinct().count() != ativos.size()) {
