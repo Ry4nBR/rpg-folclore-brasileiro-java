@@ -201,7 +201,23 @@ public abstract class Personagem {
         if (quantidade <= 0) {
             throw new IllegalArgumentException("A experiência ganha deve ser maior que zero.");
         }
-        xp += quantidade;
+        int saldo = Math.addExact(xp, quantidade);
+        ProgressaoDeNivel novaProgressao = progressaoDeNivel.comGanho(quantidade);
+        int niveis = novaProgressao.nivel() - progressaoDeNivel.nivel();
+        int bonusPv = 5 * niveis;
+        int novoPvMaximo = Math.addExact(pvMaximo, bonusPv);
+        int novoAtaque = Math.addExact(ataque, niveis);
+        int novaDefesa = Math.addExact(defesa, niveis);
+        int novaVelocidade = Math.addExact(velocidade, niveis);
+        if (estaVivo()) {
+            pvAtual += bonusPv;
+        }
+        pvMaximo = novoPvMaximo;
+        ataque = novoAtaque;
+        defesa = novaDefesa;
+        velocidade = novaVelocidade;
+        xp = saldo;
+        progressaoDeNivel = novaProgressao;
     }
 
     public boolean gastarExperiencia(int quantidade) {
