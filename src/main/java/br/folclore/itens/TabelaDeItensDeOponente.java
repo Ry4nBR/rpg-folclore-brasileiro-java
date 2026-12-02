@@ -22,6 +22,7 @@ public final class TabelaDeItensDeOponente {
     }
 
     TabelaDeItensDeOponente(CatalogoDePocoes pocoes, String caminho) {
+        var amuletos = new CatalogoDeAmuletos();
         Properties dados = new Properties();
         try (InputStream fluxo = TabelaDeItensDeOponente.class.getResourceAsStream(caminho)) {
             if (fluxo == null) {
@@ -35,7 +36,7 @@ public final class TabelaDeItensDeOponente {
         for (int arena = 0; arena < 3; arena++) {
             for (var oponente : CatalogoDeGinasios.criarArena(arena, Dificuldade.FACIL).getEncontros()) {
                 String id = CatalogoDePersonagens.idDe(oponente);
-                resultado.put(id, lerTabela(pocoes, id, dados.getProperty(id)));
+                resultado.put(id, lerTabela(pocoes, amuletos, id, dados.getProperty(id)));
             }
         }
         if (!resultado.keySet().equals(dados.stringPropertyNames())) {
@@ -44,7 +45,8 @@ public final class TabelaDeItensDeOponente {
         tabelas = Map.copyOf(resultado);
     }
 
-    private static ListaPonderada lerTabela(CatalogoDePocoes pocoes, String oponente, String dados) {
+    private static ListaPonderada lerTabela(CatalogoDePocoes pocoes, CatalogoDeAmuletos amuletos,
+                                            String oponente, String dados) {
         if (dados == null || dados.isBlank()) {
             throw new IllegalArgumentException("Oponente sem itens: " + oponente);
         }
@@ -54,7 +56,8 @@ public final class TabelaDeItensDeOponente {
         try {
             for (String entrada : dados.split(",", -1)) {
                 String[] campos = entrada.split(":", -1);
-                if (campos.length != 2 || pocoes.buscar(campos[0]).isEmpty() || !ids.add(campos[0])) {
+                if (campos.length != 2 || (pocoes.buscar(campos[0]).isEmpty()
+                        && amuletos.buscar(campos[0]).isEmpty()) || !ids.add(campos[0])) {
                     throw new IllegalArgumentException("Item desconhecido, duplicado ou sem peso: " + entrada);
                 }
                 int peso = Integer.parseInt(campos[1]);
