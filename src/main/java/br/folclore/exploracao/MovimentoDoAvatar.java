@@ -14,12 +14,17 @@ public final class MovimentoDoAvatar {
             return false;
         }
         double distancia = VELOCIDADE * Math.min(MAXIMO_SEGUNDOS_POR_TICK, Math.max(0, segundos));
+        double deslocamentoX = switch (direcao) {
+            case OESTE -> -distancia;
+            case LESTE -> distancia;
+            case NORTE, SUL -> 0;
+        };
         double deslocamentoY = switch (direcao) {
             case NORTE -> -distancia;
             case SUL -> distancia;
             case OESTE, LESTE -> 0;
         };
-        estado.atualizarPose(estado.x(), estado.y() + deslocamentoY, direcao);
-        return deslocamentoY != 0;
+        estado.atualizarPose(estado.x() + deslocamentoX, estado.y() + deslocamentoY, direcao);
+        return deslocamentoX != 0 || deslocamentoY != 0;
     }
 }
