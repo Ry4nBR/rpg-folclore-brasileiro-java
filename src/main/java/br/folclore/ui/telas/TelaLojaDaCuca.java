@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.itens.Pocao;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
@@ -19,6 +20,7 @@ public final class TelaLojaDaCuca implements Tela {
     private static final int ALTURA_LINHA = 34;
     private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
     private final SessaoDeJogo sessao;
+    private final CheckpointDaClareira checkpoint;
     private final List<Pocao> produtos;
     private final Runnable voltar;
     private final Botao botaoVoltar;
@@ -30,7 +32,12 @@ public final class TelaLojaDaCuca implements Tela {
     private String mensagem = "";
 
     public TelaLojaDaCuca(SessaoDeJogo sessao, Runnable voltar) {
+        this(sessao, voltar, null);
+    }
+
+    public TelaLojaDaCuca(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
+        this.checkpoint = checkpoint;
         this.voltar = voltar;
         produtos = sessao.pocoesDaLoja();
         botaoVoltar = new Botao(57, 469, 157, 40, "Voltar (Esc)", voltar);
@@ -48,7 +55,11 @@ public final class TelaLojaDaCuca implements Tela {
         Pocao pocao = compraPendente;
         if (pocao != null) {
             compraPendente = null;
-            mensagem = sessao.comprarPocao(pocao.id(), 1).mensagem();
+            var resultado = sessao.comprarPocao(pocao.id(), 1);
+            mensagem = resultado.mensagem();
+            if (resultado.comprou() && checkpoint != null && !checkpoint.salvar()) {
+                mensagem = "Compra concluída. Falha ao salvar.";
+            }
         }
     }
 

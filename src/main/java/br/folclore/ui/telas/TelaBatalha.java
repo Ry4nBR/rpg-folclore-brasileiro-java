@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class TelaBatalha implements Tela {
@@ -51,6 +52,7 @@ public class TelaBatalha implements Tela {
     private final GerenciadorDeTelas gerenciador;
     private final Batalha batalha;
     private final Inventario inventario;
+    private final BooleanSupplier salvarConsumo;
     private final Consumer<ResultadoBatalha> aoEncerrar;
     private final BufferedImage fundo;
     private final GerenciadorDeEfeitos gerenciadorDeEfeitos = new GerenciadorDeEfeitos();
@@ -72,6 +74,7 @@ public class TelaBatalha implements Tela {
     private boolean exibindoSubmenuHabilidades;
     private boolean exibindoPainelStatus;
     private boolean notificacaoEncerramentoEnviada;
+    private boolean consumoPendenteDeSave;
     private boolean exibindoMochila;
     private PainelDePocoes painelDePocoes;
     private boolean exibindoTroca;
@@ -100,9 +103,16 @@ public class TelaBatalha implements Tela {
 
     public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
                        Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio, Inventario inventario) {
+        this(gerenciador, batalha, aoEncerrar, indiceGinasio, inventario, () -> true);
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio, Inventario inventario,
+                       BooleanSupplier salvarConsumo) {
         this.gerenciador = gerenciador;
         this.batalha = batalha;
         this.inventario = inventario;
+        this.salvarConsumo = salvarConsumo;
         this.aoEncerrar = aoEncerrar;
         this.fundo = RepositorioDeFundosDeBatalha.obter(indiceGinasio);
         this.caixaDeTexto = new CaixaDeTexto(CAIXA_TEXTO_X, CAIXA_TEXTO_Y,
@@ -146,6 +156,12 @@ public class TelaBatalha implements Tela {
                 && batalha.getEstado() == EstadoBatalha.TURNO_DO_INIMIGO) {
             atacarComInimigo();
             sincronizarMensagens();
+            if (consumoPendenteDeSave) {
+                consumoPendenteDeSave = false;
+                if (!batalha.estaEncerrada() && !salvarConsumo.getAsBoolean()) {
+                    filaMensagens.add("Falha ao salvar o uso da poção.");
+                }
+            }
             mostrarProximaMensagem();
         }
         caixaDeTexto.atualizar();
@@ -282,6 +298,7 @@ public class TelaBatalha implements Tela {
             return false;
         }
         fecharPainelStatus();
+        consumoPendenteDeSave = true;
         sincronizarMensagens();
         atualizarHabilitacaoBotoes();
         return true;

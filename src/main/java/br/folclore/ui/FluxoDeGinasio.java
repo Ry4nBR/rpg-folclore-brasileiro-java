@@ -2,6 +2,7 @@ package br.folclore.ui;
 
 import br.folclore.batalha.Batalha;
 import br.folclore.batalha.ResultadoBatalha;
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Dificuldade;
@@ -24,7 +25,7 @@ public final class FluxoDeGinasio {
     private final Runnable voltarAoSpawn;
     private final Runnable voltarAposDerrota;
     private final Runnable aposCreditos;
-    private final Runnable checkpointAposChefe;
+    private final CheckpointDaClareira checkpoint;
     private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
@@ -48,12 +49,12 @@ public final class FluxoDeGinasio {
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
                          Runnable aposCreditos, Consumer<String> avisar) {
         this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota, aposCreditos,
-                () -> {}, avisar);
+                null, avisar);
     }
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
-                         Runnable aposCreditos, Runnable checkpointAposChefe, Consumer<String> avisar) {
+                         Runnable aposCreditos, CheckpointDaClareira checkpoint, Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
@@ -61,7 +62,7 @@ public final class FluxoDeGinasio {
         this.voltarAoSpawn = voltarAoSpawn;
         this.voltarAposDerrota = voltarAposDerrota;
         this.aposCreditos = aposCreditos;
-        this.checkpointAposChefe = checkpointAposChefe;
+        this.checkpoint = checkpoint;
         this.avisar = avisar;
     }
 
@@ -119,7 +120,7 @@ public final class FluxoDeGinasio {
                 : Batalha.comTitular(sessao.getEquipe(), oponente, modo);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
                 resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio,
-                sessao.inventario()));
+                sessao.inventario(), this::salvarCheckpoint));
     }
 
     private void avisarTitularInconsciente() {
@@ -152,8 +153,11 @@ public final class FluxoDeGinasio {
 
     private void continuarAposVitoria(Tela telaDeFundo, Batalha batalha, Dificuldade modo) {
         if (batalha.isRevanche()) {
-            sessao.creditarVitoria(batalha);
+            boolean creditou = sessao.creditarVitoria(batalha);
             voltarAoGinasio.run();
+            if (creditou && !salvarCheckpoint()) {
+                avisar.accept("Falha ao salvar as recompensas.");
+            }
             return;
         }
         if (batalha.vencedor() == null || batalha.getInimigo() != sessao.getProximoEncontro()
@@ -163,13 +167,23 @@ public final class FluxoDeGinasio {
         }
         boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha);
         sessao.creditarVitoria(batalha);
+        boolean salvo = salvarCheckpoint();
         if (concluiu) {
-            checkpointAposChefe.run();
+            if (!salvo) {
+                avisar.accept("Falha ao salvar o progresso da arena.");
+            }
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
             voltarAoGinasio.run();
+            if (!salvo) {
+                avisar.accept("Falha ao salvar as recompensas.");
+            }
         }
+    }
+
+    private boolean salvarCheckpoint() {
+        return checkpoint == null || checkpoint.salvar();
     }
 
     private void aposDialogoDeGinasio(Tela telaDeFundo, Dificuldade modo) {
