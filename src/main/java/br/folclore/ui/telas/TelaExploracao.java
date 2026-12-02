@@ -1,6 +1,8 @@
 package br.folclore.ui.telas;
 
 import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.exploracao.EstadoExploracao;
+import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import java.awt.Color;
@@ -8,12 +10,25 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 public final class TelaExploracao implements Tela {
+    private final SessaoDeJogo sessao;
+    private final EstadoExploracao estado;
     private final ProjecaoDoMapa projecao;
     private final BufferedImage imagem;
 
-    public TelaExploracao(CatalogoDeMapas catalogo, String mapaId) {
+    public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
+        this.sessao = sessao;
+        this.estado = estado;
+        String mapaId = estado.mapaId();
         projecao = new ProjecaoDoMapa(catalogo.obter(mapaId), ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         imagem = catalogo.carregarImagem(mapaId);
+    }
+
+    public SessaoDeJogo sessao() {
+        return sessao;
+    }
+
+    public EstadoExploracao estado() {
+        return estado;
     }
 
     @Override

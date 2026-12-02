@@ -60,7 +60,8 @@ public final class CatalogoDeMapas {
             Properties dados = new Properties();
             dados.load(new InputStreamReader(fluxo, StandardCharsets.UTF_8));
             return new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
-                    lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"));
+                    lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
+                    lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados));
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
         }
@@ -71,6 +72,15 @@ public final class CatalogoDeMapas {
             return Integer.parseInt(dados.getProperty(chave));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Valor inteiro obrigatório para " + chave, e);
+        }
+    }
+
+    private static Direcao lerDirecao(Properties dados) {
+        String direcao = dados.getProperty("inicio.direcao", "");
+        try {
+            return Direcao.valueOf(direcao);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Direção inicial inválida: " + direcao, e);
         }
     }
 }
