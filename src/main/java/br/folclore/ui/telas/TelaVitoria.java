@@ -14,7 +14,7 @@ import java.awt.image.BufferedImage;
 public class TelaVitoria implements Tela {
     private final GerenciadorDeTelas gerenciador;
     private final Batalha batalha;
-    private final Runnable aoContinuar;
+    private Runnable aoContinuar;
     private final BufferedImage fundo;
     private final Botao botaoContinuar;
 
@@ -26,7 +26,15 @@ public class TelaVitoria implements Tela {
         this.batalha = batalha;
         this.aoContinuar = aoContinuar;
         fundo = CarregadorDeImagens.carregar("/fundos/batalha_generico.png");
-        botaoContinuar = new Botao(380, 440, 200, 50, "Continuar", this.aoContinuar);
+        botaoContinuar = new Botao(380, 440, 200, 50, "Continuar", this::continuar);
+    }
+
+    private void continuar() {
+        Runnable acao = aoContinuar;
+        if (acao != null) {
+            aoContinuar = null;
+            acao.run();
+        }
     }
 
     @Override

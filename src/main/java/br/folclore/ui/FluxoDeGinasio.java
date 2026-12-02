@@ -4,6 +4,7 @@ import br.folclore.batalha.Batalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.modelo.Personagem;
+import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.telas.Tela;
@@ -58,15 +59,17 @@ public final class FluxoDeGinasio {
     }
 
     private void iniciarBatalha(Personagem oponente, Tela telaDeFundo) {
+        Dificuldade modo = sessao.dificuldadeDaTentativa();
         Batalha batalha = new Batalha(sessao.getEquipe().getTitular(), oponente);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
-                resultado -> processarResultado(batalha, resultado, telaDeFundo), indiceGinasio));
+                resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
     }
 
-    private void processarResultado(Batalha batalha, ResultadoBatalha resultado, Tela telaDeFundo) {
+    private void processarResultado(Batalha batalha, ResultadoBatalha resultado, Tela telaDeFundo,
+                                    Dificuldade modo) {
         switch (resultado) {
             case VITORIA -> gerenciador.trocarPara(new TelaVitoria(gerenciador, batalha,
-                    () -> continuarAposVitoria(telaDeFundo)));
+                    () -> continuarAposVitoria(telaDeFundo, batalha.getInimigo(), modo)));
             case FUGA -> voltarAoGinasio.run();
             case DERROTA -> {
                 sessao.registrarDerrota();
@@ -75,7 +78,11 @@ public final class FluxoDeGinasio {
         }
     }
 
-    private void continuarAposVitoria(Tela telaDeFundo) {
+    private void continuarAposVitoria(Tela telaDeFundo, Personagem oponente, Dificuldade modo) {
+        if (oponente != sessao.getProximoEncontro() || modo != sessao.dificuldadeDaTentativa()) {
+            voltarAoGinasio.run();
+            return;
+        }
         if (sessao.registrarVitoriaNoEncontro()) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio), () -> aposDialogoDeGinasio(telaDeFundo)));
