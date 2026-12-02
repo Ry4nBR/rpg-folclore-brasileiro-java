@@ -1,0 +1,41 @@
+package br.folclore.ui.telas;
+
+import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.componentes.ProjecaoDoMapa;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+
+public final class TelaExploracao implements Tela {
+    private final ProjecaoDoMapa projecao;
+    private final BufferedImage imagem;
+
+    public TelaExploracao(CatalogoDeMapas catalogo, String mapaId) {
+        projecao = new ProjecaoDoMapa(catalogo.obter(mapaId), ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        imagem = catalogo.carregarImagem(mapaId);
+    }
+
+    @Override
+    public void atualizar() {
+    }
+
+    @Override
+    public void desenhar(Graphics2D g) {
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        projecao.desenhar(g, imagem);
+    }
+
+    @Override
+    public void aoClicar(int x, int y) {
+    }
+
+    @Override
+    public void aoMoverMouse(int x, int y) {
+    }
+
+    @Override
+    public void aoPressionarTecla(int codigo) {
+    }
+}
