@@ -50,6 +50,24 @@
                             </systemProperties>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>verificar-exploracao</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>br.folclore.exploracao.VerificacoesDaExploracao</mainClass>
+                            <classpathScope>test</classpathScope>
+                            <skip>${skipTests}</skip>
+                            <systemProperties>
+                                <systemProperty>
+                                    <key>java.awt.headless</key>
+                                    <value>true</value>
+                                </systemProperty>
+                            </systemProperties>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>
