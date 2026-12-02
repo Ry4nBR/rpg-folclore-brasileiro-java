@@ -87,6 +87,8 @@ public final class TelaExploracao implements Tela {
     }
 
     public void mostrarConfirmacao(String destino, Consumer<Boolean> responder) {
+        entrada.suspender();
+        animacao.parar();
         Rectangle areaMapa = projecao.area().getBounds();
         int largura = Math.min(areaMapa.width - 24, 470);
         int altura = 104;
@@ -103,6 +105,9 @@ public final class TelaExploracao implements Tela {
         long agora = System.nanoTime();
         double segundos = (agora - ultimaAtualizacao) / 1_000_000_000.0;
         ultimaAtualizacao = agora;
+        if (confirmacao != null) {
+            return;
+        }
         boolean moveu = movimento.atualizar(entrada.direcaoAtiva(), segundos);
         animacao.atualizar(estado.direcao(), moveu, MovimentoDoAvatar.limitarSegundos(segundos));
     }
@@ -147,7 +152,9 @@ public final class TelaExploracao implements Tela {
     @Override
     public void aoPressionarTecla(int codigo) {
         if (confirmacao != null) {
-            confirmacao.aoPressionarTecla(codigo);
+            if (entrada.bloquearAteSoltar(codigo)) {
+                confirmacao.aoPressionarTecla(codigo);
+            }
             return;
         }
         if (entrada.pressionar(codigo)) {

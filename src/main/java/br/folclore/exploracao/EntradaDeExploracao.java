@@ -1,14 +1,20 @@
 package br.folclore.exploracao;
 
 import java.awt.event.KeyEvent;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 public final class EntradaDeExploracao {
     private final Map<Integer, Direcao> direcoesPressionadas = new LinkedHashMap<>();
     private boolean interacaoPressionada;
+    private final Set<Integer> bloqueadasAteSoltar = new HashSet<>();
 
     public boolean pressionar(int codigo) {
+        if (bloqueadasAteSoltar.contains(codigo)) {
+            return false;
+        }
         if (codigo == KeyEvent.VK_E) {
             boolean novaPressao = !interacaoPressionada;
             interacaoPressionada = true;
@@ -28,6 +34,7 @@ public final class EntradaDeExploracao {
     }
 
     public void soltar(int codigo) {
+        bloqueadasAteSoltar.remove(codigo);
         if (codigo == KeyEvent.VK_E) {
             interacaoPressionada = false;
         }
@@ -37,6 +44,20 @@ public final class EntradaDeExploracao {
     public void limpar() {
         direcoesPressionadas.clear();
         interacaoPressionada = false;
+        bloqueadasAteSoltar.clear();
+    }
+
+    public void suspender() {
+        bloqueadasAteSoltar.addAll(direcoesPressionadas.keySet());
+        direcoesPressionadas.clear();
+        if (interacaoPressionada) {
+            bloquearAteSoltar(KeyEvent.VK_E);
+            interacaoPressionada = false;
+        }
+    }
+
+    public boolean bloquearAteSoltar(int codigo) {
+        return bloqueadasAteSoltar.add(codigo);
     }
 
     public Direcao direcaoAtiva() {
