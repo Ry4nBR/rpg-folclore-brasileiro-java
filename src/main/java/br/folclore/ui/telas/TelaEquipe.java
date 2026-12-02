@@ -30,6 +30,7 @@ public class TelaEquipe implements Tela {
     private final Botao botaoTitular;
     private final Botao botaoRemover;
     private final Botao botaoAdicionar;
+    private final Botao botaoRevigorar;
     private boolean focoNaReserva;
     private int ativoSelecionado;
     private int reservaSelecionada;
@@ -46,6 +47,12 @@ public class TelaEquipe implements Tela {
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
         botaoAdicionar = new Botao(541, 475, 171, 40, "Adicionar", this::adicionar);
+        botaoRevigorar = new Botao(729, 475, 196, 40, "Revigorar equipe", this::revigorar);
+    }
+
+    private void revigorar() {
+        sessao.getEquipe().revigorarTodos();
+        mensagem = "PV e usos dos golpes da equipe restaurados.";
     }
 
     private List<Personagem> ativos() {
@@ -116,6 +123,7 @@ public class TelaEquipe implements Tela {
         botaoTitular.desenhar(g);
         botaoRemover.desenhar(g);
         botaoAdicionar.desenhar(g);
+        botaoRevigorar.desenhar(g);
     }
 
     private void desenharAtivos(Graphics2D g) {
@@ -177,6 +185,7 @@ public class TelaEquipe implements Tela {
         botaoTitular.clicar(x, y);
         botaoRemover.clicar(x, y);
         botaoAdicionar.clicar(x, y);
+        botaoRevigorar.clicar(x, y);
     }
 
     @Override
@@ -185,6 +194,7 @@ public class TelaEquipe implements Tela {
         botaoTitular.atualizarHover(x, y);
         botaoRemover.atualizarHover(x, y);
         botaoAdicionar.atualizarHover(x, y);
+        botaoRevigorar.atualizarHover(x, y);
     }
 
     @Override
