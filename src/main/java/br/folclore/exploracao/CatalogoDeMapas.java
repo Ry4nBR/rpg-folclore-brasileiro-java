@@ -76,6 +76,19 @@ public final class CatalogoDeMapas {
         return colisoes.get(obter(id).id());
     }
 
+    public void validarParaExploracao() {
+        for (DefinicaoMapa mapa : mapas.values()) {
+            carregarImagem(mapa.id());
+            double x = (mapa.colunaInicial() + 0.5) * mapa.tamanhoTile();
+            double y = (mapa.linhaInicial() + 0.5) * mapa.tamanhoTile();
+            MapaDeColisao colisao = colisao(mapa.id());
+            if (!colisao.temMascara() || !colisao.permite(MovimentoDoAvatar.areaDosPes(x, y))
+                    || mapa.regiaoEm(x, y).isPresent()) {
+                throw new IllegalArgumentException("Máscara ou surgimento inválido em " + mapa.id());
+            }
+        }
+    }
+
     public Optional<Portal> portal(String mapa, String regiao) {
         return portais.get(obter(mapa).id()).stream().filter(item -> item.regiao().equals(regiao)).findFirst();
     }

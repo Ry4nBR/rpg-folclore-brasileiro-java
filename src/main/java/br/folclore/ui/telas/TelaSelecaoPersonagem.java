@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 
 public class TelaSelecaoPersonagem implements Tela {
 
-    private final GerenciadorDeTelas gerenciador;
+    private final Runnable voltar;
     private final Consumer<Personagem> aoConfirmar;
     private final List<Personagem> opcoes = CatalogoDeHerois.criarTodos();
     private int indiceSelecionado = -1;
@@ -25,12 +25,15 @@ public class TelaSelecaoPersonagem implements Tela {
     private final Botao botaoVoltar;
 
     public TelaSelecaoPersonagem(GerenciadorDeTelas gerenciador, Consumer<Personagem> aoConfirmar) {
-        this.gerenciador = gerenciador;
+        this(aoConfirmar, () -> gerenciador.trocarPara(new TelaInicial(gerenciador)));
+    }
+
+    public TelaSelecaoPersonagem(Consumer<Personagem> aoConfirmar, Runnable voltar) {
+        this.voltar = voltar;
         this.aoConfirmar = aoConfirmar;
         botaoConfirmar = new Botao(380, 450, 200, 50, "Confirmar", () -> confirmarSelecao());
         botaoConfirmar.setHabilitado(false);
-        botaoVoltar = new Botao(40, 460, 160, 40, "Voltar",
-                () -> gerenciador.trocarPara(new TelaInicial(gerenciador)));
+        botaoVoltar = new Botao(40, 460, 160, 40, "Voltar", voltar);
     }
 
     @Override
@@ -130,7 +133,7 @@ public class TelaSelecaoPersonagem implements Tela {
         } else if (codigo == KeyEvent.VK_ENTER) {
             confirmarSelecao();
         } else if (codigo == KeyEvent.VK_ESCAPE) {
-            gerenciador.trocarPara(new TelaInicial(gerenciador));
+            voltar.run();
         }
         botaoConfirmar.setHabilitado(indiceSelecionado >= 0);
     }

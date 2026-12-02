@@ -11,6 +11,7 @@ public final class MapaDeColisao {
     private final boolean[][] bloqueios;
     private final DefinicaoMapa mapa;
     private final BitSet[] pixelsSolidos;
+    private final boolean temMascara;
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas) {
         this(mapa, linhas, List.of());
@@ -18,6 +19,7 @@ public final class MapaDeColisao {
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas, List<String> refinamentos) {
         this.mapa = mapa;
+        temMascara = !linhas.isEmpty();
         bloqueios = new boolean[mapa.linhas()][mapa.colunas()];
         pixelsSolidos = new BitSet[mapa.altura()];
         for (int y = 0; y < mapa.altura(); y++) {
@@ -25,6 +27,10 @@ public final class MapaDeColisao {
         }
         lerTiles(linhas);
         aplicarRefinamentos(refinamentos);
+    }
+
+    boolean temMascara() {
+        return temMascara;
     }
 
     private void lerTiles(List<String> linhas) {

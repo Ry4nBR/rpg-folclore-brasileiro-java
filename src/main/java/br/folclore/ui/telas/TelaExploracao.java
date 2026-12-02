@@ -234,6 +234,10 @@ public final class TelaExploracao implements Tela {
         }
     }
 
+    void registrarEntradaNaClareira() {
+        salvarCheckpoint();
+    }
+
     private void confirmarTeleporte(Portal portal) {
         String bloqueio = transicao.motivoBloqueio(sessao, portal);
         if (bloqueio != null) {
