@@ -16,7 +16,14 @@ public final class UsoDePocao {
     }
 
     public static boolean aplicarRecuperacao(Pocao pocao, Personagem alvo) {
-        return alvo != null && pocao.tipo() == Pocao.Tipo.CURA && alvo.estaVivo()
-                && alvo.curarPercentualDaVidaMaxima(pocao.percentual()) > 0;
+        if (alvo == null) {
+            return false;
+        }
+        boolean podeRecuperar = switch (pocao.tipo()) {
+            case CURA -> alvo.estaVivo();
+            case REANIMACAO -> !alvo.estaVivo();
+            case ATAQUE, DEFESA -> false;
+        };
+        return podeRecuperar && alvo.curarPercentualDaVidaMaxima(pocao.percentual()) > 0;
     }
 }
