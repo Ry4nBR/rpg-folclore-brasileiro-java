@@ -1,5 +1,6 @@
 package br.folclore.progressao;
 
+import br.folclore.batalha.Batalha;
 import br.folclore.itens.Inventario;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.CatalogoDePersonagens;
@@ -47,6 +48,16 @@ public class SessaoDeJogo {
 
     public int moedas() {
         return moedas;
+    }
+
+    public boolean creditarVitoria(Batalha batalha) {
+        int premio = batalha.moedasPendentes();
+        if (premio == 0 || !equipe.getMembros().contains(batalha.vencedor())) {
+            return false;
+        }
+        moedas = Math.addExact(moedas, premio);
+        batalha.marcarMoedasEntregues();
+        return true;
     }
 
     public boolean incluirNaEquipe(String id) {

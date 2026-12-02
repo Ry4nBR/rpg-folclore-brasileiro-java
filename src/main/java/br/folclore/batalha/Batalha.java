@@ -6,6 +6,7 @@ import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
 import br.folclore.ia.TipoDeDecisao;
 import br.folclore.modelo.Personagem;
+import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.Equipe;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,9 +18,12 @@ import java.util.List;
  * A velocidade dos combatentes não altera essa ordem.
  */
 public class Batalha {
+    public static final int MOEDAS_POR_VITORIA = 20;
     private Personagem jogador;
     private Personagem vencedor;
     private final List<Personagem> equipeAtiva;
+    private final Dificuldade dificuldade;
+    private boolean moedasEntregues;
     private final Personagem inimigo;
     private final InteligenciaArtificial ia;
     private EstadoBatalha estado = EstadoBatalha.INICIO;
@@ -28,11 +32,15 @@ public class Batalha {
     private int turno = 1;
 
     public static Batalha comTitular(Equipe equipe, Personagem inimigo) {
+        return comTitular(equipe, inimigo, Dificuldade.FACIL);
+    }
+
+    public static Batalha comTitular(Equipe equipe, Personagem inimigo, Dificuldade dificuldade) {
         Personagem titular = equipe.getTitular();
         if (!titular.estaVivo()) {
             throw new IllegalStateException("O titular precisa estar consciente para lutar.");
         }
-        return new Batalha(titular, inimigo, new IaPadrao(), equipe.getMembros());
+        return new Batalha(titular, inimigo, new IaPadrao(), equipe.getMembros(), dificuldade);
     }
 
     public Batalha(Personagem jogador, Personagem inimigo) {
@@ -40,11 +48,11 @@ public class Batalha {
     }
 
     public Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia) {
-        this(jogador, inimigo, ia, Collections.singletonList(jogador));
+        this(jogador, inimigo, ia, Collections.singletonList(jogador), Dificuldade.FACIL);
     }
 
     private Batalha(Personagem jogador, Personagem inimigo, InteligenciaArtificial ia,
-                    List<Personagem> equipeAtiva) {
+                    List<Personagem> equipeAtiva, Dificuldade dificuldade) {
         if (jogador == null || inimigo == null) {
             throw new IllegalArgumentException("Os combatentes não podem ser nulos.");
         }
@@ -54,6 +62,7 @@ public class Batalha {
 
         this.jogador = jogador;
         this.equipeAtiva = List.copyOf(equipeAtiva);
+        this.dificuldade = java.util.Objects.requireNonNull(dificuldade, "Dificuldade obrigatória.");
         this.inimigo = inimigo;
         this.ia = ia;
         this.fugaPermitida = !inimigo.ehChefe();
@@ -206,6 +215,19 @@ public class Batalha {
         return getResultado() == ResultadoBatalha.VITORIA
                 ? inimigo.getXpRecompensa()
                 : 0;
+    }
+
+    public int moedasDaVitoria() {
+        return getResultado() == ResultadoBatalha.VITORIA
+                ? Math.multiplyExact(MOEDAS_POR_VITORIA, dificuldade.parametros().multiplicadorRecompensa()) : 0;
+    }
+
+    public int moedasPendentes() {
+        return moedasEntregues ? 0 : moedasDaVitoria();
+    }
+
+    public void marcarMoedasEntregues() {
+        moedasEntregues = true;
     }
 
     public boolean estaEncerrada() {

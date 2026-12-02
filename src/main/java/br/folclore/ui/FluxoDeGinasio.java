@@ -94,7 +94,7 @@ public final class FluxoDeGinasio {
             return;
         }
         Dificuldade modo = sessao.dificuldadeDaTentativa();
-        Batalha batalha = Batalha.comTitular(sessao.getEquipe(), oponente);
+        Batalha batalha = Batalha.comTitular(sessao.getEquipe(), oponente, modo);
         gerenciador.trocarPara(new TelaBatalha(gerenciador, batalha,
                 resultado -> processarResultado(batalha, resultado, telaDeFundo, modo), indiceGinasio));
     }
@@ -125,7 +125,9 @@ public final class FluxoDeGinasio {
             voltarAoGinasio.run();
             return;
         }
-        if (sessao.registrarVitoriaNoEncontro(batalha.vencedor())) {
+        boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha.vencedor());
+        sessao.creditarVitoria(batalha);
+        if (concluiu) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
