@@ -11,6 +11,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
+import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.PainelDePocoes;
 import java.awt.Color;
 import java.awt.Font;
@@ -235,6 +236,8 @@ public class TelaEquipe implements Tela {
                 }
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.drawString("PV " + membro.getPvAtual() + "/" + membro.getPvMaximo(), ESQUERDA_ATIVOS + 13, y + 36);
+                g.drawString(membro.getXp() + " XP", 154, y + 36);
+                BarraDeXp.desenhar(g, 263, y + 23, 233, 17, membro.progressaoDeNivel());
             } else {
                 g.setColor(Color.LIGHT_GRAY);
                 g.drawString("Vaga disponível", ESQUERDA_ATIVOS + 13, y + 26);
@@ -254,7 +257,14 @@ public class TelaEquipe implements Tela {
             g.setColor(focoNaReserva && i == reservaSelecionada ? SELECAO : PAINEL);
             g.fillRoundRect(ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 6, 6);
             g.setColor(Color.WHITE);
-            g.drawString(candidatos.get(i).getNome(), ESQUERDA_RESERVA + 12, y + 17);
+            Personagem aliado = candidatos.get(i);
+            g.drawString(aliado.getNome(), ESQUERDA_RESERVA + 12, y + 17);
+            BarraDeXp.desenhar(g, 767, y + 3, 151, 17, aliado.progressaoDeNivel());
+        }
+        if (focoNaReserva && !candidatos.isEmpty()) {
+            Personagem aliado = candidatos.get(reservaSelecionada);
+            g.setColor(Color.WHITE);
+            g.drawString("XP disponível para melhorias: " + aliado.getXp(), ESQUERDA_RESERVA + 12, 412);
         }
     }
 

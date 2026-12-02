@@ -5,6 +5,7 @@ import br.folclore.modelo.Atributo;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.Color;
@@ -90,8 +91,8 @@ public class TelaMelhoriaDeAtributos implements Tela {
         Personagem selecionado = aliado();
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
         g.drawString(selecionado.getNome(), 80, 110);
-        g.drawString("XP: " + selecionado.getXp() + " (custo "
-                + Personagem.CUSTO_MELHORIA_XP + " por ponto)", 80, 145);
+        g.drawString("XP disponível: " + selecionado.getXp() + " (custo "
+                + Personagem.CUSTO_MELHORIA_XP + ")", 80, 145);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
         g.drawString("Pontos de status: " + sessao.pontosDeStatus() + "   Usando: " + (usarPonto ? "ponto" : "XP"),
                 80, 173);
@@ -100,6 +101,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
         g.drawString("Ataque: " + selecionado.getAtaque(), 80, 265);
         g.drawString("Defesa: " + selecionado.getDefesa(), 80, 315);
         g.drawString("Velocidade: " + selecionado.getVelocidade(), 80, 365);
+        BarraDeXp.desenhar(g, 80, 384, 465, 23, selecionado.progressaoDeNivel());
         botaoAnterior.desenhar(g);
         botaoProximo.desenhar(g);
         botaoFonte.desenhar(g);
