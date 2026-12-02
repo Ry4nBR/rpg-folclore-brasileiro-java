@@ -135,6 +135,11 @@ public final class TelaExploracao implements Tela {
     }
 
     private void confirmarTeleporte(Portal portal) {
+        String bloqueio = transicao.motivoBloqueio(sessao, portal);
+        if (bloqueio != null) {
+            mostrarAviso(bloqueio);
+            return;
+        }
         String destino = switch (portal.destino()) {
             case "arena_fogo" -> "Arena de Fogo";
             case "arena_planta" -> "Arena de Planta";
@@ -145,7 +150,9 @@ public final class TelaExploracao implements Tela {
         mostrarConfirmacao(destino, sim -> {
             if (sim) {
                 try {
-                    transicao.efetivar(estado, portal, this::montarCenario);
+                    transicao.efetivar(sessao, estado, portal, this::montarCenario);
+                } catch (IllegalStateException e) {
+                    mostrarAviso(e.getMessage());
                 } catch (IllegalArgumentException e) {
                     mostrarAviso("Não foi possível viajar para " + destino + ". Tente novamente.");
                 }

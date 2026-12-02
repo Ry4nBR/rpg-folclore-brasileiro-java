@@ -41,6 +41,17 @@ public class SessaoDeJogo {
                 && indiceGinasio <= ginasiosVencidos;
     }
 
+    public String motivoPortaTrancada(int indiceGinasio) {
+        if (portaLiberada(indiceGinasio)) {
+            return null;
+        }
+        return switch (indiceGinasio) {
+            case 1 -> "Vença o Ginásio do Fogo para abrir esta porta.";
+            case 2 -> "Vença o Ginásio da Planta para abrir esta porta.";
+            default -> "A porta do ginásio está trancada.";
+        };
+    }
+
     public void entrarNoGinasio(int indice) {
         if (!portaLiberada(indice)) {
             throw new IllegalStateException("A porta do ginásio está trancada.");

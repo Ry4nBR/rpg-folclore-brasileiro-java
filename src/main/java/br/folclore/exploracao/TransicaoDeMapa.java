@@ -1,5 +1,6 @@
 package br.folclore.exploracao;
 
+import br.folclore.progressao.SessaoDeJogo;
 import java.awt.image.BufferedImage;
 import java.util.function.BiConsumer;
 
@@ -10,8 +11,17 @@ public final class TransicaoDeMapa {
         this.catalogo = catalogo;
     }
 
-    public void efetivar(EstadoExploracao estado, Portal portal,
+    public String motivoBloqueio(SessaoDeJogo sessao, Portal portal) {
+        int indice = catalogo.obter(portal.destino()).indiceArena();
+        return indice < 0 ? null : sessao.motivoPortaTrancada(indice);
+    }
+
+    public void efetivar(SessaoDeJogo sessao, EstadoExploracao estado, Portal portal,
                          BiConsumer<DefinicaoMapa, BufferedImage> montarCenario) {
+        String bloqueio = motivoBloqueio(sessao, portal);
+        if (bloqueio != null) {
+            throw new IllegalStateException(bloqueio);
+        }
         if (!estado.mapaId().equals(portal.origem())
                 || !catalogo.portal(portal.origem(), portal.regiao()).filter(portal::equals).isPresent()
                 || !catalogo.obter(portal.origem()).regiaoEm(estado.x(), estado.y())
