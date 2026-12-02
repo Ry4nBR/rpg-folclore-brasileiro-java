@@ -150,9 +150,16 @@ public final class TelaExploracao implements Tela {
             confirmarTeleporte(portal.get());
         } else if (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC && mapa.indiceArena() >= 0 && gerenciador != null) {
             npcs.stream().filter(npc -> npc.regiao().equals(regiao)).findFirst().ifPresent(this::conversarNaArena);
+        } else if (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC && regiao.id().equals("cuca")
+                && gerenciador != null) {
+            abrirMenuDaClareira();
         } else {
             interagir.accept(regiao);
         }
+    }
+
+    private void abrirMenuDaClareira() {
+        gerenciador.trocarPara(new TelaMenuClareira(this::retomarExploracao));
     }
 
     private void conversarNaArena(NpcDeMapa npc) {

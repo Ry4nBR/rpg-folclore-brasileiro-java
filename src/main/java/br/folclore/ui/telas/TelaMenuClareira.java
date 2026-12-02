@@ -1,0 +1,126 @@
+package br.folclore.ui.telas;
+
+import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.componentes.CarregadorDeImagens;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
+import java.util.EnumMap;
+import java.util.Map;
+
+public final class TelaMenuClareira implements Tela {
+    private static final int LARGURA_BOTAO = 290;
+    private static final int ALTURA_BOTAO = 37;
+    private static final int TOPO = 209;
+    private static final int INTERVALO = 44;
+    private static final Opcao[] OPCOES = Opcao.values();
+    private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
+    private final Map<Opcao, Runnable> acoes = new EnumMap<>(Opcao.class);
+    private int selecao;
+
+    public enum Opcao {
+        EQUIPE("Alterar equipe"), STATUS("Evoluir status"), LOJA("Comprar"),
+        DIFICULDADE("Dificuldade das arenas"), VOLTAR("Voltar");
+
+        private final String rotulo;
+
+        Opcao(String rotulo) {
+            this.rotulo = rotulo;
+        }
+    }
+
+    public TelaMenuClareira(Runnable voltar) {
+        ligar(Opcao.VOLTAR, voltar);
+    }
+
+    public void ligar(Opcao opcao, Runnable acao) {
+        acoes.put(opcao, acao);
+    }
+
+    @Override
+    public void atualizar() {}
+
+    @Override
+    public void desenhar(Graphics2D g) {
+        Graphics2D contexto = (Graphics2D) g.create();
+        try {
+            contexto.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            contexto.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
+            contexto.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+            for (Opcao opcao : OPCOES) {
+                desenharOpcao(contexto, opcao);
+            }
+        } finally {
+            contexto.dispose();
+        }
+    }
+
+    private void desenharOpcao(Graphics2D g, Opcao opcao) {
+        Rectangle area = area(opcao.ordinal());
+        boolean foco = selecao == opcao.ordinal();
+        g.setColor(foco ? new Color(78, 58, 30, 247) : new Color(37, 29, 24, 236));
+        g.fillRoundRect(area.x, area.y, area.width, area.height, 13, 13);
+        g.setStroke(new BasicStroke(foco ? 2.5f : 1.5f));
+        g.setColor(foco ? new Color(252, 209, 122) : new Color(167, 120, 70));
+        g.drawRoundRect(area.x, area.y, area.width, area.height, 13, 13);
+        g.setColor(acoes.containsKey(opcao) ? new Color(255, 246, 225) : new Color(221, 206, 183));
+        var metricas = g.getFontMetrics();
+        int x = area.x + (area.width - metricas.stringWidth(opcao.rotulo)) / 2;
+        int y = area.y + (area.height - metricas.getHeight()) / 2 + metricas.getAscent();
+        g.drawString(opcao.rotulo, x, y);
+    }
+
+    private static Rectangle area(int indice) {
+        return new Rectangle((ConfiguracoesUi.LARGURA - LARGURA_BOTAO) / 2,
+                TOPO + indice * INTERVALO, LARGURA_BOTAO, ALTURA_BOTAO);
+    }
+
+    @Override
+    public void aoClicar(int x, int y) {
+        for (int indice = 0; indice < OPCOES.length; indice++) {
+            if (area(indice).contains(x, y)) {
+                selecao = indice;
+                acionar(OPCOES[indice]);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void aoMoverMouse(int x, int y) {
+        for (int indice = 0; indice < OPCOES.length; indice++) {
+            if (area(indice).contains(x, y)) {
+                selecao = indice;
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void aoPressionarTecla(int codigo) {
+        switch (codigo) {
+            case KeyEvent.VK_UP -> selecao = Math.floorMod(selecao - 1, OPCOES.length);
+            case KeyEvent.VK_DOWN -> selecao = (selecao + 1) % OPCOES.length;
+            case KeyEvent.VK_ENTER -> acionar(OPCOES[selecao]);
+            case KeyEvent.VK_ESCAPE -> acionar(Opcao.VOLTAR);
+            default -> { }
+        }
+    }
+
+    private void acionar(Opcao opcao) {
+        Runnable acao = acoes.get(opcao);
+        if (acao != null) {
+            acao.run();
+        }
+    }
+
+    @Override
+    public boolean aceitaRepeticaoDeTecla() {
+        return false;
+    }
+}
