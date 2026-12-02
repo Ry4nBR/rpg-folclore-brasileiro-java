@@ -1,6 +1,7 @@
 package br.folclore.progressao;
 
 import br.folclore.batalha.Batalha;
+import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.itens.CatalogoDePocoes;
 import br.folclore.itens.Inventario;
 import br.folclore.itens.TabelaDeItensDeOponente;
@@ -9,6 +10,7 @@ import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 
@@ -17,7 +19,7 @@ public class SessaoDeJogo {
     private static final TabelaDeItensDeOponente ITENS_DOS_OPONENTES =
             new TabelaDeItensDeOponente(new CatalogoDePocoes());
     private final Equipe equipe;
-    private final ElencoDoJogador elenco = new ElencoDoJogador();
+    private final ElencoDoJogador elenco;
     private final Inventario inventario = new Inventario();
     private final ProgressoDeArenas progressoDeArenas = new ProgressoDeArenas();
     private final Map<Tentativa, Ginasio> tentativas = new HashMap<>();
@@ -28,15 +30,23 @@ public class SessaoDeJogo {
     private Ginasio ginasioAtual;
     private int indiceArenaAtual = -1;
     private Dificuldade dificuldadeDaTentativa = Dificuldade.FACIL;
+    private String avatarSalvo;
+    private EstadoExploracao exploracao;
 
     public SessaoDeJogo(Equipe equipe) {
+        this(equipe, new ElencoDoJogador());
+    }
+
+    private SessaoDeJogo(Equipe equipe, ElencoDoJogador elenco) {
         if (equipe == null) {
             throw new IllegalArgumentException("A equipe não pode ser nula.");
         }
 
         this.equipe = equipe;
+        this.elenco = elenco;
         equipe.getMembros().forEach(elenco::registrar);
         equipe.vincularAoElenco(elenco);
+        avatarSalvo = elenco.idsDisponiveis().stream().filter(CatalogoDeHerois::inicial).findFirst().orElse(null);
     }
 
     public Equipe getEquipe() {
@@ -45,6 +55,17 @@ public class SessaoDeJogo {
 
     public ElencoDoJogador elenco() {
         return elenco;
+    }
+
+    public void vincularExploracao(EstadoExploracao estado) {
+        if (elenco.aliado(estado.avatarId()).isEmpty()) {
+            throw new IllegalArgumentException("O avatar precisa estar desbloqueado: " + estado.avatarId());
+        }
+        exploracao = estado;
+    }
+
+    public String avatarId() {
+        return exploracao == null ? avatarSalvo : exploracao.avatarId();
     }
 
     public Inventario inventario() {
@@ -250,6 +271,7 @@ public class SessaoDeJogo {
                 estado.put("membro." + i + "." + entrada.getKey(), entrada.getValue());
             }
         }
+        exportarElenco(estado);
         for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
             String prefixo = "arena." + arena + ".";
             estado.put(prefixo + "dificuldade", progressoDeArenas.selecionada(arena).id());
@@ -260,17 +282,88 @@ public class SessaoDeJogo {
         return estado;
     }
 
+    private void exportarElenco(Map<String, String> estado) {
+        List<String> ids = elenco.idsDisponiveis();
+        estado.put("elenco.ids", String.join(",", ids));
+        estado.put("equipe.ids", String.join(",", equipe.getMembros().stream()
+                .map(CatalogoDePersonagens::idDe).toList()));
+        estado.put("equipe.titular", CatalogoDePersonagens.idDe(equipe.getTitular()));
+        if (avatarId() != null) {
+            estado.put("avatar", avatarId());
+        }
+        for (String id : ids) {
+            Personagem aliado = elenco.aliado(id).orElseThrow();
+            aliado.exportarEstado().forEach((chave, valor) -> estado.put("aliado." + id + "." + chave, valor));
+        }
+    }
+
     public static SessaoDeJogo restaurar(Map<String, String> dados) {
         if (dados == null) {
             throw new IllegalArgumentException("O estado da sessão não pode ser nulo.");
         }
 
         int ginasiosSalvos = lerInteiro(dados, "ginasios_vencidos");
-        int indiceTitularSalvo = lerInteiro(dados, "indice_titular");
-        int totalMembrosSalvo = lerInteiro(dados, "total_membros");
         if (ginasiosSalvos < 0 || ginasiosSalvos > 3) {
             throw new IllegalArgumentException("A quantidade de ginásios vencidos não é válida.");
         }
+        boolean elencoSalvo = dados.containsKey("elenco.ids");
+        SessaoDeJogo sessao = elencoSalvo ? restaurarElenco(dados) : restaurarEquipeLegada(dados);
+        sessao.ginasiosVencidos = ginasiosSalvos;
+        if (dados.containsKey("pontos_de_status")) {
+            sessao.pontosDeStatus = lerInteiro(dados, "pontos_de_status");
+            if (sessao.pontosDeStatus < 0) {
+                throw new IllegalArgumentException("O saldo de pontos de status não pode ser negativo.");
+            }
+        }
+        sessao.restaurarFases(dados);
+        if (!elencoSalvo) {
+            for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
+                if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
+                    sessao.desbloquearAdversarios(CatalogoDeGinasios.criarArena(arena, Dificuldade.FACIL));
+                }
+            }
+        }
+        return sessao;
+    }
+
+    private static SessaoDeJogo restaurarElenco(Map<String, String> dados) {
+        ElencoDoJogador elenco = new ElencoDoJogador();
+        for (String id : lerIds(dados, "elenco.ids")) {
+            if (elenco.aliado(id).isPresent()) {
+                throw new IllegalArgumentException("Aliado duplicado: " + id);
+            }
+            Personagem aliado = elenco.desbloquear(id);
+            aliado.restaurarEstado(lerGrupo(dados, "aliado." + id + "."));
+        }
+        List<String> ativos = lerIds(dados, "equipe.ids");
+        if (ativos.isEmpty() || ativos.size() > Equipe.MAX_VAGAS || ativos.stream().distinct().count() != ativos.size()) {
+            throw new IllegalArgumentException("IDs da equipe inválidos.");
+        }
+        List<Personagem> membros = ativos.stream().map(id -> elenco.aliado(id)
+                .orElseThrow(() -> new IllegalArgumentException("Membro fora do elenco: " + id))).toList();
+        Equipe equipe = new Equipe(membros.get(0));
+        membros.subList(1, membros.size()).forEach(equipe::recrutar);
+        equipe.restaurarIndiceTitular(ativos.indexOf(dados.get("equipe.titular")));
+        SessaoDeJogo sessao = new SessaoDeJogo(equipe, elenco);
+        String avatar = dados.get("avatar");
+        if (avatar != null && (!CatalogoDeHerois.inicial(avatar) || elenco.aliado(avatar).isEmpty())) {
+            throw new IllegalArgumentException("Avatar salvo inválido: " + avatar);
+        }
+        sessao.avatarSalvo = avatar == null ? sessao.avatarSalvo : avatar;
+        return sessao;
+    }
+
+    private static List<String> lerIds(Map<String, String> dados, String chave) {
+        String valor = dados.get(chave);
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException("Lista de IDs ausente: " + chave);
+        }
+        return List.of(valor.split(",", -1));
+    }
+
+    private static SessaoDeJogo restaurarEquipeLegada(Map<String, String> dados) {
+        int indiceTitularSalvo = lerInteiro(dados, "indice_titular");
+        int totalMembrosSalvo = lerInteiro(dados, "total_membros");
         if (totalMembrosSalvo < 1 || totalMembrosSalvo > Equipe.MAX_VAGAS) {
             throw new IllegalArgumentException("A quantidade de membros salva não é válida.");
         }
@@ -280,13 +373,7 @@ public class SessaoDeJogo {
 
         Equipe equipeRestaurada = null;
         for (int i = 0; i < totalMembrosSalvo; i++) {
-            String prefixo = "membro." + i + ".";
-            Map<String, String> estadoMembro = new LinkedHashMap<>();
-            for (Map.Entry<String, String> entrada : dados.entrySet()) {
-                if (entrada.getKey().startsWith(prefixo)) {
-                    estadoMembro.put(entrada.getKey().substring(prefixo.length()), entrada.getValue());
-                }
-            }
+            Map<String, String> estadoMembro = lerGrupo(dados, "membro." + i + ".");
 
             String nome = estadoMembro.get("nome");
             if (nome == null) {
@@ -303,21 +390,17 @@ public class SessaoDeJogo {
         }
 
         equipeRestaurada.restaurarIndiceTitular(indiceTitularSalvo);
-        SessaoDeJogo sessao = new SessaoDeJogo(equipeRestaurada);
-        sessao.ginasiosVencidos = ginasiosSalvos;
-        if (dados.containsKey("pontos_de_status")) {
-            sessao.pontosDeStatus = lerInteiro(dados, "pontos_de_status");
-            if (sessao.pontosDeStatus < 0) {
-                throw new IllegalArgumentException("O saldo de pontos de status não pode ser negativo.");
+        return new SessaoDeJogo(equipeRestaurada);
+    }
+
+    private static Map<String, String> lerGrupo(Map<String, String> dados, String prefixo) {
+        Map<String, String> grupo = new LinkedHashMap<>();
+        dados.forEach((chave, valor) -> {
+            if (chave.startsWith(prefixo)) {
+                grupo.put(chave.substring(prefixo.length()), valor);
             }
-        }
-        sessao.restaurarFases(dados);
-        for (int arena = 0; arena < TOTAL_ARENAS; arena++) {
-            if (sessao.progressoDeArenas.concluida(arena, Dificuldade.FACIL)) {
-                sessao.desbloquearAdversarios(CatalogoDeGinasios.criarArena(arena, Dificuldade.FACIL));
-            }
-        }
-        return sessao;
+        });
+        return grupo;
     }
 
     private void restaurarFases(Map<String, String> dados) {

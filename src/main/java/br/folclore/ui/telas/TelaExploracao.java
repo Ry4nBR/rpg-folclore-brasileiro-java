@@ -74,6 +74,9 @@ public final class TelaExploracao implements Tela {
         this.estado = estado;
         this.catalogo = catalogo;
         this.gerenciador = gerenciador;
+        if (gerenciador != null) {
+            sessao.vincularExploracao(estado);
+        }
         transicao = new TransicaoDeMapa(catalogo);
         this.interagir = interagir;
         String mapaId = estado.mapaId();
