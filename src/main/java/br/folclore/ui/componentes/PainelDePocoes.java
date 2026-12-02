@@ -20,6 +20,7 @@ public final class PainelDePocoes {
     private final List<Pocao> itens;
     private final Inventario inventario;
     private final List<Personagem> equipe;
+    private final Personagem usuario;
     private final BiPredicate<Pocao, Personagem> usar;
     private final Runnable voltar;
     private final Botao botaoVoltar;
@@ -29,10 +30,11 @@ public final class PainelDePocoes {
     private boolean escolhendoAlvo;
     private String mensagem = "";
 
-    public PainelDePocoes(Inventario inventario, List<Personagem> equipe, boolean emBatalha,
+    public PainelDePocoes(Inventario inventario, List<Personagem> equipe, Personagem usuario, boolean emBatalha,
                           BiPredicate<Pocao, Personagem> usar, Runnable voltar) {
         this.inventario = inventario;
         this.equipe = equipe;
+        this.usuario = usuario;
         this.usar = usar;
         this.voltar = voltar;
         itens = inventario.pocoesEmEstoque(CATALOGO).stream().filter(pocao -> emBatalha
@@ -46,6 +48,9 @@ public final class PainelDePocoes {
     }
 
     private List<Personagem> alvos() {
+        if (item().tipo() == Pocao.Tipo.ATAQUE && usuario != null) {
+            return List.of(usuario);
+        }
         return switch (item().alvo()) {
             case ALIADO_CONSCIENTE -> equipe.stream().filter(Personagem::estaVivo).toList();
             case ALIADO_ABATIDO -> equipe.stream().filter(p -> !p.estaVivo()).toList();

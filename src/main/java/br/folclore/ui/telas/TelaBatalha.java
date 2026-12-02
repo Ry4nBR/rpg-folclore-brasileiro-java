@@ -5,6 +5,7 @@ import br.folclore.batalha.EstadoBatalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.itens.Inventario;
+import br.folclore.itens.Pocao;
 import br.folclore.modelo.Personagem;
 import br.folclore.modelo.Saci;
 import br.folclore.ui.ConfiguracoesUi;
@@ -271,9 +272,19 @@ public class TelaBatalha implements Tela {
     private void abrirMochila() {
         if (podeAgir()) {
             exibindoMochila = true;
-            painelDePocoes = new PainelDePocoes(inventario, batalha.equipeAtiva(), true,
-                    (pocao, alvo) -> false, this::fecharPainelStatus);
+            painelDePocoes = new PainelDePocoes(inventario, batalha.equipeAtiva(), batalha.getJogador(), true,
+                    this::usarPocao, this::fecharPainelStatus);
         }
+    }
+
+    private boolean usarPocao(Pocao pocao, Personagem alvo) {
+        if (!podeAgir() || !batalha.acaoPocao(inventario, pocao, alvo)) {
+            return false;
+        }
+        fecharPainelStatus();
+        sincronizarMensagens();
+        atualizarHabilitacaoBotoes();
+        return true;
     }
 
     private void fugir() {

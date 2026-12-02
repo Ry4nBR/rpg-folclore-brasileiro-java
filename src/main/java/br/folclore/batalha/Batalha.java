@@ -5,7 +5,10 @@ import br.folclore.ia.DecisaoIA;
 import br.folclore.ia.IaPadrao;
 import br.folclore.ia.InteligenciaArtificial;
 import br.folclore.ia.TipoDeDecisao;
+import br.folclore.itens.Inventario;
+import br.folclore.itens.Pocao;
 import br.folclore.itens.TabelaDeItensDeOponente;
+import br.folclore.itens.UsoDePocao;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Dificuldade;
@@ -14,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import java.util.function.BooleanSupplier;
 
 /**
  * Gerencia uma batalha por turnos.
@@ -135,6 +139,37 @@ public class Batalha {
         registrar("Você fugiu da batalha!");
         estado = EstadoBatalha.FUGA;
         return true;
+    }
+
+    public boolean acaoPocao(Inventario inventario, Pocao pocao, Personagem alvo) {
+        return acaoPocao(inventario, pocao, alvo, () -> UsoDePocao.aplicarRecuperacao(pocao, alvo));
+    }
+
+    boolean acaoPocao(Inventario inventario, Pocao pocao, Personagem alvo, BooleanSupplier aplicar) {
+        if (estado != EstadoBatalha.ESCOLHA_DO_JOGADOR || !jogador.estaVivo()
+                || pocao == null || !alvoDaPocaoValido(pocao, alvo)
+                || !UsoDePocao.consumir(inventario, pocao, aplicar)) {
+            return false;
+        }
+        String destino = alvo == null ? "" : " em " + alvo.getNome();
+        registrar(jogador.getNome() + " usou " + pocao.nome() + destino + ".");
+        estado = EstadoBatalha.TURNO_DO_INIMIGO;
+        return true;
+    }
+
+    private boolean alvoDaPocaoValido(Pocao pocao, Personagem alvo) {
+        if (pocao.alvo() == Pocao.Alvo.EQUIPE) {
+            return alvo == null;
+        }
+        if (alvo == null || !equipeAtiva.contains(alvo)) {
+            return false;
+        }
+        return switch (pocao.tipo()) {
+            case CURA -> alvo.estaVivo();
+            case REANIMACAO -> !alvo.estaVivo();
+            case ATAQUE -> alvo == jogador;
+            case DEFESA -> false;
+        };
     }
 
     private void aposAcaoDoJogador() {
