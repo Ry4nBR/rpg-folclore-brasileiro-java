@@ -59,17 +59,22 @@ public class TelaGinasio implements Tela {
             g.drawString(nome, (960 - metricas.stringWidth(nome)) / 2, 70);
 
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-            String progresso = "Desafio " + (sessao.getEncontrosVencidos() + 1) + " de 3";
+            String progresso = sessao.getProximoEncontro() == null
+                    ? "Arena concluída" : "Desafio " + (sessao.getEncontrosVencidos() + 1) + " de 3";
             metricas = g.getFontMetrics();
             g.drawString(progresso, (960 - metricas.stringWidth(progresso)) / 2, 105);
         }
-        botaoDesafiar.desenhar(g);
+        if (sessao.getProximoEncontro() != null) {
+            botaoDesafiar.desenhar(g);
+        }
         botaoSpawnMedico.desenhar(g);
     }
 
     @Override
     public void aoClicar(int x, int y) {
-        botaoDesafiar.clicar(x, y);
+        if (sessao.getProximoEncontro() != null) {
+            botaoDesafiar.clicar(x, y);
+        }
         botaoSpawnMedico.clicar(x, y);
     }
 

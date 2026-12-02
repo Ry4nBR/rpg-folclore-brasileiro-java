@@ -67,15 +67,7 @@ public class SessaoDeJogo {
     }
 
     public void entrarNoGinasio(int indice) {
-        if (!portaLiberada(indice)) {
-            throw new IllegalStateException("A porta do ginásio está trancada.");
-        }
-
-        ginasioAtual = criarGinasio(indice);
-        indiceArenaAtual = indice;
-        dificuldadeDaTentativa = Dificuldade.FACIL;
-        tentativas.put(new Tentativa(indice, dificuldadeDaTentativa), ginasioAtual);
-        guardarFaseDaTentativa(0);
+        visitarArena(indice);
     }
 
     public void visitarArena(int indice) {
@@ -117,26 +109,32 @@ public class SessaoDeJogo {
         equipe.getTitular().liberarPoder(inimigoDerrotado.getHabilidades().get(0));
         guardarFaseDaTentativa(encontrosVencidos + 1);
         if (encontrosVencidos == ginasioAtual.getTotalDeEncontros()) {
-            ginasiosVencidos++;
-            if (ginasiosVencidos == 1 || ginasiosVencidos == 2) {
-                for (Personagem inicial : CatalogoDeHerois.criarTodos()) {
-                    boolean jaRecrutado = equipe.getMembros().stream()
-                            .anyMatch(membro -> membro.getNome().equals(inicial.getNome()));
-                    if (!jaRecrutado) {
-                        equipe.recrutar(inicial);
-                        break;
-                    }
-                }
+            if (dificuldadeDaTentativa == Dificuldade.FACIL && indiceArenaAtual == ginasiosVencidos) {
+                avancarCampanha();
             }
-            equipe.desbloquearSlotParaTodos();
             return true;
         }
 
         return false;
     }
 
+    private void avancarCampanha() {
+        ginasiosVencidos++;
+        if (ginasiosVencidos < TOTAL_ARENAS) {
+            for (Personagem inicial : CatalogoDeHerois.criarTodos()) {
+                boolean jaRecrutado = equipe.getMembros().stream()
+                        .anyMatch(membro -> membro.getNome().equals(inicial.getNome()));
+                if (!jaRecrutado) {
+                    equipe.recrutar(inicial);
+                    break;
+                }
+            }
+        }
+        equipe.desbloquearSlotParaTodos();
+    }
+
     public void registrarDerrota() {
-        if (ginasioAtual == null) {
+        if (getProximoEncontro() == null) {
             throw new IllegalStateException("Não há ginásio atual para reiniciar.");
         }
 
