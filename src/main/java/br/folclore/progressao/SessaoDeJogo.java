@@ -9,6 +9,7 @@ import java.util.Map;
 public class SessaoDeJogo {
     private static final int TOTAL_ARENAS = 3;
     private final Equipe equipe;
+    private final ElencoDoJogador elenco = new ElencoDoJogador();
     private final ProgressoDeArenas progressoDeArenas = new ProgressoDeArenas();
     private final Map<Tentativa, Ginasio> tentativas = new HashMap<>();
     private int ginasiosVencidos = 0;
@@ -23,10 +24,15 @@ public class SessaoDeJogo {
         }
 
         this.equipe = equipe;
+        equipe.getMembros().forEach(elenco::registrar);
     }
 
     public Equipe getEquipe() {
         return equipe;
+    }
+
+    public ElencoDoJogador elenco() {
+        return elenco;
     }
 
     public int getGinasiosVencidos() {
@@ -125,7 +131,7 @@ public class SessaoDeJogo {
                 boolean jaRecrutado = equipe.getMembros().stream()
                         .anyMatch(membro -> membro.getNome().equals(inicial.getNome()));
                 if (!jaRecrutado) {
-                    equipe.recrutar(inicial);
+                    equipe.recrutar(elenco.registrar(inicial));
                     break;
                 }
             }
