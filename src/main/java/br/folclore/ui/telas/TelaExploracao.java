@@ -38,8 +38,10 @@ public final class TelaExploracao implements Tela {
     private long ultimaAtualizacao = System.nanoTime();
     private ProjecaoDoMapa projecao;
     private BufferedImage imagem;
-    private final RepositorioDeSpritesDeExploracao.Folha folha;
-    private final AnimacaoDeCaminhada animacao;
+    private final RepositorioDeSpritesDeExploracao sprites = new RepositorioDeSpritesDeExploracao();
+    private RepositorioDeSpritesDeExploracao.Folha folha;
+    private AnimacaoDeCaminhada animacao;
+    private String avatarDesenhado;
     private Shape solidosDeDepuracao;
     private Shape gradeDeDepuracao;
     private DefinicaoMapa mapa;
@@ -75,9 +77,16 @@ public final class TelaExploracao implements Tela {
         transicao = new TransicaoDeMapa(catalogo);
         this.interagir = interagir;
         String mapaId = estado.mapaId();
-        folha = new RepositorioDeSpritesDeExploracao().obter(estado.avatarId());
-        animacao = new AnimacaoDeCaminhada(folha);
+        atualizarAvatar();
         montarCenario(catalogo.obter(mapaId), catalogo.carregarImagem(mapaId));
+    }
+
+    private void atualizarAvatar() {
+        if (!estado.avatarId().equals(avatarDesenhado)) {
+            folha = sprites.obter(estado.avatarId());
+            animacao = new AnimacaoDeCaminhada(folha);
+            avatarDesenhado = estado.avatarId();
+        }
     }
 
     private void montarCenario(DefinicaoMapa mapa, BufferedImage imagem) {
@@ -163,7 +172,7 @@ public final class TelaExploracao implements Tela {
     }
 
     private void abrirMenuDaClareira() {
-        gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, this::retomarExploracao));
+        gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, estado, this::retomarExploracao));
     }
 
     private void conversarNaArena(NpcDeMapa npc) {
@@ -194,6 +203,7 @@ public final class TelaExploracao implements Tela {
 
     private void retomarExploracao() {
         entrada.limpar();
+        atualizarAvatar();
         animacao.parar();
         aviso = null;
         ultimaAtualizacao = System.nanoTime();

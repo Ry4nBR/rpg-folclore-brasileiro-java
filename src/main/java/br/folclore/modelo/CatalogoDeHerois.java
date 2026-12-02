@@ -4,16 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class CatalogoDeHerois {
+    private static final List<String> IDS = List.of("saci", "lobisomem", "negrinho_do_pastoreio");
 
     private CatalogoDeHerois() {
     }
 
     public static List<Personagem> criarTodos() {
         List<Personagem> herois = new ArrayList<>();
-        herois.add(CatalogoDePersonagens.criar("saci"));
-        herois.add(CatalogoDePersonagens.criar("lobisomem"));
-        herois.add(CatalogoDePersonagens.criar("negrinho_do_pastoreio"));
+        IDS.forEach(id -> herois.add(CatalogoDePersonagens.criar(id)));
         return herois;
+    }
+
+    public static boolean inicial(String id) {
+        return id != null && IDS.contains(id);
     }
 
     public static Personagem criarPorNome(String nome) {

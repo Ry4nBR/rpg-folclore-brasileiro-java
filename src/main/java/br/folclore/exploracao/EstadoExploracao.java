@@ -1,18 +1,17 @@
 package br.folclore.exploracao;
 
-import java.util.Set;
+import br.folclore.modelo.CatalogoDeHerois;
+import br.folclore.progressao.ElencoDoJogador;
 
 public final class EstadoExploracao {
-    private static final Set<String> AVATARES = Set.of("saci", "lobisomem", "negrinho_do_pastoreio");
-
     private DefinicaoMapa mapa;
-    private final String avatarId;
+    private String avatarId;
     private double x;
     private double y;
     private Direcao direcao;
 
     public EstadoExploracao(DefinicaoMapa mapaInicial, String avatarId) {
-        if (avatarId == null || !AVATARES.contains(avatarId)) {
+        if (!CatalogoDeHerois.inicial(avatarId)) {
             throw new IllegalArgumentException("Avatar de exploração inválido: " + avatarId);
         }
         this.mapa = mapaInicial;
@@ -32,6 +31,14 @@ public final class EstadoExploracao {
 
     public String avatarId() {
         return avatarId;
+    }
+
+    public boolean escolherAvatar(String id, ElencoDoJogador elenco) {
+        if (!CatalogoDeHerois.inicial(id) || elenco.aliado(id).isEmpty()) {
+            return false;
+        }
+        avatarId = id;
+        return true;
     }
 
     public double x() {

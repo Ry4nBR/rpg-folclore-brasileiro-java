@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
@@ -26,24 +27,27 @@ public class TelaEquipe implements Tela {
 
     private final SessaoDeJogo sessao;
     private final Runnable voltar;
+    private final EstadoExploracao estado;
     private final Botao botaoVoltar;
     private final Botao botaoTitular;
     private final Botao botaoRemover;
     private final Botao botaoAdicionar;
     private final Botao botaoRevigorar;
     private final Botao botaoPoderes;
+    private final Botao botaoAvatar;
     private boolean focoNaReserva;
     private int ativoSelecionado;
     private int reservaSelecionada;
     private String mensagem = "";
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this(gerenciador, sessao, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
+        this(gerenciador, sessao, null, () -> gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao)));
     }
 
-    public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, Runnable voltar) {
+    public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar) {
         this.sessao = sessao;
         this.voltar = voltar;
+        this.estado = estado;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
@@ -51,6 +55,22 @@ public class TelaEquipe implements Tela {
         botaoRevigorar = new Botao(729, 475, 196, 40, "Revigorar equipe", this::revigorar);
         botaoPoderes = new Botao(776, 25, 149, 40, "Poderes", () -> gerenciador.trocarPara(
                 new TelaPoderes(sessao, () -> gerenciador.trocarPara(this))));
+        botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
+    }
+
+    private void escolherAvatar() {
+        if (estado == null) {
+            return;
+        }
+        var candidatos = focoNaReserva ? reserva() : ativos();
+        if (candidatos.isEmpty()) {
+            mensagem = "Selecione um dos iniciais desbloqueados.";
+            return;
+        }
+        var aliado = candidatos.get(focoNaReserva ? reservaSelecionada : ativoSelecionado);
+        mensagem = estado.escolherAvatar(CatalogoDePersonagens.idDe(aliado), sessao.elenco())
+                ? aliado.getNome() + " é o personagem do mapa."
+                : "Apenas os três iniciais podem andar pelo mapa.";
     }
 
     private void revigorar() {
@@ -128,6 +148,14 @@ public class TelaEquipe implements Tela {
         botaoAdicionar.desenhar(g);
         botaoRevigorar.desenhar(g);
         botaoPoderes.desenhar(g);
+        if (estado != null) {
+            botaoAvatar.desenhar(g);
+            sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+                g.setColor(Color.WHITE);
+                g.drawString("No mapa: " + avatar.getNome(), ESQUERDA_ATIVOS, 69);
+            });
+        }
     }
 
     private void desenharAtivos(Graphics2D g) {
@@ -191,6 +219,9 @@ public class TelaEquipe implements Tela {
         botaoAdicionar.clicar(x, y);
         botaoRevigorar.clicar(x, y);
         botaoPoderes.clicar(x, y);
+        if (estado != null) {
+            botaoAvatar.clicar(x, y);
+        }
     }
 
     @Override
@@ -201,6 +232,7 @@ public class TelaEquipe implements Tela {
         botaoAdicionar.atualizarHover(x, y);
         botaoRevigorar.atualizarHover(x, y);
         botaoPoderes.atualizarHover(x, y);
+        botaoAvatar.atualizarHover(x, y);
     }
 
     @Override
@@ -223,6 +255,7 @@ public class TelaEquipe implements Tela {
                 }
             }
             case KeyEvent.VK_ESCAPE -> voltar.run();
+            case KeyEvent.VK_V -> escolherAvatar();
             default -> { }
         }
     }
