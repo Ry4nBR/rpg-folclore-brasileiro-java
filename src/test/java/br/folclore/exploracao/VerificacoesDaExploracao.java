@@ -21,6 +21,7 @@ public final class VerificacoesDaExploracao {
         EntradaDaExploracaoVerificacao.main(args);
         ColisoesDosMapasVerificacao.main(args);
         PortaisVerificacao.main(args);
+        EntradaESaveNaClareiraVerificacao.main(args);
         ResultadosNaExploracaoVerificacao.main(args);
         ElencoEEquipeVerificacao.main(args);
         AvatarVerificacao.main(args);
