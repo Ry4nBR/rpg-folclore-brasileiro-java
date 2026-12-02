@@ -92,6 +92,26 @@ public final class MapaDeColisao {
         }
     }
 
+    void posicionarNpcs(List<NpcDeMapa> npcs) {
+        for (NpcDeMapa npc : npcs) {
+            Rectangle pes = npc.areaDosPes();
+            if (!permite(pes)) {
+                throw new IllegalArgumentException("Posição bloqueada para o NPC " + npc.id());
+            }
+            if (mapa.regioes().stream().anyMatch(regiao -> pes.intersects(regiao.area()))) {
+                throw new IllegalArgumentException("Pés do NPC sobre uma região de interação: " + npc.id());
+            }
+            preencher(pes, true);
+        }
+        if (!npcs.isEmpty()) {
+            double x = (mapa.colunaInicial() + 0.5) * mapa.tamanhoTile();
+            double y = (mapa.linhaInicial() + 0.5) * mapa.tamanhoTile();
+            if (!permite(MovimentoDoAvatar.areaDosPes(x, y))) {
+                throw new IllegalArgumentException("Surgimento bloqueado em " + mapa.id());
+            }
+        }
+    }
+
     public boolean bloqueado(int coluna, int linha) {
         return bloqueios[linha][coluna];
     }

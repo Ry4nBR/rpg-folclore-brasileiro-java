@@ -111,10 +111,12 @@ public final class CatalogoDeMapas {
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
                     dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados));
             MapaDeColisao colisao = lerColisao(mapa, dados);
+            List<NpcDeMapa> npcsDoMapa = lerNpcs(mapa, dados, poses);
+            colisao.posicionarNpcs(npcsDoMapa);
             validarRegioes(mapa, colisao);
             mascaras.put(mapa.id(), colisao);
             rotas.put(mapa.id(), lerPortais(mapa.id(), dados));
-            personagens.put(mapa.id(), lerNpcs(mapa, dados, poses));
+            personagens.put(mapa.id(), npcsDoMapa);
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);

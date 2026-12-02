@@ -1,5 +1,6 @@
 package br.folclore.exploracao;
 
+import java.awt.Rectangle;
 import java.util.Objects;
 
 public record NpcDeMapa(String id, int x, int y, Direcao direcao, RegiaoDeInteracao regiao,
@@ -12,5 +13,9 @@ public record NpcDeMapa(String id, int x, int y, Direcao direcao, RegiaoDeIntera
         }
         Objects.requireNonNull(direcao);
         Objects.requireNonNull(pose);
+    }
+
+    public Rectangle areaDosPes() {
+        return MovimentoDoAvatar.areaDosPes(x, y).getBounds();
     }
 }
