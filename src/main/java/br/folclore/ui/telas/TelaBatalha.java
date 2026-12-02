@@ -79,6 +79,7 @@ public class TelaBatalha implements Tela {
     private int curaHabilidadePendente;
     private final Map<String, SpriteAnimado> animacoesSaci = new HashMap<>();
     private AnimacaoGif animacaoHabilidadeSaci;
+    private Personagem aliadoExibido;
     private double pvExibidoJogador;
     private double pvExibidoInimigo;
 
@@ -111,7 +112,7 @@ public class TelaBatalha implements Tela {
         this.botaoVoltarHabilidades = new Botao(520, 515, 420, 22, "Voltar (Esc)",
                 this::voltarAoMenuPrincipal);
         batalha.iniciar();
-        pvExibidoJogador = batalha.getJogador().getPvAtual();
+        atualizarAliadoExibido();
         pvExibidoInimigo = batalha.getInimigo().getPvAtual();
         sincronizarMensagens();
         mostrarProximaMensagem();
@@ -120,6 +121,7 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void atualizar() {
+        atualizarAliadoExibido();
         gerenciadorDeEfeitos.atualizar();
         atualizarQuadrosDeAnimacao();
         atualizarImpactoHabilidadePendente();
@@ -207,7 +209,20 @@ public class TelaBatalha implements Tela {
     private void trocar(Personagem aliado) {
         if ((podeAgir() || aguardandoSubstituto()) && batalha.acaoTrocar(aliado)) {
             exibindoTroca = false;
+            atualizarAliadoExibido();
         }
+    }
+
+    private void atualizarAliadoExibido() {
+        Personagem atual = batalha.getJogador();
+        if (atual == aliadoExibido) {
+            return;
+        }
+        aliadoExibido = atual;
+        pvExibidoJogador = atual.getPvAtual();
+        exibindoSubmenuHabilidades = false;
+        botoesHabilidade.clear();
+        fecharPainelStatus();
     }
 
     private void fecharTroca() {
