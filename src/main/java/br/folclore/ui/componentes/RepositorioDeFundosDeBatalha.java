@@ -6,7 +6,8 @@ import java.util.Map;
 public final class RepositorioDeFundosDeBatalha {
     private static final String FUNDO_GENERICO = "/fundos/batalha_generico.png";
     private static final Map<Integer, String> FUNDOS_POR_GINASIO = Map.of(
-            2, "/fundos/arena_agua.png");
+            2, "/fundos/arena_agua.png",
+            0, "/fundos/arena_fogo.png");
 
     private RepositorioDeFundosDeBatalha() {
     }
