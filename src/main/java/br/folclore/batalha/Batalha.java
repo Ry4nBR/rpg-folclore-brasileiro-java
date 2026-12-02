@@ -159,6 +159,16 @@ public class Batalha {
         return equipeAtiva.stream().filter(aliado -> aliado != jogador && aliado.estaVivo()).toList();
     }
 
+    public boolean acaoTrocar(Personagem substituto) {
+        if (estado != EstadoBatalha.ESCOLHA_DO_JOGADOR || !candidatosParaTroca().contains(substituto)) {
+            return false;
+        }
+        jogador = substituto;
+        registrar(substituto.getNome() + " entrou em combate!");
+        estado = EstadoBatalha.TURNO_DO_INIMIGO;
+        return true;
+    }
+
     public Personagem getInimigo() {
         return inimigo;
     }
