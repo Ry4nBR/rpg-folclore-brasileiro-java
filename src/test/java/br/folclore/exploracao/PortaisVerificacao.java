@@ -1,0 +1,107 @@
+package br.folclore.exploracao;
+
+import static br.folclore.exploracao.RenderizacaoDaExploracaoVerificacao.conferir;
+import br.folclore.modelo.Saci;
+import br.folclore.progressao.Equipe;
+import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.telas.TelaExploracao;
+import java.awt.event.KeyEvent;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public final class PortaisVerificacao {
+    public static void main(String[] args) throws Exception {
+        var catalogo = new CatalogoDeMapas();
+        var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+        var clareira = catalogo.obter("clareira_inicial");
+        var estado = new EstadoExploracao(clareira, "saci");
+        var tela = new TelaExploracao(catalogo, sessao, estado);
+        toque(tela, KeyEvent.VK_E);
+        sim(tela);
+        conferir(estado.x() == 456 && estado.y() == 504, "Sem portal fora da região");
+        estado.atualizarPose(696, 361, Direcao.LESTE);
+        toque(tela, KeyEvent.VK_E);
+        sim(tela);
+        conferir(estado.mapaId().equals(clareira.id()), "Planta trancada no início");
+        concluirCampanha(sessao);
+        int verificadas = 0;
+        for (String id : List.of("clareira_inicial", "arena_fogo", "arena_planta", "arena_agua")) {
+            for (RegiaoDeInteracao regiao : catalogo.obter(id).regioes()) {
+                if (regiao.tipo() != RegiaoDeInteracao.Tipo.PORTAL) {
+                    continue;
+                }
+                verificarRota(catalogo, sessao, id, regiao);
+                verificadas++;
+            }
+        }
+        conferir(verificadas == 6, "Seis direções de teleporte");
+        verificarFalhaAoCarregar();
+    }
+
+    private static void verificarRota(CatalogoDeMapas catalogo, SessaoDeJogo sessao, String origem,
+                                      RegiaoDeInteracao regiao) {
+        var portal = catalogo.portal(origem, regiao.id()).orElseThrow();
+        var estado = new EstadoExploracao(catalogo.obter(origem), "saci");
+        var tela = new TelaExploracao(catalogo, sessao, estado);
+        double x = regiao.area().getCenterX();
+        double y = regiao.area().getCenterY();
+        estado.atualizarPose(x, y, Direcao.SUL);
+        toque(tela, KeyEvent.VK_E);
+        toque(tela, KeyEvent.VK_ENTER);
+        conferir(estado.mapaId().equals(origem) && estado.x() == x && estado.y() == y, "Não preserva a pose");
+        toque(tela, KeyEvent.VK_E);
+        toque(tela, KeyEvent.VK_LEFT);
+        toque(tela, KeyEvent.VK_ESCAPE);
+        conferir(estado.mapaId().equals(origem) && estado.direcao() == Direcao.SUL, "Esc cancela");
+        toque(tela, KeyEvent.VK_E);
+        sim(tela);
+        conferir(estado.mapaId().equals(portal.destino()) && estado.x() == portal.chegadaX()
+                && estado.y() == portal.chegadaY() && estado.direcao() == portal.direcao(), "Chegada de " + portal.id());
+        toque(tela, KeyEvent.VK_E);
+        sim(tela);
+        conferir(estado.mapaId().equals(portal.destino()), "Portal sem encadeamento");
+    }
+
+    private static void verificarFalhaAoCarregar() throws Exception {
+        Path pasta = Path.of(PortaisVerificacao.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        Path origem = pasta.resolve("verificacao-origem.properties");
+        Path destino = pasta.resolve("verificacao-destino.properties");
+        String base = "colunas=20\nlinhas=15\ntile=48\ninicio.coluna=9\ninicio.linha=10\ninicio.direcao=NORTE\n";
+        try {
+            Files.writeString(origem, base + "id=origem\nimagem=/mapas/clareira_inicial.png\n"
+                    + "regiao.saida=PORTAL,450,500,30,30\nportal.ida=saida,destino,402,510,LESTE\n");
+            Files.writeString(destino, base + "id=destino\nimagem=/mapas/imagem-inexistente.png\n");
+            var catalogo = new CatalogoDeMapas(List.of("/verificacao-origem.properties", "/verificacao-destino.properties"));
+            var estado = new EstadoExploracao(catalogo.obter("origem"), "saci");
+            var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+            var tela = new TelaExploracao(catalogo, sessao, estado);
+            toque(tela, KeyEvent.VK_E);
+            sim(tela);
+            conferir(estado.mapaId().equals("origem") && estado.x() == 456 && estado.y() == 504
+                    && estado.direcao() == Direcao.NORTE, "Destino inválido preserva a origem");
+        } finally {
+            Files.deleteIfExists(origem);
+            Files.deleteIfExists(destino);
+        }
+    }
+
+    static void concluirCampanha(SessaoDeJogo sessao) {
+        for (int arena = 0; arena < 3; arena++) {
+            sessao.visitarArena(arena);
+            for (int encontro = 0; encontro < 3; encontro++) {
+                sessao.registrarVitoriaNoEncontro();
+            }
+        }
+    }
+
+    static void toque(TelaExploracao tela, int tecla) {
+        tela.aoPressionarTecla(tecla);
+        tela.aoSoltarTecla(tecla);
+    }
+
+    private static void sim(TelaExploracao tela) {
+        toque(tela, KeyEvent.VK_LEFT);
+        toque(tela, KeyEvent.VK_ENTER);
+    }
+}
