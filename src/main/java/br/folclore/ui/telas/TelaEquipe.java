@@ -43,6 +43,7 @@ public class TelaEquipe implements Tela {
     private final Botao botaoAvatar;
     private final Botao botaoSalvar;
     private final Botao botaoMochila;
+    private final Botao botaoAmuletos;
     private PainelDePocoes painelDePocoes;
     private boolean focoNaReserva;
     private int ativoSelecionado;
@@ -73,6 +74,15 @@ public class TelaEquipe implements Tela {
         botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
         botaoSalvar = new Botao(407, 25, 146, 40, "Salvar jogo", this::salvar);
         botaoMochila = new Botao(730, 426, 195, 34, "Mochila (M)", this::abrirMochila);
+        botaoAmuletos = new Botao(541, 426, 173, 34, "Amuletos", () -> {
+            var candidatos = focoNaReserva ? reserva() : ativos();
+            if (candidatos.isEmpty()) {
+                mensagem = "Escolha um aliado para equipar.";
+            } else {
+                Personagem aliado = candidatos.get(focoNaReserva ? reservaSelecionada : ativoSelecionado);
+                gerenciador.trocarPara(new TelaAmuletos(sessao, aliado, () -> gerenciador.trocarPara(this)));
+            }
+        });
     }
 
     private void abrirMochila() {
@@ -209,6 +219,7 @@ public class TelaEquipe implements Tela {
             botaoAvatar.desenhar(g);
             botaoSalvar.desenhar(g);
             botaoMochila.desenhar(g);
+            botaoAmuletos.desenhar(g);
             sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.setColor(Color.WHITE);
@@ -298,6 +309,7 @@ public class TelaEquipe implements Tela {
             botaoAvatar.clicar(x, y);
             botaoSalvar.clicar(x, y);
             botaoMochila.clicar(x, y);
+            botaoAmuletos.clicar(x, y);
         }
     }
 
@@ -316,6 +328,7 @@ public class TelaEquipe implements Tela {
         botaoAvatar.atualizarHover(x, y);
         botaoSalvar.atualizarHover(x, y);
         botaoMochila.atualizarHover(x, y);
+        botaoAmuletos.atualizarHover(x, y);
     }
 
     @Override

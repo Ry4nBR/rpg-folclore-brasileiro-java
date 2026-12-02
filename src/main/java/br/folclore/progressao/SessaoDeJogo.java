@@ -80,6 +80,10 @@ public class SessaoDeJogo {
         return inventario;
     }
 
+    public List<Amuleto> amuletosDisponiveis() {
+        return AMULETOS.todos();
+    }
+
     public synchronized boolean equiparAmuleto(String aliadoId, String amuletoId) {
         var aliado = elenco.aliado(aliadoId).orElse(null);
         var novo = AMULETOS.buscar(amuletoId).orElse(null);
