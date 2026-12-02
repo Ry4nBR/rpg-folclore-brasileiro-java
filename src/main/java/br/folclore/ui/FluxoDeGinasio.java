@@ -12,6 +12,7 @@ import br.folclore.ui.telas.TelaBatalha;
 import br.folclore.ui.telas.TelaCreditos;
 import br.folclore.ui.telas.TelaDerrota;
 import br.folclore.ui.telas.TelaDialogo;
+import br.folclore.ui.telas.TelaInicial;
 import br.folclore.ui.telas.TelaVitoria;
 import java.util.function.Consumer;
 
@@ -23,6 +24,7 @@ public final class FluxoDeGinasio {
     private final Runnable voltarAoSpawn;
     private final Runnable voltarAposDerrota;
     private final Runnable aposCreditos;
+    private final Runnable checkpointAposChefe;
     private final Consumer<String> avisar;
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
@@ -39,12 +41,19 @@ public final class FluxoDeGinasio {
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
                          Consumer<String> avisar) {
         this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota,
-                () -> gerenciador.trocarPara(new br.folclore.ui.telas.TelaInicial(gerenciador)), avisar);
+                () -> gerenciador.trocarPara(new TelaInicial(gerenciador)), avisar);
     }
 
     public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
                          Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
                          Runnable aposCreditos, Consumer<String> avisar) {
+        this(gerenciador, sessao, indiceGinasio, voltarAoGinasio, voltarAoSpawn, voltarAposDerrota, aposCreditos,
+                () -> {}, avisar);
+    }
+
+    public FluxoDeGinasio(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, int indiceGinasio,
+                         Runnable voltarAoGinasio, Runnable voltarAoSpawn, Runnable voltarAposDerrota,
+                         Runnable aposCreditos, Runnable checkpointAposChefe, Consumer<String> avisar) {
         this.gerenciador = gerenciador;
         this.sessao = sessao;
         this.indiceGinasio = indiceGinasio;
@@ -52,6 +61,7 @@ public final class FluxoDeGinasio {
         this.voltarAoSpawn = voltarAoSpawn;
         this.voltarAposDerrota = voltarAposDerrota;
         this.aposCreditos = aposCreditos;
+        this.checkpointAposChefe = checkpointAposChefe;
         this.avisar = avisar;
     }
 
@@ -150,6 +160,7 @@ public final class FluxoDeGinasio {
         boolean concluiu = sessao.registrarVitoriaNoEncontro(batalha.vencedor());
         sessao.creditarVitoria(batalha);
         if (concluiu) {
+            checkpointAposChefe.run();
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
                     Roteiro.aposGinasio(indiceGinasio, modo), () -> aposDialogoDeGinasio(telaDeFundo, modo)));
         } else {
