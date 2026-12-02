@@ -2,6 +2,8 @@ package br.folclore.ui.telas;
 
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.CheckpointDaClareira;
+import br.folclore.itens.Pocao;
+import br.folclore.itens.UsoDePocao;
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
@@ -9,6 +11,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
+import br.folclore.ui.componentes.PainelDePocoes;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -38,6 +41,8 @@ public class TelaEquipe implements Tela {
     private final Botao botaoPoderes;
     private final Botao botaoAvatar;
     private final Botao botaoSalvar;
+    private final Botao botaoMochila;
+    private PainelDePocoes painelDePocoes;
     private boolean focoNaReserva;
     private int ativoSelecionado;
     private int reservaSelecionada;
@@ -66,6 +71,25 @@ public class TelaEquipe implements Tela {
                 new TelaPoderes(sessao, () -> gerenciador.trocarPara(this), checkpoint)));
         botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
         botaoSalvar = new Botao(407, 25, 146, 40, "Salvar jogo", this::salvar);
+        botaoMochila = new Botao(730, 426, 195, 34, "Mochila (M)", this::abrirMochila);
+    }
+
+    private void abrirMochila() {
+        if (estado != null) {
+            painelDePocoes = new PainelDePocoes(sessao.inventario(), ativos(), null, false,
+                    this::usarPocao, () -> painelDePocoes = null);
+        }
+    }
+
+    private boolean usarPocao(Pocao pocao, Personagem alvo) {
+        if (!ativos().contains(alvo)
+                || !UsoDePocao.consumir(sessao.inventario(), pocao, () -> UsoDePocao.aplicarRecuperacao(pocao, alvo))) {
+            return false;
+        }
+        painelDePocoes = null;
+        mensagem = pocao.nome() + " usada em " + alvo.getNome() + ".";
+        registrarAlteracao();
+        return true;
     }
 
     private void salvar() {
@@ -183,11 +207,15 @@ public class TelaEquipe implements Tela {
         if (estado != null) {
             botaoAvatar.desenhar(g);
             botaoSalvar.desenhar(g);
+            botaoMochila.desenhar(g);
             sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.setColor(Color.WHITE);
                 g.drawString("No mapa: " + avatar.getNome(), ESQUERDA_ATIVOS, 69);
             });
+        }
+        if (painelDePocoes != null) {
+            painelDePocoes.desenhar(g);
         }
     }
 
@@ -232,6 +260,10 @@ public class TelaEquipe implements Tela {
 
     @Override
     public void aoClicar(int x, int y) {
+        if (painelDePocoes != null) {
+            painelDePocoes.aoClicar(x, y);
+            return;
+        }
         if (y >= TOPO_LISTAS && y < TOPO_LISTAS + Equipe.MAX_VAGAS * ALTURA_ATIVO
                 && x >= ESQUERDA_ATIVOS && x < ESQUERDA_ATIVOS + LARGURA_ATIVOS) {
             int indice = (y - TOPO_LISTAS) / ALTURA_ATIVO;
@@ -255,11 +287,16 @@ public class TelaEquipe implements Tela {
         if (estado != null) {
             botaoAvatar.clicar(x, y);
             botaoSalvar.clicar(x, y);
+            botaoMochila.clicar(x, y);
         }
     }
 
     @Override
     public void aoMoverMouse(int x, int y) {
+        if (painelDePocoes != null) {
+            painelDePocoes.aoMoverMouse(x, y);
+            return;
+        }
         botaoVoltar.atualizarHover(x, y);
         botaoTitular.atualizarHover(x, y);
         botaoRemover.atualizarHover(x, y);
@@ -268,10 +305,15 @@ public class TelaEquipe implements Tela {
         botaoPoderes.atualizarHover(x, y);
         botaoAvatar.atualizarHover(x, y);
         botaoSalvar.atualizarHover(x, y);
+        botaoMochila.atualizarHover(x, y);
     }
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        if (painelDePocoes != null) {
+            painelDePocoes.aoPressionarTecla(codigo);
+            return;
+        }
         switch (codigo) {
             case KeyEvent.VK_LEFT -> focoNaReserva = false;
             case KeyEvent.VK_RIGHT -> focoNaReserva = true;
@@ -291,6 +333,7 @@ public class TelaEquipe implements Tela {
             }
             case KeyEvent.VK_ESCAPE -> voltar.run();
             case KeyEvent.VK_V -> escolherAvatar();
+            case KeyEvent.VK_M -> abrirMochila();
             default -> { }
         }
     }
