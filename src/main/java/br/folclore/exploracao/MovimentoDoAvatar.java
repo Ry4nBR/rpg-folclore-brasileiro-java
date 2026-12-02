@@ -13,7 +13,7 @@ public final class MovimentoDoAvatar {
         if (direcao == null) {
             return false;
         }
-        double distancia = VELOCIDADE * Math.min(MAXIMO_SEGUNDOS_POR_TICK, Math.max(0, segundos));
+        double distancia = VELOCIDADE * limitarSegundos(segundos);
         double deslocamentoX = switch (direcao) {
             case OESTE -> -distancia;
             case LESTE -> distancia;
@@ -26,5 +26,9 @@ public final class MovimentoDoAvatar {
         };
         estado.atualizarPose(estado.x() + deslocamentoX, estado.y() + deslocamentoY, direcao);
         return deslocamentoX != 0 || deslocamentoY != 0;
+    }
+
+    public static double limitarSegundos(double segundos) {
+        return Math.min(MAXIMO_SEGUNDOS_POR_TICK, Math.max(0, segundos));
     }
 }

@@ -63,7 +63,12 @@ public final class RepositorioDeSpritesDeExploracao {
             }
             quadros.put(direcao, poses);
         }
-        return new Folha(quadros, colunas - 1, ancoraX, ancoraY);
+        String chaveDuracao = id + ".passoMs";
+        int duracaoMs = dados.containsKey(chaveDuracao) ? inteiro(chaveDuracao) : 125;
+        if (duracaoMs <= 0) {
+            throw new IllegalArgumentException("Duração de passo inválida para " + id);
+        }
+        return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0);
     }
 
     private int inteiro(String chave) {
@@ -95,12 +100,14 @@ public final class RepositorioDeSpritesDeExploracao {
         private final int passos;
         private final int ancoraX;
         private final int ancoraY;
+        private final double duracaoPasso;
 
-        private Folha(Map<Direcao, BufferedImage[]> quadros, int passos, int ancoraX, int ancoraY) {
+        private Folha(Map<Direcao, BufferedImage[]> quadros, int passos, int ancoraX, int ancoraY, double duracaoPasso) {
             this.quadros = quadros;
             this.passos = passos;
             this.ancoraX = ancoraX;
             this.ancoraY = ancoraY;
+            this.duracaoPasso = duracaoPasso;
         }
 
         public BufferedImage repouso(Direcao direcao) {
@@ -113,6 +120,10 @@ public final class RepositorioDeSpritesDeExploracao {
 
         public int passos() {
             return passos;
+        }
+
+        public double duracaoPasso() {
+            return duracaoPasso;
         }
 
         public int ancoraX() {
