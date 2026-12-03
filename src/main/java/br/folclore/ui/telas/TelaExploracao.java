@@ -329,8 +329,9 @@ public final class TelaExploracao implements Tela {
     }
 
     private void desenharAvatar(Graphics2D g) {
-        projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX(),
-                estado.y() - folha.ancoraY());
+        double escala = sprites.escala();
+        projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX() * escala,
+                estado.y() - folha.ancoraY() * escala, escala);
     }
 
     @Override
