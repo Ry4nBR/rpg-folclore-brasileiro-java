@@ -24,6 +24,9 @@ public final class RepositorioDeRetratos {
     }
 
     public static BufferedImage obter(String id) {
+        if ("cuca".equals(id)) {
+            return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + "cuca.png");
+        }
         return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + id + "_portrait.png");
     }
 }
