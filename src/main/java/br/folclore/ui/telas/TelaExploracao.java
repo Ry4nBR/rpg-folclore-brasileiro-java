@@ -107,12 +107,14 @@ public final class TelaExploracao implements Tela {
         this.imagem = imagem;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
         movimento = new MovimentoDoAvatar(estado, colisao);
-        projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
+                ConfiguracoesUi.ZOOM_MAPA);
+        projecao.acompanhar(estado.x(), estado.y());
         if (Boolean.getBoolean("folclore.exploracao.debug")) {
             Path2D solidos = new Path2D.Double();
             colisao.paraCadaTrechoSolido(trecho -> solidos.append(trecho, false));
-            solidosDeDepuracao = projecao.paraTela(solidos);
-            gradeDeDepuracao = projecao.paraTela(criarGrade(mapa));
+            solidosDeDepuracao = solidos;
+            gradeDeDepuracao = criarGrade(mapa);
         } else {
             solidosDeDepuracao = null;
             gradeDeDepuracao = null;
@@ -278,21 +280,23 @@ public final class TelaExploracao implements Tela {
         if (confirmacao != null) {
             return;
         }
-        boolean moveu = movimento.atualizar(entrada.direcaoAtiva(), segundos);
+        boolean moveu = movimento.atualizar(entrada.direcaoAtiva(),
+                MovimentoDoAvatar.limitarSegundos(segundos) / projecao.zoom());
         animacao.atualizar(estado.direcao(), moveu, MovimentoDoAvatar.limitarSegundos(segundos));
     }
 
     @Override
     public void desenhar(Graphics2D g) {
+        projecao.acompanhar(estado.x(), estado.y());
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         projecao.desenhar(g, imagem);
         desenharPersonagens(g);
         if (gradeDeDepuracao != null) {
             g.setColor(new Color(210, 36, 60, 112));
-            g.fill(solidosDeDepuracao);
+            g.fill(projecao.paraTela(solidosDeDepuracao));
             g.setColor(new Color(255, 255, 255, 120));
-            g.draw(gradeDeDepuracao);
+            g.draw(projecao.paraTela(gradeDeDepuracao));
             g.setColor(Color.CYAN);
             g.draw(projecao.paraTela(MovimentoDoAvatar.areaDosPes(estado.x(), estado.y())));
             g.setColor(Color.YELLOW);
@@ -321,7 +325,7 @@ public final class TelaExploracao implements Tela {
                 avatarDesenhado = true;
             }
             var pose = npc.pose();
-            double escala = pose.escala() * sprites.escala();
+            double escala = pose.escala() * sprites.escala() / projecao.zoom();
             projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * escala,
                     npc.y() - pose.ancoraY() * escala, escala);
         }
@@ -331,7 +335,7 @@ public final class TelaExploracao implements Tela {
     }
 
     private void desenharAvatar(Graphics2D g) {
-        double escala = sprites.escala();
+        double escala = sprites.escala() / projecao.zoom();
         projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX() * escala,
                 estado.y() - folha.ancoraY() * escala, escala);
     }

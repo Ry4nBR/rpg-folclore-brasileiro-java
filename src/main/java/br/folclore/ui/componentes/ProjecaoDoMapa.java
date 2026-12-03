@@ -12,21 +12,51 @@ import java.awt.image.BufferedImage;
 public final class ProjecaoDoMapa {
     private final DefinicaoMapa mapa;
     private final double escala;
-    private final double esquerda;
-    private final double topo;
+    private final int larguraTela;
+    private final int alturaTela;
+    private final double zoom;
+    private double esquerda;
+    private double topo;
 
     public ProjecaoDoMapa(DefinicaoMapa mapa, int larguraTela, int alturaTela) {
+        this(mapa, larguraTela, alturaTela, 1);
+    }
+
+    public ProjecaoDoMapa(DefinicaoMapa mapa, int larguraTela, int alturaTela, double zoom) {
         if (larguraTela <= 0 || alturaTela <= 0) {
             throw new IllegalArgumentException("As dimensões da tela precisam ser positivas.");
         }
         this.mapa = mapa;
-        escala = Math.min((double) larguraTela / mapa.largura(), (double) alturaTela / mapa.altura());
+        if (!Double.isFinite(zoom) || zoom < 1) {
+            throw new IllegalArgumentException("Zoom do mapa precisa ser finito e pelo menos 1");
+        }
+        this.larguraTela = larguraTela;
+        this.alturaTela = alturaTela;
+        this.zoom = zoom;
+        escala = Math.min((double) larguraTela / mapa.largura(), (double) alturaTela / mapa.altura()) * zoom;
         esquerda = (larguraTela - mapa.largura() * escala) / 2;
         topo = (alturaTela - mapa.altura() * escala) / 2;
     }
 
     public Rectangle2D area() {
-        return new Rectangle2D.Double(esquerda, topo, mapa.largura() * escala, mapa.altura() * escala);
+        return new Rectangle2D.Double(Math.max(0, esquerda), Math.max(0, topo),
+                Math.min(larguraTela, mapa.largura() * escala),
+                Math.min(alturaTela, mapa.altura() * escala));
+    }
+
+    public double zoom() {
+        return zoom;
+    }
+
+    public void acompanhar(double x, double y) {
+        esquerda = deslocamento(x, larguraTela, mapa.largura());
+        topo = deslocamento(y, alturaTela, mapa.altura());
+    }
+
+    private double deslocamento(double foco, int tela, int mundo) {
+        double tamanho = mundo * escala;
+        return tamanho <= tela ? (tela - tamanho) / 2
+                : Math.max(tela - tamanho, Math.min(0, tela / 2.0 - foco * escala));
     }
 
     public Point2D paraTela(double x, double y) {
