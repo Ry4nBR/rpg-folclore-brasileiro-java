@@ -26,18 +26,20 @@ public final class ColisoesDosMapasVerificacao {
                     verificarNovaClareira(mapa, colisao, visitados);
                 }
                 if (id.equals("arena_fogo")) {
-                    int[][] madeira = {{125, 300}, {210, 250}, {200, 500},
-                            {560, 236}, {690, 307}, {450, 400}};
+                    int[][] madeira = {{125, 300}, {210, 250}, {200, 500}};
                     for (int[] ponto : madeira) {
                         conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
-                                "Arvore ou tronco deve permitir passagem: " + ponto[0] + "," + ponto[1]);
+                                "Arvore em pe deve permitir passagem por tras: " + ponto[0] + "," + ponto[1]);
                     }
-                    estado.atualizarPose(400, 400, Direcao.LESTE);
+                    for (int[] ponto : new int[][]{{560, 236}, {690, 307}, {450, 400}}) {
+                        conferir(!colisao.permite(MovimentoDoAvatar.areaDosPes(ponto[0], ponto[1])),
+                                "Tronco caido deve bloquear: " + ponto[0] + "," + ponto[1]);
+                    }
                     var movimento = new MovimentoDoAvatar(estado, colisao);
-                    for (int passo = 0; passo < 90; passo++) {
-                        conferir(movimento.atualizar(Direcao.LESTE, .01), "Caminhar sobre o tronco caido");
-                    }
-                    conferir(estado.x() > 529, "Atravessar o tronco sem bloqueio invisivel");
+                    // Aproximacao por baixo do tronco superior, usando o movimento real.
+                    estado.atualizarPose(560, 280, Direcao.NORTE);
+                    for (int passo = 0; passo < 40; passo++) movimento.atualizar(Direcao.NORTE, .01);
+                    conferir(estado.y() >= 268 && estado.y() < 280, "Movimento para antes do tronco caido");
                 }
                 for (var regiao : mapa.regioes()) {
                     boolean acessivel = false;
