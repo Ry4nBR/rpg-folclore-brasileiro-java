@@ -25,8 +25,19 @@ public final class SpriteAnimadoVerificacao {
         verificarSaci();
         verificarBatatao();
         verificarMaeDeOuro();
+        verificarMulaSemCabeca();
         verificarEfeitos();
         System.out.println("OK: tempos, loop, transparencia, descarte, GIF do Saci e efeitos.");
+    }
+
+    private static void verificarMulaSemCabeca() {
+        var folha = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_mula_sem_cabeca.png");
+        conferir(folha != null && folha.getColorModel().hasAlpha() && (folha.getRGB(0, 0) >>> 24) == 0,
+                "A folha da Mula sem Cabeça tem fundo transparente");
+        var quadro = RepositorioDeSprites.obter("mula_sem_cabeca");
+        conferir(quadro.getWidth() >= 313 && quadro.getWidth() <= 314
+                && quadro.getHeight() >= 313 && quadro.getHeight() <= 314,
+                "A Mula sem Cabeça usa um quadro da grade 4 × 4 no combate");
     }
 
     private static void verificarMaeDeOuro() {

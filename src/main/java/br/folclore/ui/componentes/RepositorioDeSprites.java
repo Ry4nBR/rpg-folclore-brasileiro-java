@@ -16,6 +16,7 @@ public final class RepositorioDeSprites {
     static {
         carregarAnimacao("batatao", 4, 4, 100);
         carregarAnimacao("mae_de_ouro", 4, 4, 200);
+        carregarAnimacao("mula_sem_cabeca", 4, 4, 100);
         precarregar("saci");
         precarregar("lobisomem");
         precarregar("negrinho_do_pastoreio");
