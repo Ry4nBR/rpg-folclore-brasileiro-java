@@ -209,7 +209,7 @@ public final class CatalogoDeMapas {
                             .findFirst().orElseThrow(() -> new IllegalArgumentException("Região ausente para " + id));
                     return new NpcDeMapa(id, Integer.parseInt(campos[0]), Integer.parseInt(campos[1]),
                             Direcao.valueOf(campos[2]), regiao, indice,
-                            RepositorioDeSpritesDeExploracao.poseEstatica(id, poses.getProperty("pose." + id)));
+                            RepositorioDeSpritesDeExploracao.poseDeNpc(id, poses.getProperty("pose." + id)));
                 }).toList();
     }
 

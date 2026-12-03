@@ -26,7 +26,11 @@ public final class SpriteAnimado {
         this.duracaoMs = finaisMs.get(finaisMs.size() - 1);
     }
 
-    static SpriteAnimado deFolha(BufferedImage folha, int colunas, int linhas, int quadroMs) {
+    public static SpriteAnimado deFolha(BufferedImage folha, int colunas, int linhas, int quadroMs) {
+        if (folha == null || colunas < 1 || linhas < 1 || quadroMs < 1
+                || colunas > folha.getWidth() || linhas > folha.getHeight()) {
+            throw new IllegalArgumentException("Grade ou duração inválida para a folha de animação.");
+        }
         List<BufferedImage> quadros = new ArrayList<>();
         List<Long> finais = new ArrayList<>();
         for (int linha = 0; linha < linhas; linha++) {
@@ -98,7 +102,7 @@ public final class SpriteAnimado {
         }
     }
 
-    BufferedImage atual() {
+    public BufferedImage atual() {
         return quadroEm((System.nanoTime() - inicioNanos) / 1_000_000L);
     }
 

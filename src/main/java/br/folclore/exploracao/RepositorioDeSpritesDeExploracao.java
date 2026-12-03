@@ -1,6 +1,7 @@
 package br.folclore.exploracao;
 
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.SpriteAnimado;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -108,13 +109,13 @@ public final class RepositorioDeSpritesDeExploracao {
         }
     }
 
-    static PoseEstatica poseEstatica(String id, String configuracao) {
+    static PoseDeNpc poseDeNpc(String id, String configuracao) {
         if (configuracao == null) {
             throw new IllegalArgumentException("Pose ausente para o NPC " + id);
         }
         try {
             String[] campos = configuracao.split(",", -1);
-            if (campos.length != 7
+            if ((campos.length != 7 && campos.length != 11)
                     || !(campos[0].startsWith("/sprites_movimentacao/") || campos[0].startsWith("/sprites/"))) {
                 throw new IllegalArgumentException("Formato de pose inválido");
             }
@@ -133,13 +134,31 @@ public final class RepositorioDeSpritesDeExploracao {
             }
             BufferedImage recorte = imagem.getSubimage(x, y, largura, altura);
             double escala = (double) CELULA / Math.max(largura, altura);
-            return new PoseEstatica(recorte, ancoraX, ancoraY, escala);
+            SpriteAnimado animacao = null;
+            if (campos.length == 11) {
+                int colunas = Integer.parseInt(campos[7]);
+                int linhas = Integer.parseInt(campos[8]);
+                int quadroMs = Integer.parseInt(campos[9]);
+                double multiplicador = Double.parseDouble(campos[10]);
+                animacao = SpriteAnimado.deFolha(imagem, colunas, linhas, quadroMs);
+                BufferedImage quadroInicial = animacao.quadroEm(0);
+                if (x != 0 || y != 0 || largura != quadroInicial.getWidth() || altura != quadroInicial.getHeight()
+                        || !Double.isFinite(multiplicador) || multiplicador <= 0) {
+                    throw new IllegalArgumentException("Recorte inicial ou escala inválida: " + campos[0]);
+                }
+                escala *= multiplicador;
+            }
+            return new PoseDeNpc(recorte, ancoraX, ancoraY, escala, animacao);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Pose inválida para o NPC " + id + ": " + e.getMessage(), e);
         }
     }
 
-    public record PoseEstatica(BufferedImage imagem, int ancoraX, int ancoraY, double escala) {}
+    public record PoseDeNpc(BufferedImage imagem, int ancoraX, int ancoraY, double escala, SpriteAnimado animacao) {
+        public BufferedImage quadroAtual() {
+            return animacao == null ? imagem : animacao.atual();
+        }
+    }
 
     public static final class Folha {
         private final Map<Direcao, BufferedImage[]> quadros;

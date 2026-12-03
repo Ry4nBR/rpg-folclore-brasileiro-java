@@ -59,12 +59,23 @@ public final class RenderizacaoDaExploracaoVerificacao {
             }
         }
         conferir(totalNpcs == 10, "Dez NPCs renderizados");
-        var batatao = mapas.npcs("arena_fogo").stream().filter(npc -> npc.id().equals("batatao"))
-                .findFirst().orElseThrow().pose().imagem();
+        var npcBatatao = mapas.npcs("arena_fogo").stream().filter(npc -> npc.id().equals("batatao"))
+                .findFirst().orElseThrow();
+        var poseBatatao = npcBatatao.pose();
+        var batatao = poseBatatao.imagem();
         var folhaBatatao = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_batatao.png");
         conferir(batatao.getWidth() == 313 && batatao.getHeight() == 313
                 && batatao.getRGB(150, 150) == folhaBatatao.getRGB(150, 150),
-                "NPC do Batatão usa o primeiro quadro da folha de batalha");
+                "NPC do Batatão começa com o primeiro quadro da folha de batalha");
+        var animacao = poseBatatao.animacao();
+        conferir(animacao != null && animacao.getDuracaoMs() == 1600
+                && animacao.quadroEm(500) != animacao.quadroEm(0) && animacao.quadroEm(1600) == animacao.quadroEm(0),
+                "O Batatão anima e repete a folha no mapa");
+        conferir(Math.abs(poseBatatao.escala() * batatao.getWidth() - 96) < 0.001,
+                "O Batatão tem o dobro do tamanho padrão na exploração");
+        var estadoFogo = new EstadoExploracao(mapas.obter("arena_fogo"), "saci");
+        estadoFogo.atualizarPose(npcBatatao.x() - 24, npcBatatao.y() + 24, Direcao.NORTE);
+        salvar(new TelaExploracao(mapas, sessao, estadoFogo), "arena_fogo-batatao-animado");
         salvar(new TelaMenuClareira(gerenciador, sessao, new EstadoExploracao(clareira, "saci"), () -> {},
                 new CheckpointDaClareira(sessao, dados -> true)), "menu-cuca");
     }

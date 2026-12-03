@@ -4,7 +4,7 @@ import java.awt.Rectangle;
 import java.util.Objects;
 
 public record NpcDeMapa(String id, int x, int y, Direcao direcao, RegiaoDeInteracao regiao,
-                        int indiceEncontro, RepositorioDeSpritesDeExploracao.PoseEstatica pose) {
+                        int indiceEncontro, RepositorioDeSpritesDeExploracao.PoseDeNpc pose) {
     public NpcDeMapa {
         if (id == null || !id.matches("[a-z0-9_]+") || x < 0 || y < 0
                 || indiceEncontro < -1 || indiceEncontro > 2 || regiao == null

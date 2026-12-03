@@ -357,7 +357,7 @@ public final class TelaExploracao implements Tela {
             desenhos.add(new Desenho(npc.y(), () -> {
                 var pose = npc.pose();
                 double escala = pose.escala() * sprites.escala() / projecao.zoom();
-                projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * escala,
+                projecao.desenhar(g, pose.quadroAtual(), npc.x() - pose.ancoraX() * escala,
                         npc.y() - pose.ancoraY() * escala, escala);
             }));
         }
