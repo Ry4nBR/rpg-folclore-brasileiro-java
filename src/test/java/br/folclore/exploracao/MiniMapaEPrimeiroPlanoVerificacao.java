@@ -48,7 +48,7 @@ public final class MiniMapaEPrimeiroPlanoVerificacao {
         var fundo = new BufferedImage(960, 540, BufferedImage.TYPE_INT_RGB);
         var personagem = new BufferedImage(960, 540, BufferedImage.TYPE_INT_ARGB);
         var g = fundo.createGraphics();
-        camera.desenhar(g, catalogo.carregarImagem("arena_fogo"));
+        camera.desenhar(g, catalogo.carregarImagem("arena_fogo", tela.sessao().getGinasiosVencidos()));
         g.dispose();
         var sprites = new RepositorioDeSpritesDeExploracao();
         var folha = sprites.obter("saci");

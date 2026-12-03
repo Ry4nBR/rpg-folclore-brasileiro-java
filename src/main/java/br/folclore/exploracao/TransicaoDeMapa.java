@@ -34,7 +34,7 @@ public final class TransicaoDeMapa {
                 || destino.regiaoEm(portal.chegadaX(), portal.chegadaY()).isPresent()) {
             throw new IllegalArgumentException("Chegada indisponível.");
         }
-        montarCenario.accept(destino, catalogo.carregarImagem(destino.id()));
+        montarCenario.accept(destino, catalogo.carregarImagem(destino.id(), sessao.getGinasiosVencidos()));
         if (destino.indiceArena() >= 0) {
             sessao.visitarArena(destino.indiceArena());
         }

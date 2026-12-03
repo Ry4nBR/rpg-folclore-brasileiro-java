@@ -6,13 +6,20 @@ import br.folclore.modelo.Saci;
 import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.componentes.MiniMapa;
+import br.folclore.ui.componentes.ProjecaoDoMapa;
 import br.folclore.ui.telas.Tela;
 import br.folclore.ui.telas.TelaBatalha;
 import br.folclore.ui.telas.TelaDerrota;
+import br.folclore.ui.telas.TelaDialogo;
+import br.folclore.ui.telas.TelaCreditos;
 import br.folclore.ui.telas.TelaExploracao;
 import br.folclore.ui.telas.TelaVitoria;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
+import java.util.List;
 
 public final class ResultadosNaExploracaoVerificacao {
     public static void main(String[] args) throws Exception {
@@ -69,6 +76,88 @@ public final class ResultadosNaExploracaoVerificacao {
         conferir(recarregada.getEncontrosVencidos() == 1 && recarregada.dificuldadeDaTentativa() == Dificuldade.MEDIO,
                 "Retomada do Médio");
         verificarRevanche(catalogo, sessao, gerenciador);
+        verificarRestauracaoDasArenas(catalogo);
+    }
+
+    private static void verificarRestauracaoDasArenas(CatalogoDeMapas catalogo) throws Exception {
+        var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+        var gerenciador = new GerenciadorVerificacao();
+        for (String elemento : List.of("fogo", "planta", "agua")) {
+            var tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
+            var estado = tela.estado();
+            String arena = estado.mapaId();
+            int progressoAnterior = sessao.getGinasiosVencidos();
+            var destruida = catalogo.carregarImagem(arena, progressoAnterior);
+            var restaurada = catalogo.carregarImagem(arena);
+            conferirVisual(catalogo, tela, destruida, "entrada-destruida");
+            sessao.registrarVitoriaNoEncontro();
+            sessao.registrarVitoriaNoEncontro();
+            conferirVisual(catalogo, tela, destruida, "antes-do-chefe");
+
+            var chefe = catalogo.npcs(arena).stream().filter(npc -> npc.indiceEncontro() == 2).findFirst().orElseThrow();
+            var ponto = PortaisVerificacao.pontoDeAproximacao(catalogo, arena, chefe.regiao());
+            desafio(gerenciador, estado, ponto.x, ponto.y);
+            avancarDialogos(gerenciador);
+            vencerBatalha(gerenciador);
+            toque(gerenciador, KeyEvent.VK_ENTER);
+            avancarDialogos(gerenciador);
+            if (gerenciador.atual instanceof TelaCreditos) {
+                toque(gerenciador, KeyEvent.VK_ENTER);
+            }
+            conferir(gerenciador.atual == tela && estado.x() == ponto.x && estado.y() == ponto.y
+                    && sessao.getGinasiosVencidos() == progressoAnterior + 1, "Chefe vencido em " + arena);
+            conferirVisual(catalogo, tela, restaurada, "apos-chefe");
+
+            sessao.selecionarDificuldade(progressoAnterior, Dificuldade.MEDIO);
+            sessao = SessaoDeJogo.restaurar(sessao.exportarEstado());
+            tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
+            conferir(sessao.dificuldadeDaTentativa() == Dificuldade.MEDIO && sessao.getEncontrosVencidos() == 0,
+                    "Médio começa no primeiro encontro");
+            conferirVisual(catalogo, tela, restaurada, "save-medio-restaurado");
+        }
+    }
+
+    private static TelaExploracao entrarNaArena(CatalogoDeMapas catalogo, SessaoDeJogo sessao,
+                                                 GerenciadorVerificacao gerenciador, String elemento) {
+        var clareira = catalogo.obter("clareira_inicial");
+        var estado = new EstadoExploracao(clareira, "saci");
+        var tela = new TelaExploracao(catalogo, sessao, estado, gerenciador,
+                new CheckpointDaClareira(sessao, dados -> true));
+        gerenciador.trocarPara(tela);
+        var regiao = clareira.regioes().stream().filter(item -> item.id().equals("clareira_" + elemento))
+                .findFirst().orElseThrow();
+        var ponto = PortaisVerificacao.pontoDeAproximacao(catalogo, clareira.id(), regiao);
+        desafio(gerenciador, estado, ponto.x, ponto.y);
+        toque(gerenciador, KeyEvent.VK_LEFT);
+        toque(gerenciador, KeyEvent.VK_ENTER);
+        conferir(estado.mapaId().equals("arena_" + elemento), "Portal para " + elemento);
+        return tela;
+    }
+
+    private static void avancarDialogos(GerenciadorVerificacao gerenciador) {
+        for (int i = 0; i < 30 && gerenciador.atual instanceof TelaDialogo; i++) {
+            toque(gerenciador, KeyEvent.VK_ENTER);
+        }
+    }
+
+    private static void conferirVisual(CatalogoDeMapas catalogo, TelaExploracao tela, BufferedImage imagem, String fase)
+            throws Exception {
+        var estado = tela.estado();
+        var cena = RenderizacaoDaExploracaoVerificacao.salvar(tela, estado.mapaId() + "-" + fase);
+        var esperado = new BufferedImage(cena.getWidth(), cena.getHeight(), BufferedImage.TYPE_INT_RGB);
+        var camera = new ProjecaoDoMapa(estado.mapa(), cena.getWidth(), cena.getHeight(), ConfiguracoesUi.ZOOM_MAPA);
+        camera.acompanhar(estado.x(), estado.y());
+        var graficos = esperado.createGraphics();
+        try {
+            camera.desenhar(graficos, imagem);
+            new MiniMapa(estado.mapa(), imagem, catalogo.npcs(estado.mapaId()))
+                    .desenhar(graficos, estado, camera, tela.sessao());
+        } finally {
+            graficos.dispose();
+        }
+        conferir(cena.getRGB(20, 20) == esperado.getRGB(20, 20), "Imagem do cenário em " + estado.mapaId() + " " + fase);
+        conferir(cena.getRGB(750, 44) == esperado.getRGB(750, 44),
+                "Imagem do minimapa em " + estado.mapaId() + " " + fase);
     }
 
     private static void verificarRevanche(CatalogoDeMapas catalogo, SessaoDeJogo sessao,

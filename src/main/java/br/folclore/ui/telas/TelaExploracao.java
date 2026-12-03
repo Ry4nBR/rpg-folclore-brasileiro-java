@@ -45,6 +45,7 @@ public final class TelaExploracao implements Tela {
     private ProjecaoDoMapa projecao;
     private MiniMapa miniMapa;
     private BufferedImage imagem;
+    private boolean cenarioDestruido;
     private final RepositorioDeSpritesDeExploracao sprites = new RepositorioDeSpritesDeExploracao();
     private RepositorioDeSpritesDeExploracao.Folha folha;
     private AnimacaoDeCaminhada animacao;
@@ -98,7 +99,7 @@ public final class TelaExploracao implements Tela {
         this.interagir = interagir;
         String mapaId = estado.mapaId();
         atualizarAvatar();
-        montarCenario(catalogo.obter(mapaId), catalogo.carregarImagem(mapaId));
+        montarCenario(catalogo.obter(mapaId), catalogo.carregarImagem(mapaId, sessao.getGinasiosVencidos()));
     }
 
     private void atualizarAvatar() {
@@ -112,9 +113,8 @@ public final class TelaExploracao implements Tela {
     private void montarCenario(DefinicaoMapa mapa, BufferedImage imagem) {
         MapaDeColisao colisao = catalogo.colisao(mapa.id());
         this.mapa = mapa;
-        this.imagem = imagem;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
-        miniMapa = new MiniMapa(mapa, imagem, npcs);
+        aplicarVisual(imagem, mapa.usaImagemDestruida(sessao.getGinasiosVencidos()));
         primeiroPlano = PrimeiroPlanoDoMapa.carregar(mapa);
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
@@ -129,6 +129,12 @@ public final class TelaExploracao implements Tela {
             solidosDeDepuracao = null;
             gradeDeDepuracao = null;
         }
+    }
+
+    private void aplicarVisual(BufferedImage imagem, boolean destruido) {
+        miniMapa = new MiniMapa(mapa, imagem, npcs);
+        this.imagem = imagem;
+        cenarioDestruido = destruido;
     }
 
     private static Shape criarGrade(DefinicaoMapa mapa) {
@@ -299,6 +305,11 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
+        int arenasConcluidas = sessao.getGinasiosVencidos();
+        boolean destruido = mapa.usaImagemDestruida(arenasConcluidas);
+        if (destruido != cenarioDestruido) {
+            aplicarVisual(catalogo.carregarImagem(mapa.id(), arenasConcluidas), destruido);
+        }
         projecao.acompanhar(estado.x(), estado.y());
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
