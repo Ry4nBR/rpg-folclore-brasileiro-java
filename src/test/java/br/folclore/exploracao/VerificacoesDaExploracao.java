@@ -22,6 +22,7 @@ public final class VerificacoesDaExploracao {
         MiniMapaEPrimeiroPlanoVerificacao.main(args);
         EntradaDaExploracaoVerificacao.main(args);
         CorridaVerificacao.main(args);
+        ProximidadeEColisaoVerificacao.main(args);
         ColisoesDosMapasVerificacao.main(args);
         PortaisVerificacao.main(args);
         ConversaDaCucaVerificacao.main(args);
