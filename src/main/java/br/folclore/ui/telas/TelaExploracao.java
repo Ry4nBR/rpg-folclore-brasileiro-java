@@ -288,8 +288,9 @@ public final class TelaExploracao implements Tela {
             return;
         }
         boolean moveu = movimento.atualizar(entrada.direcaoAtiva(),
-                MovimentoDoAvatar.limitarSegundos(segundos) / projecao.zoom());
-        animacao.atualizar(estado.direcao(), moveu, MovimentoDoAvatar.limitarSegundos(segundos));
+                MovimentoDoAvatar.limitarSegundos(segundos) / projecao.zoom(), entrada.correndo());
+        animacao.atualizar(estado.direcao(), moveu,
+                MovimentoDoAvatar.limitarSegundos(segundos) * (entrada.correndo() ? 2 : 1));
     }
 
     @Override
