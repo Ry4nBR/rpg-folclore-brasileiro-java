@@ -4,7 +4,7 @@ Os caminhos das imagens nos catálogos são relativos à raiz dos recursos do JA
 
 ## Mapas, colisão e portais
 
-As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 5792 × 4344 e preservam a proporção 4:3. São duas ampliações sucessivas de 2× em cada dimensão por duplicação exata de pixels, sem suavização (4× sobre os arquivos originais). A janela de 960 × 540, o enquadramento e as coordenadas lógicas permanecem iguais. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
+As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 5792 × 4344 e preservam a proporção 4:3. São duas ampliações sucessivas de 2× em cada dimensão por duplicação exata de pixels, sem suavização (4× sobre os arquivos originais). A janela continua em 960 × 540. O tamanho aparente do cenário é controlado pela câmera, independentemente da resolução do PNG. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
 
 | Chave | Formato e efeito |
 | --- | --- |
@@ -83,8 +83,16 @@ No menu, o painel inferior mantém o retrato da Cuca e explica a opção selecio
 
 ## Tamanho dos personagens e árvores de Fogo
 
-A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `3.0`: os três avatares, a Cuca e os nove adversários aparecem com o dobro do tamanho da escala anterior (`1.5`). O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
+A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual voltou a `1.5`: os três avatares, a Cuca e os nove adversários mantêm o tamanho anterior à ampliação para `3.0`. O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
 
 O desenho cresce a partir da âncora dos pés, preservando as posições, a velocidade de caminhada, as colisões dos pés e as regiões de interação. Os recortes e arquivos originais dos sprites permanecem com suas dimensões originais; a ampliação usa interpolação de vizinho mais próximo.
 
 Na arena de Fogo, árvores internas e troncos caídos são decorativos e permitem passagem. As labaredas, as pedras, a borda do mapa e os pés dos NPCs mantêm seus bloqueios. `ColisoesDosMapasVerificacao` verifica acesso a seis posições sobre a madeira, atravessa um tronco usando o movimento do avatar e confirma o bloqueio das labaredas. As prévias geradas por `mvn test` permitem conferir os personagens ampliados e a máscara de colisão.
+
+## Câmera e largura das estradas
+
+`ConfiguracoesUi.ZOOM_MAPA` vale `4.0`. O cenário aparece quatro vezes maior que na vista do mapa inteiro, e a câmera acompanha o jogador sem ultrapassar as bordas. Os personagens compensam esse zoom e mantêm o tamanho que tinham na escala `1.5`. A estrada central de 40 unidades lógicas aparece com 120 pixels de largura: comporta três avatares de até 40 pixels lado a lado. Trechos de ponte e curvas podem ser mais estreitos.
+
+A caminhada compensa o zoom para preservar a velocidade aparente na tela. Colisões, NPCs e portais continuam nas coordenadas do mundo; a grade de depuração acompanha a câmera. Avisos e confirmações permanecem dentro da janela. A câmera se reposiciona ao viajar pelos portais e ao voltar da casa da Cuca.
+
+`CameraDoMapaVerificacao` confere as bordas, a centralização, a conversão entre tela e mundo, o tamanho renderizado de todos os quadros dos três avatares e a largura da estrada para três personagens. `mvn test` gera as prévias com a câmera em `target/verificacoes-exploracao/`.
