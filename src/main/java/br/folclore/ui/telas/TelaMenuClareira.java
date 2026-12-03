@@ -38,6 +38,8 @@ public final class TelaMenuClareira implements Tela {
                 + "e comprar o que precisar com suas moedas."),
         DIFICULDADE("Dificuldade das arenas", "Não precisa ter pressa. Escolha a dificuldade de cada arena "
                 + "para enfrentar desafios no seu ritmo."),
+        CURAR("Curar ferimentos", "Deixe que eu cuide de vocês. Vou restaurar toda a vida de cada integrante "
+                + "da sua equipe, até de quem caiu em batalha. Não custa moedas."),
         VOLTAR("Voltar", "Siga com cuidado, meu bem. Esta porta estará sempre aberta "
                 + "quando você precisar descansar ou conversar.");
 
@@ -61,6 +63,13 @@ public final class TelaMenuClareira implements Tela {
                 () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.LOJA, () -> gerenciador.trocarPara(new TelaLojaDaCuca(sessao,
                 () -> gerenciador.trocarPara(this), checkpoint)));
+        ligar(Opcao.CURAR, () -> {
+            sessao.getEquipe().getMembros().forEach(br.folclore.modelo.Personagem::restaurarVidaTotal);
+            boolean salvo = checkpoint.salvar();
+            fala.dizer("Prontinho, meu bem. Todos da sua equipe estão com a vida completa! "
+                    + "Respirem fundo e sigam juntos."
+                    + (salvo ? "" : " O progresso não pôde ser salvo. Tente salvar novamente antes de sair."));
+        });
     }
 
     public void ligar(Opcao opcao, Runnable acao) {
