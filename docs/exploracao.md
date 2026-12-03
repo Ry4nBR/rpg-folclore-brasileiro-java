@@ -4,7 +4,7 @@ Os caminhos das imagens nos catálogos são relativos à raiz dos recursos do JA
 
 ## Mapas, colisão e portais
 
-As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 1448 × 1086 e preservam a proporção 4:3. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
+As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 2896 × 2172 e preservam a proporção 4:3. Foram ampliadas em 2× em cada dimensão por duplicação exata de pixels, sem suavização. A janela de 960 × 540, a escala visual dos personagens (`1.5`) e as coordenadas lógicas permanecem iguais. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
 
 | Chave | Formato e efeito |
 | --- | --- |
