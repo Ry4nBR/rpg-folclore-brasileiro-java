@@ -10,3 +10,7 @@ desktop.ini
 
 # Artefatos de compilação
 target/
+
+# Planejamento e acompanhamento local
+/PLANEJAMENTO_REFATORACAO.md
+/historico_implementacao.md

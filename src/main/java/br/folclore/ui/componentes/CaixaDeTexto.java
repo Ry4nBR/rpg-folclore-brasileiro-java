@@ -25,6 +25,7 @@ public final class CaixaDeTexto {
     private final int y;
     private final int largura;
     private final int altura;
+    private final int tamanhoRetrato;
     private String textoOriginal = "";
     private List<String> linhas = Collections.emptyList();
     private BufferedImage retrato;
@@ -33,10 +34,18 @@ public final class CaixaDeTexto {
     private int framesDesdeUltimoCaractere;
 
     public CaixaDeTexto(int x, int y, int largura, int altura) {
+        this(x, y, largura, altura, TAMANHO_RETRATO);
+    }
+
+    public CaixaDeTexto(int x, int y, int largura, int altura, int tamanhoRetrato) {
+        if (tamanhoRetrato <= 0) {
+            throw new IllegalArgumentException("Tamanho de retrato invalido para a caixa");
+        }
         this.x = x;
         this.y = y;
         this.largura = largura;
         this.altura = altura;
+        this.tamanhoRetrato = tamanhoRetrato;
     }
 
     public void definirTexto(String texto) {
@@ -127,21 +136,21 @@ public final class CaixaDeTexto {
         }
 
         int retratoX = x + MARGEM_TEXTO;
-        int retratoY = y + (altura - TAMANHO_RETRATO) / 2;
+        int retratoY = y + (altura - tamanhoRetrato) / 2;
         contexto.setColor(Color.BLACK);
-        contexto.fillRect(retratoX, retratoY, TAMANHO_RETRATO, TAMANHO_RETRATO);
+        contexto.fillRect(retratoX, retratoY, tamanhoRetrato, tamanhoRetrato);
         contexto.setColor(Color.WHITE);
         contexto.fillRect(retratoX + MARGEM_RETRATO, retratoY + MARGEM_RETRATO,
-                TAMANHO_RETRATO - MARGEM_RETRATO * 2,
-                TAMANHO_RETRATO - MARGEM_RETRATO * 2);
+                tamanhoRetrato - MARGEM_RETRATO * 2,
+                tamanhoRetrato - MARGEM_RETRATO * 2);
         contexto.drawImage(retrato, retratoX + MARGEM_RETRATO, retratoY + MARGEM_RETRATO,
-                TAMANHO_RETRATO - MARGEM_RETRATO * 2,
-                TAMANHO_RETRATO - MARGEM_RETRATO * 2, null);
+                tamanhoRetrato - MARGEM_RETRATO * 2,
+                tamanhoRetrato - MARGEM_RETRATO * 2, null);
     }
 
     private int posicaoTextoX() {
         return x + MARGEM_TEXTO
-                + (retrato == null ? 0 : TAMANHO_RETRATO + MARGEM_TEXTO);
+                + (retrato == null ? 0 : tamanhoRetrato + MARGEM_TEXTO);
     }
 
     private int larguraDisponivelTexto() {

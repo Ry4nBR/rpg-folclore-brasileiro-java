@@ -1,98 +1,63 @@
 # RPG do Folclore Brasileiro
 
-Projeto acadêmico de desenvolvimento de um RPG 2D com batalhas por turnos, inspirado no estilo de combate dos jogos clássicos de Pokémon para Game Boy Advance, mas com arte moderna e personagens do folclore brasileiro.
+Projeto acadêmico de RPG 2D com exploração em quatro mapas e batalhas por turnos. O elenco reúne personagens do folclore brasileiro. O jogo usa Java 17, Swing e Java 2D.
 
-O projeto tem como objetivo praticar e demonstrar os quatro pilares da Programação Orientada a Objetos (POO): **abstração, encapsulamento, herança e polimorfismo**.
+## Como jogar
 
-> **Status:** em planejamento. A linguagem obrigatória, as tecnologias permitidas e alguns detalhes das mecânicas ainda precisam ser confirmados com o professor.
+Com o JDK 17 e o Maven disponíveis, execute na raiz do projeto:
 
-## Conceito do jogo
+```sh
+mvn compile exec:java
+```
 
-O jogador escolherá um dos três personagens iniciais e avançará por três ginásios elementais. As batalhas acontecerão por turnos, com habilidades próprias, efeitos visuais e progressão de atributos.
+1. Escolha **Novo Jogo**, avance o diálogo com **Enter** e selecione Saci, Lobisomem ou Negrinho do Pastoreio.
+2. Na Clareira, use **WASD** ou as **setas** para andar. Siga pela trilha de cinzas à esquerda até o portal da Arena do Fogo, pressione **E** e confirme com **Enter**.
+3. Na arena, aproxime-se de Mãe de Ouro no canto esquerdo, pressione **E** e confirme o desafio. Os próximos encontros ficam à direita e ao norte.
 
-A referência a Pokémon de GBA diz respeito principalmente à estrutura do combate. A direção visual desejada é moderna, com ilustrações 2D detalhadas e animações de habilidades, sem estética pixel art.
+Segure **Shift** enquanto anda para correr com velocidade **2×**. Ao se aproximar de portais e NPCs, um balão indica **[E] Viajar** ou **[E] Conversar**. Pressione **E** pelo lado de fora: portais e personagens têm colisão. Nos menus de confirmação, as setas mudam a seleção, **Enter** confirma e **Esc** cancela.
 
-## Personagens iniciais
+## Batalhas
 
-- Saci
-- Lobisomem
-- Negrinho do Pastoreio
+| Tecla | Ação |
+| --- | --- |
+| **A**, depois **1** a **4** | Abrir e escolher um golpe |
+| **M** | Abrir a mochila. Aplicar uma poção consome a vez |
+| **S** | Consultar o status do adversário |
+| **T**, depois o número do aliado | Trocar o combatente |
+| **F** | Fugir quando a batalha permite |
+| **Enter** | Avançar diálogos e telas de resultado |
 
-## Criaturas planejadas
+| Arena | Esquerda | Direita | Chefe ao norte |
+| --- | --- | --- | --- |
+| Fogo | Mãe de Ouro | Batatão | Mula sem Cabeça |
+| Planta | Curupira | Caipora | Capelobo |
+| Água | Iara | Boto-cor-de-rosa | Honorato |
 
-| Elemento | Criaturas |
-|---|---|
-| Fogo | Mãe de Ouro, Batatão, Mula sem Cabeça |
-| Planta | Curupira, Caipora, Capelobo |
-| Água | Iara, Boto-cor-de-rosa, Honorato |
+Cada vitória rende moedas e um item sorteado entre os saques do oponente. O Fácil paga 20 moedas por batalha, o Médio paga 40 e o Difícil paga 60. Concluir o Fácil de uma arena libera seus três adversários para a reserva e abre o Médio. Concluir o Médio abre o Difícil. A primeira conclusão de cada dificuldade concede pontos de status.
 
-O elenco e os papéis de cada criatura ainda poderão ser ajustados durante a definição do escopo.
+Após os créditos, as dificuldades concluídas permitem revanches que rendem moedas e itens. Se a equipe inteira cair durante um desafio da arena, a tentativa atual é reiniciada e o jogador retorna à Clareira.
 
-## Sistema de batalha
+## Cuca, equipe e progresso
 
-A proposta inicial inclui as seguintes ações:
+A Cuca fica a sudeste da Clareira, perto da cabana. Aproxime-se e pressione **E** para acessar os serviços. No menu, monte uma equipe de até seis, defina o primeiro combatente, distribua pontos de status, recupere aliados, mude a dificuldade das arenas ou compre poções de cura, ataque, defesa e reanimação. O avatar pode ser trocado entre os três iniciais disponíveis. Os outros aliados entram na equipe de combate.
 
-- **Atacar:** realizar um ataque básico.
-- **Habilidade:** utilizar uma habilidade desbloqueada.
-- **Ver status:** consultar os atributos do inimigo.
-- **Fugir:** tentar encerrar a batalha quando permitido.
+A barra de XP de cada personagem acompanha seu progresso até o nível **15**. Quem dá o golpe final recebe o XP das vitórias que avançam a arena. Subir de nível aumenta os atributos automaticamente. Cada aliado tem um espaço para amuleto, gerenciado em **Alterar equipe**. O Uirapuru dá ao portador na equipe ativa metade do XP obtido por outro aliado. Tatu, Onça, Jurema e Figa dão efeitos de sobrevivência, ataque, cura e saque.
 
-As habilidades terão efeitos visuais próprios. Por exemplo, o Saci poderá lançar um redemoinho animado que atravessa a tela e atinge o inimigo.
+Para gravar manualmente, abra **Alterar equipe** na Cuca e selecione **Salvar jogo**. O jogo também grava marcos de progresso automaticamente. **Continuar** volta à Clareira com a equipe, o inventário e as fases de arena salvas. Saves da versão 1 são compatíveis.
 
-## Progressão
+## Testes e pacote
 
-O jogo terá três ginásios:
+```sh
+mvn test
+mvn package
+java -cp target/rpg-folclore-0.4.1-SNAPSHOT.jar br.folclore.Main
+```
 
-1. Ginásio do Fogo;
-2. Ginásio da Planta;
-3. Ginásio da Água.
+`mvn test` roda as verificações de combate e exploração. Para editar mapas, sprites e catálogos, consulte o [guia de manutenção](docs/exploracao.md). As rotas e os resultados dos testes estão no [registro de validação](docs/validacao-exploracao.md).
 
-A proposta é desbloquear até quatro habilidades gradualmente e melhorar os atributos do personagem ao vencer ginásios. As regras exatas de progressão e as recompensas ainda serão definidas.
+## Programação orientada a objetos
 
-## Aplicação dos quatro pilares da POO
-
-- **Abstração:** representar os conceitos comuns dos personagens por meio de classes e operações essenciais.
-- **Encapsulamento:** proteger atributos, como vida e ataque, e controlar sua alteração por métodos.
-- **Herança:** reutilizar comportamentos comuns em classes especializadas de personagens e criaturas.
-- **Polimorfismo:** permitir que personagens diferentes implementem comportamentos próprios para operações comuns, como utilizar habilidades.
-
-A arquitetura final deverá tornar esses conceitos claros no código e na apresentação do trabalho.
-
-## Tecnologias
-
-As tecnologias ainda precisam ser confirmadas com o professor.
-
-O README do projeto-base fornecido para estudo descreve uma implementação em Java, com Swing e Java 2D. Ainda será necessário confirmar a linguagem exigida para este projeto, quais APIs padrão podem ser utilizadas e se o código-base deverá ser aproveitado.
-
-**Nenhuma biblioteca ou framework externo está definido como permitido neste momento.**
-
-## Organização do desenvolvimento
-
-O trabalho será organizado em etapas documentadas. A proposta é manter:
-
-- Documentação de escopo e requisitos;
-- Plano de etapas de desenvolvimento;
-- Documentação detalhada de cada etapa;
-- Cards de tarefas com critérios de conclusão;
-- Commits claros e rastreáveis;
-- Divisão de responsabilidades entre os integrantes.
-
-## Documentação
-
-A documentação inicial do projeto será mantida em Markdown. Ela registra a ideia atual, as mecânicas propostas, os pilares da POO e as perguntas que precisam ser respondidas antes de fechar o escopo.
-
-## Status do projeto
-
-- [x] Definir o conceito inicial do jogo.
-- [x] Definir os três personagens iniciais.
-- [x] Listar três criaturas para cada elemento.
-- [ ] Confirmar linguagem e tecnologias permitidas.
-- [ ] Fechar as regras de combate.
-- [ ] Definir a progressão e as recompensas dos ginásios.
-- [ ] Definir a arquitetura de classes e o diagrama UML.
-- [ ] Planejar as etapas e os cards de desenvolvimento.
-- [ ] Implementar e testar o jogo.
-
-## Observação
-
-Este repositório está em fase de planejamento. As mecânicas e tecnologias descritas como propostas ainda não devem ser consideradas requisitos definitivos até serem confirmadas.
+- **Abstração** representa as operações comuns dos personagens e das habilidades.
+- **Encapsulamento** controla alterações de vida, atributos e progressão.
+- **Herança** reutiliza o comportamento comum de classes de combate e personagens.
+- **Polimorfismo** aplica os comportamentos específicos de cada golpe, item ou tela por meio de interfaces comuns.

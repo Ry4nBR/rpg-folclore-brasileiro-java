@@ -1,5 +1,8 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CatalogoDeMapas;
+import br.folclore.exploracao.CheckpointDaClareira;
+import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
@@ -13,10 +16,13 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.nio.file.Path;
+import java.nio.file.Files;
 
 public class TelaInicial implements Tela {
 
     private final GerenciadorDeTelas gerenciador;
+    private final Path arquivoSave;
     private final Botao botaoNovoJogo;
     private final Botao botaoContinuar;
     private final Botao botaoSair;
@@ -25,17 +31,22 @@ public class TelaInicial implements Tela {
     private long mensagemExpiraEm;
 
     public TelaInicial(GerenciadorDeTelas gerenciador) {
+        this(gerenciador, Path.of(GerenciadorDeSave.ARQUIVO));
+    }
+
+    public TelaInicial(GerenciadorDeTelas gerenciador, Path arquivoSave) {
         this.gerenciador = gerenciador;
+        this.arquivoSave = arquivoSave;
         botaoNovoJogo = new Botao(380, 250, 200, 50, "Novo Jogo",
                 () -> gerenciador.trocarPara(new TelaDialogo(
                         gerenciador,
                         this,
                         Roteiro.introducao(),
                         () -> gerenciador.trocarPara(new TelaSelecaoPersonagem(
-                                gerenciador, this::iniciarNovoJogo)))));
+                                this::iniciarNovoJogo, () -> gerenciador.trocarPara(this))))));
         botaoContinuar = new Botao(380, 315, 200, 50, "Continuar",
                 this::continuarJogo);
-        botaoContinuar.setHabilitado(GerenciadorDeSave.existeSave());
+        botaoContinuar.setHabilitado(Files.exists(arquivoSave));
         botaoSair = new Botao(380, 380, 200, 50, "Sair", () -> System.exit(0));
     }
 
@@ -105,31 +116,44 @@ public class TelaInicial implements Tela {
     }
 
     private void continuarJogo() {
-        var dados = GerenciadorDeSave.carregar();
+        var dados = GerenciadorDeSave.carregar(arquivoSave);
         if (dados.isEmpty()) {
             exibirErroDeCarregamento();
             return;
         }
 
-        SessaoDeJogo sessao;
         try {
-            sessao = SessaoDeJogo.restaurar(dados.get());
+            entrarNaClareira(SessaoDeJogo.restaurar(dados.get()));
         } catch (IllegalArgumentException e) {
-            System.err.println("Não foi possível restaurar o jogo salvo.");
-            e.printStackTrace(System.err);
             exibirErroDeCarregamento();
-            return;
         }
-        gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
     }
 
     private void iniciarNovoJogo(Personagem personagem) {
-        SessaoDeJogo sessao = new SessaoDeJogo(new Equipe(personagem));
-        gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
+        try {
+            entrarNaClareira(new SessaoDeJogo(new Equipe(personagem)));
+        } catch (IllegalArgumentException e) {
+            notificar("Não foi possível iniciar a exploração.");
+            gerenciador.trocarPara(this);
+        }
+    }
+
+    private void entrarNaClareira(SessaoDeJogo sessao) {
+        CatalogoDeMapas catalogo = new CatalogoDeMapas();
+        catalogo.validarParaExploracao();
+        EstadoExploracao estado = new EstadoExploracao(catalogo.obter("clareira_inicial"), sessao.avatarId());
+        CheckpointDaClareira checkpoint = new CheckpointDaClareira(sessao, arquivoSave);
+        TelaExploracao tela = new TelaExploracao(catalogo, sessao, estado, gerenciador, checkpoint);
+        tela.registrarEntradaNaClareira();
+        gerenciador.trocarPara(tela);
     }
 
     private void exibirErroDeCarregamento() {
-        mensagemNotificacao = "Não foi possível carregar o jogo salvo.";
+        notificar("Não foi possível carregar o jogo salvo.");
+    }
+
+    private void notificar(String mensagem) {
+        mensagemNotificacao = mensagem;
         mensagemExpiraEm = System.currentTimeMillis() + 3000;
     }
 }

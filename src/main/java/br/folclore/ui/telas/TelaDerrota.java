@@ -10,7 +10,7 @@ import java.awt.event.KeyEvent;
 
 public class TelaDerrota implements Tela {
     private final GerenciadorDeTelas gerenciador;
-    private final Runnable aoRecomecar;
+    private Runnable aoRecomecar;
     private final Botao botaoRecomecar;
 
     public TelaDerrota(GerenciadorDeTelas gerenciador, Runnable aoRecomecar) {
@@ -19,7 +19,15 @@ public class TelaDerrota implements Tela {
         }
         this.gerenciador = gerenciador;
         this.aoRecomecar = aoRecomecar;
-        botaoRecomecar = new Botao(360, 400, 240, 50, "Recomeçar do Spawn", this.aoRecomecar);
+        botaoRecomecar = new Botao(360, 400, 240, 50, "Voltar à Clareira", this::recomecar);
+    }
+
+    private void recomecar() {
+        Runnable acao = aoRecomecar;
+        if (acao != null) {
+            aoRecomecar = null;
+            acao.run();
+        }
     }
 
     @Override
@@ -37,7 +45,7 @@ public class TelaDerrota implements Tela {
         g.drawString(titulo, (960 - metricas.stringWidth(titulo)) / 2, 180);
 
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
-        String mensagem = "Sua equipe foi levada de volta ao Spawn Médico.";
+        String mensagem = "Sua equipe se recuperou na Clareira.";
         metricas = g.getFontMetrics();
         g.drawString(mensagem, (960 - metricas.stringWidth(mensagem)) / 2, 250);
         botaoRecomecar.desenhar(g);

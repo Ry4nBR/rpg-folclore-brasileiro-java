@@ -4,15 +4,20 @@ import br.folclore.batalha.Batalha;
 import br.folclore.batalha.EstadoBatalha;
 import br.folclore.batalha.ResultadoBatalha;
 import br.folclore.habilidades.Habilidade;
+import br.folclore.itens.Inventario;
+import br.folclore.itens.Pocao;
 import br.folclore.modelo.Personagem;
 import br.folclore.modelo.Saci;
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.BarraDeVida;
+import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
-import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
+import br.folclore.ui.componentes.PainelDePocoes;
 import br.folclore.ui.componentes.PosicoesDeBatalha;
+import br.folclore.ui.componentes.RepositorioDeFundosDeBatalha;
 import br.folclore.ui.componentes.RepositorioDeSprites;
 import br.folclore.ui.componentes.SpriteAnimado;
 import br.folclore.ui.efeitos.AnimacaoCura;
@@ -36,6 +41,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class TelaBatalha implements Tela {
@@ -46,6 +52,8 @@ public class TelaBatalha implements Tela {
 
     private final GerenciadorDeTelas gerenciador;
     private final Batalha batalha;
+    private final Inventario inventario;
+    private final BooleanSupplier salvarConsumo;
     private final Consumer<ResultadoBatalha> aoEncerrar;
     private final BufferedImage fundo;
     private final GerenciadorDeEfeitos gerenciadorDeEfeitos = new GerenciadorDeEfeitos();
@@ -54,16 +62,23 @@ public class TelaBatalha implements Tela {
     private final Botao botaoMochila;
     private final Botao botaoVerStatus;
     private final Botao botaoFugir;
+    private final Botao botaoTrocar;
     private final Botao botaoFecharStatus;
     private final Botao botaoVoltarHabilidades;
+    private final Botao botaoCancelarTroca;
     private final List<Botao> botoesHabilidade = new ArrayList<>();
+    private final List<Botao> botoesTroca = new ArrayList<>();
+    private List<Personagem> candidatosEmSelecao = List.of();
     private final Queue<String> filaMensagens = new ArrayDeque<>();
     private int mensagensLidasDoRegistro;
     private String mensagemAtual;
     private boolean exibindoSubmenuHabilidades;
     private boolean exibindoPainelStatus;
     private boolean notificacaoEncerramentoEnviada;
+    private boolean consumoPendenteDeSave;
     private boolean exibindoMochila;
+    private PainelDePocoes painelDePocoes;
+    private boolean exibindoTroca;
     private int quadrosDeslocamentoJogador;
     private int quadrosDeslocamentoInimigo;
     private int quadrosTremorJogador;
@@ -73,15 +88,34 @@ public class TelaBatalha implements Tela {
     private int curaHabilidadePendente;
     private final Map<String, SpriteAnimado> animacoesSaci = new HashMap<>();
     private AnimacaoGif animacaoHabilidadeSaci;
+    private Personagem aliadoExibido;
     private double pvExibidoJogador;
     private double pvExibidoInimigo;
 
     public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
                        Consumer<ResultadoBatalha> aoEncerrar) {
+        this(gerenciador, batalha, aoEncerrar, -1);
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio) {
+        this(gerenciador, batalha, aoEncerrar, indiceGinasio, new Inventario());
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio, Inventario inventario) {
+        this(gerenciador, batalha, aoEncerrar, indiceGinasio, inventario, () -> true);
+    }
+
+    public TelaBatalha(GerenciadorDeTelas gerenciador, Batalha batalha,
+                       Consumer<ResultadoBatalha> aoEncerrar, int indiceGinasio, Inventario inventario,
+                       BooleanSupplier salvarConsumo) {
         this.gerenciador = gerenciador;
         this.batalha = batalha;
+        this.inventario = inventario;
+        this.salvarConsumo = salvarConsumo;
         this.aoEncerrar = aoEncerrar;
-        this.fundo = CarregadorDeImagens.carregar("/fundos/batalha_generico.png");
+        this.fundo = RepositorioDeFundosDeBatalha.obter(indiceGinasio);
         this.caixaDeTexto = new CaixaDeTexto(CAIXA_TEXTO_X, CAIXA_TEXTO_Y,
                 CAIXA_TEXTO_LARGURA, CAIXA_TEXTO_ALTURA);
         this.botaoAtacar = new Botao(520, 410, 200, 45, "Ataque",
@@ -93,12 +127,14 @@ public class TelaBatalha implements Tela {
         this.botaoFugir = new Botao(740, 465, 200, 45, "Fugir",
                 this::fugir);
         this.botaoFugir.setHabilitado(batalha.isFugaPermitida());
+        this.botaoTrocar = new Botao(520, 515, 200, 22, "Trocar (T)", this::abrirTroca);
+        this.botaoCancelarTroca = new Botao(215, 375, 530, 34, "Cancelar (Esc)", this::fecharTroca);
         this.botaoFecharStatus = new Botao(380, 345, 200, 35, "Voltar",
                 this::fecharPainelStatus);
         this.botaoVoltarHabilidades = new Botao(520, 515, 420, 22, "Voltar (Esc)",
                 this::voltarAoMenuPrincipal);
         batalha.iniciar();
-        pvExibidoJogador = batalha.getJogador().getPvAtual();
+        atualizarAliadoExibido();
         pvExibidoInimigo = batalha.getInimigo().getPvAtual();
         sincronizarMensagens();
         mostrarProximaMensagem();
@@ -107,6 +143,7 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void atualizar() {
+        atualizarAliadoExibido();
         gerenciadorDeEfeitos.atualizar();
         atualizarQuadrosDeAnimacao();
         atualizarImpactoHabilidadePendente();
@@ -120,9 +157,19 @@ public class TelaBatalha implements Tela {
                 && batalha.getEstado() == EstadoBatalha.TURNO_DO_INIMIGO) {
             atacarComInimigo();
             sincronizarMensagens();
+            if (consumoPendenteDeSave) {
+                consumoPendenteDeSave = false;
+                if (!batalha.estaEncerrada() && !salvarConsumo.getAsBoolean()) {
+                    filaMensagens.add("Falha ao salvar o uso da poção.");
+                }
+            }
             mostrarProximaMensagem();
         }
         caixaDeTexto.atualizar();
+        if (aguardandoSubstituto() && !exibindoTroca && mensagemAtual == null
+                && filaMensagens.isEmpty() && !gerenciadorDeEfeitos.temAtivas()) {
+            prepararTroca();
+        }
         atualizarHabilitacaoBotoes();
         if (!notificacaoEncerramentoEnviada && batalha.estaEncerrada()
                 && mensagemAtual == null && filaMensagens.isEmpty()
@@ -134,7 +181,7 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.drawImage(fundo, 0, 0, null);
+        g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         desenharPlataformas(g);
         if (quadrosDeslocamentoJogador == 0 && quadrosTremorJogador == 0
                 && animacaoHabilidadeSaci == null) {
@@ -156,9 +203,80 @@ public class TelaBatalha implements Tela {
             botaoMochila.desenhar(g);
             botaoVerStatus.desenhar(g);
             botaoFugir.desenhar(g);
+            if (batalha.equipeAtiva().size() > 1) {
+                botaoTrocar.desenhar(g);
+            }
         }
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoPainelStatus) {
             desenharPainelStatus(g);
+        }
+        if (exibindoMochila) {
+            painelDePocoes.desenhar(g);
+        }
+        if (exibindoTroca) {
+            desenharTroca(g);
+        }
+    }
+
+    private void abrirTroca() {
+        if (!podeAgir() || batalha.candidatosParaTroca().isEmpty()) {
+            return;
+        }
+        prepararTroca();
+    }
+
+    private void prepararTroca() {
+        candidatosEmSelecao = batalha.candidatosParaTroca();
+        botoesTroca.clear();
+        for (int i = 0; i < candidatosEmSelecao.size(); i++) {
+            Personagem aliado = candidatosEmSelecao.get(i);
+            String rotulo = (i + 1) + "  " + aliado.getNome() + "  PV " + aliado.getPvAtual()
+                    + "/" + aliado.getPvMaximo();
+            botoesTroca.add(new Botao(215, 132 + i * 45, 530, 39, rotulo, () -> trocar(aliado)));
+        }
+        exibindoTroca = true;
+    }
+
+    private void trocar(Personagem aliado) {
+        if ((podeAgir() || aguardandoSubstituto()) && batalha.acaoTrocar(aliado)) {
+            exibindoTroca = false;
+            atualizarAliadoExibido();
+        }
+    }
+
+    private void atualizarAliadoExibido() {
+        Personagem atual = batalha.getJogador();
+        if (atual == aliadoExibido) {
+            return;
+        }
+        aliadoExibido = atual;
+        pvExibidoJogador = atual.getPvAtual();
+        exibindoSubmenuHabilidades = false;
+        botoesHabilidade.clear();
+        fecharPainelStatus();
+    }
+
+    private void fecharTroca() {
+        if (!aguardandoSubstituto()) {
+            exibindoTroca = false;
+        }
+    }
+
+    private boolean aguardandoSubstituto() {
+        return batalha.getEstado() == EstadoBatalha.ESCOLHA_DE_SUBSTITUTO;
+    }
+
+    private void desenharTroca(Graphics2D g) {
+        g.setColor(new Color(20, 24, 30, 245));
+        g.fillRect(190, 73, 580, 356);
+        g.setColor(Color.WHITE);
+        g.drawRect(190, 73, 579, 355);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+        g.drawString(aguardandoSubstituto() ? "Escolha um aliado para continuar" : "Trocar aliado gasta a sua vez",
+                215, 109);
+        botoesTroca.forEach(botao -> botao.desenhar(g));
+        if (!aguardandoSubstituto()) {
+            botaoCancelarTroca.desenhar(g);
         }
     }
 
@@ -171,7 +289,20 @@ public class TelaBatalha implements Tela {
     private void abrirMochila() {
         if (podeAgir()) {
             exibindoMochila = true;
+            painelDePocoes = new PainelDePocoes(inventario, batalha.equipeAtiva(), batalha.getJogador(), true,
+                    this::usarPocao, this::fecharPainelStatus);
         }
+    }
+
+    private boolean usarPocao(Pocao pocao, Personagem alvo) {
+        if (!podeAgir() || !batalha.acaoPocao(inventario, pocao, alvo)) {
+            return false;
+        }
+        fecharPainelStatus();
+        consumoPendenteDeSave = true;
+        sincronizarMensagens();
+        atualizarHabilitacaoBotoes();
+        return true;
     }
 
     private void fugir() {
@@ -191,21 +322,30 @@ public class TelaBatalha implements Tela {
         }
         exibindoSubmenuHabilidades = false;
         int pvAntes = batalha.getInimigo().getPvAtual();
+        int pvJogadorAntes = batalha.getJogador().getPvAtual();
         batalha.acaoAtacar();
         int dano = pvAntes - batalha.getInimigo().getPvAtual();
+        int cura = batalha.getJogador().getPvAtual() - pvJogadorAntes;
         if (batalha.getJogador() instanceof Saci
-                && iniciarAnimacaoSaci("/efeitos/saci_ataque.gif", dano, 0)) {
+                && iniciarAnimacaoSaci("/efeitos/saci_ataque.gif", dano, cura)) {
             return;
         }
         iniciarEfeitosDeAtaque(batalha.getJogador(), batalha.getInimigo(),
                 dano);
+        if (cura > 0) {
+            iniciarEfeitosDeCura(cura);
+        }
     }
 
     private void atacarComInimigo() {
         int pvAntes = batalha.getJogador().getPvAtual();
         batalha.executarTurnoDoInimigo();
+        int cura = batalha.curaDoTatuNoTurno();
         iniciarEfeitosDeAtaque(batalha.getInimigo(), batalha.getJogador(),
-                pvAntes - batalha.getJogador().getPvAtual());
+                pvAntes - batalha.getJogador().getPvAtual() + cura);
+        if (cura > 0) {
+            iniciarEfeitosDeCura(cura);
+        }
     }
 
     private void iniciarEfeitosDeAtaque(Personagem atacante, Personagem alvo, int dano) {
@@ -318,16 +458,9 @@ public class TelaBatalha implements Tela {
         g.setColor(Color.WHITE);
         g.drawRect(90, 90, 779, 299);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
-        g.drawString(exibindoMochila ? "Mochila" : "Status dos combatentes", 120, 125);
-        if (exibindoMochila) {
-            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
-            g.drawString("Sua mochila está vazia.", 120, 205);
-            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
-            g.drawString("Abrir a mochila não consome seu turno.", 120, 240);
-        } else {
-            desenharStatusCombatente(g, batalha.getJogador(), "Seu personagem", 120);
-            desenharStatusCombatente(g, batalha.getInimigo(), "Inimigo", 510);
-        }
+        g.drawString("Status dos combatentes", 120, 125);
+        desenharStatusCombatente(g, batalha.getJogador(), "Seu personagem", 120);
+        desenharStatusCombatente(g, batalha.getInimigo(), "Inimigo", 510);
         botaoFecharStatus.desenhar(g);
     }
 
@@ -358,16 +491,15 @@ public class TelaBatalha implements Tela {
         exibindoSubmenuHabilidades = true;
         botoesHabilidade.clear();
         Personagem jogador = batalha.getJogador();
-        Personagem inimigo = batalha.getInimigo();
         botoesHabilidade.add(new Botao(520, 410, 200, 45, jogador.getNomeAtaqueBasico(),
-                "Dano: " + jogador.preverDanoAtaqueBasico(inimigo) + " | Sem limite", this::atacarComJogador));
+                "Dano: " + batalha.preverAtaqueBasico() + " | Sem limite", this::atacarComJogador));
         List<Habilidade> habilidades = jogador.getHabilidades();
         for (int i = 0; i < habilidades.size() && i < 3; i++) {
             Habilidade habilidade = habilidades.get(i);
             int slot = i + 1;
             int x = slot % 2 == 0 ? 520 : 740;
             int y = 410 + slot / 2 * 55;
-            String detalhe = habilidade.descreverEfeito(jogador, inimigo) + " | "
+            String detalhe = batalha.descreverHabilidade(i) + " | "
                     + habilidade.getUsosRestantes() + "/" + habilidade.getUsosMaximos();
             int indiceHabilidade = i;
             Botao botao = new Botao(x, y, 200, 45, habilidade.getNome(), detalhe,
@@ -509,8 +641,9 @@ public class TelaBatalha implements Tela {
                 (int) Math.round(pvExibidoJogador), batalha.getJogador().getPvMaximo());
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
-        g.drawString("PV " + (int) Math.round(pvExibidoJogador)
-                + "/" + batalha.getJogador().getPvMaximo(), x + 12, y + 68);
+        String pv = "PV " + (int) Math.round(pvExibidoJogador) + "/" + batalha.getJogador().getPvMaximo();
+        g.drawString(pv, x + largura - 12 - g.getFontMetrics().stringWidth(pv), y + 20);
+        BarraDeXp.desenhar(g, x + 12, y + 51, largura - 24, 18, batalha.getJogador().progressaoDeNivel());
     }
 
     private void atualizarPvExibido() {
@@ -532,7 +665,16 @@ public class TelaBatalha implements Tela {
     @Override
     public void aoClicar(int x, int y) {
         atualizarHabilitacaoBotoes();
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoTroca) {
+            botoesTroca.forEach(botao -> botao.clicar(x, y));
+            botaoCancelarTroca.clicar(x, y);
+            return;
+        }
+        if (exibindoMochila) {
+            painelDePocoes.aoClicar(x, y);
+            return;
+        }
+        if (exibindoPainelStatus) {
             botaoFecharStatus.clicar(x, y);
             return;
         }
@@ -546,6 +688,7 @@ public class TelaBatalha implements Tela {
             botaoMochila.clicar(x, y);
             botaoVerStatus.clicar(x, y);
             botaoFugir.clicar(x, y);
+            botaoTrocar.clicar(x, y);
         }
         if (x >= CAIXA_TEXTO_X && x < CAIXA_TEXTO_X + CAIXA_TEXTO_LARGURA
                 && y >= CAIXA_TEXTO_Y && y < CAIXA_TEXTO_Y + CAIXA_TEXTO_ALTURA) {
@@ -556,10 +699,17 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoMoverMouse(int x, int y) {
+        if (exibindoMochila) {
+            painelDePocoes.aoMoverMouse(x, y);
+            return;
+        }
         botaoAtacar.atualizarHover(x, y);
         botaoMochila.atualizarHover(x, y);
         botaoVerStatus.atualizarHover(x, y);
         botaoFugir.atualizarHover(x, y);
+        botaoTrocar.atualizarHover(x, y);
+        botoesTroca.forEach(botao -> botao.atualizarHover(x, y));
+        botaoCancelarTroca.atualizarHover(x, y);
         botaoFecharStatus.atualizarHover(x, y);
         for (Botao botao : botoesHabilidade) {
             botao.atualizarHover(x, y);
@@ -569,7 +719,19 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
-        if (exibindoPainelStatus || exibindoMochila) {
+        if (exibindoTroca) {
+            if (codigo == KeyEvent.VK_ESCAPE) {
+                fecharTroca();
+            } else if (codigo >= KeyEvent.VK_1 && codigo < KeyEvent.VK_1 + candidatosEmSelecao.size()) {
+                trocar(candidatosEmSelecao.get(codigo - KeyEvent.VK_1));
+            }
+            return;
+        }
+        if (exibindoMochila) {
+            painelDePocoes.aoPressionarTecla(codigo);
+            return;
+        }
+        if (exibindoPainelStatus) {
             if (codigo == KeyEvent.VK_ESCAPE || codigo == KeyEvent.VK_ENTER) {
                 fecharPainelStatus();
             }
@@ -594,6 +756,7 @@ public class TelaBatalha implements Tela {
                     case KeyEvent.VK_M -> abrirMochila();
                     case KeyEvent.VK_S -> abrirPainelStatus();
                     case KeyEvent.VK_F -> fugir();
+                    case KeyEvent.VK_T -> abrirTroca();
                     default -> { }
                 }
             }
@@ -619,6 +782,7 @@ public class TelaBatalha implements Tela {
         botaoMochila.setHabilitado(habilitado);
         botaoVerStatus.setHabilitado(habilitado);
         botaoFugir.setHabilitado(habilitado && batalha.isFugaPermitida());
+        botaoTrocar.setHabilitado(habilitado && !batalha.candidatosParaTroca().isEmpty());
         for (int slot = 0; slot < botoesHabilidade.size(); slot++) {
             boolean disponivel = slot == 0 || batalha.getJogador().getHabilidades().get(slot - 1).temUsosRestantes();
             botoesHabilidade.get(slot).setHabilitado(habilitado && disponivel);

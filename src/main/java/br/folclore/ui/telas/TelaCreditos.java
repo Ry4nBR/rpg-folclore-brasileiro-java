@@ -6,10 +6,11 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.util.Objects;
 
 public class TelaCreditos implements Tela {
     private static final int DURACAO_ROLAGEM = 900;
-    private final GerenciadorDeTelas gerenciador;
+    private final Runnable aoTerminar;
     private int deslocamentoVertical;
     private boolean finalizado;
 
@@ -17,7 +18,11 @@ public class TelaCreditos implements Tela {
         if (gerenciador == null) {
             throw new IllegalArgumentException("O gerenciador de telas não pode ser nulo.");
         }
-        this.gerenciador = gerenciador;
+        this.aoTerminar = () -> gerenciador.trocarPara(new TelaInicial(gerenciador));
+    }
+
+    public TelaCreditos(Runnable aoTerminar) {
+        this.aoTerminar = Objects.requireNonNull(aoTerminar, "A ação ao terminar é obrigatória.");
     }
 
     @Override
@@ -26,7 +31,7 @@ public class TelaCreditos implements Tela {
             deslocamentoVertical++;
         }
         if (deslocamentoVertical >= DURACAO_ROLAGEM) {
-            voltarParaTelaInicial();
+            finalizar();
         }
     }
 
@@ -55,7 +60,7 @@ public class TelaCreditos implements Tela {
     @Override
     public void aoPressionarTecla(int codigo) {
         if (codigo == KeyEvent.VK_ESCAPE || codigo == KeyEvent.VK_ENTER) {
-            voltarParaTelaInicial();
+            finalizar();
         }
     }
 
@@ -65,10 +70,10 @@ public class TelaCreditos implements Tela {
         g.drawString(texto, (960 - metricas.stringWidth(texto)) / 2, y);
     }
 
-    private void voltarParaTelaInicial() {
+    private void finalizar() {
         if (!finalizado) {
             finalizado = true;
-            gerenciador.trocarPara(new TelaInicial(gerenciador));
+            aoTerminar.run();
         }
     }
 }

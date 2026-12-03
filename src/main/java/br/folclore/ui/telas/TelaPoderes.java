@@ -1,9 +1,9 @@
 package br.folclore.ui.telas;
 
+import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
-import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.Color;
@@ -18,8 +18,9 @@ public class TelaPoderes implements Tela {
     private static final int LISTA_PODERES_Y = 118;
     private static final int ALTURA_LINHA_PODER = 30;
 
-    private final GerenciadorDeTelas gerenciador;
     private final SessaoDeJogo sessao;
+    private final Runnable voltar;
+    private final CheckpointDaClareira checkpoint;
     private final BufferedImage fundo;
     private final Botao botaoEquipar;
     private final Botao botaoVoltar;
@@ -27,12 +28,13 @@ public class TelaPoderes implements Tela {
     private int indiceEquipadoSelecionado = -1;
     private String mensagemNotificacao;
 
-    public TelaPoderes(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao) {
-        this.gerenciador = gerenciador;
+    public TelaPoderes(SessaoDeJogo sessao, Runnable voltar, CheckpointDaClareira checkpoint) {
         this.sessao = sessao;
-        fundo = CarregadorDeImagens.carregar("/fundos/spawn_medico.png");
+        this.voltar = voltar;
+        this.checkpoint = checkpoint;
+        fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
         botaoEquipar = new Botao(700, 440, 180, 40, "Equipar", this::equiparPoder);
-        botaoVoltar = new Botao(40, 465, 180, 40, "Voltar", this::voltar);
+        botaoVoltar = new Botao(40, 465, 180, 40, "Voltar", voltar);
         atualizar();
     }
 
@@ -46,7 +48,7 @@ public class TelaPoderes implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.drawImage(fundo, 0, 0, null);
+        g.drawImage(fundo, 0, 0, 960, 540, null);
         g.setColor(new Color(0, 0, 0, 150));
         g.fillRect(0, 0, 960, 540);
         g.setColor(Color.WHITE);
@@ -145,19 +147,19 @@ public class TelaPoderes implements Tela {
     @Override
     public void aoPressionarTecla(int codigo) {
         if (codigo == KeyEvent.VK_ESCAPE) {
-            voltar();
+            voltar.run();
         }
-    }
-
-    private void voltar() {
-        gerenciador.trocarPara(new TelaSpawnMedico(gerenciador, sessao));
     }
 
     private void equiparPoder() {
         Personagem titular = sessao.getEquipe().getTitular();
         Habilidade poder = titular.getPoderesLiberados().get(indicePoderSelecionado);
+        Habilidade anterior = titular.getHabilidades().get(indiceEquipadoSelecionado);
         if (titular.trocarPoderEquipado(indiceEquipadoSelecionado, poder)) {
             mensagemNotificacao = "Poder equipado!";
+            if (!anterior.getNome().equals(poder.getNome()) && checkpoint != null && !checkpoint.salvar()) {
+                mensagemNotificacao = "Poder equipado. Falha ao salvar.";
+            }
         } else {
             mensagemNotificacao = "Não foi possível equipar esse poder.";
         }

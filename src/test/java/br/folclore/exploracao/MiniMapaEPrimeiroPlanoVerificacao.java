@@ -1,0 +1,75 @@
+package br.folclore.exploracao;
+
+import static br.folclore.exploracao.RenderizacaoDaExploracaoVerificacao.conferir;
+import br.folclore.modelo.Saci;
+import br.folclore.progressao.Equipe;
+import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.componentes.ProjecaoDoMapa;
+import br.folclore.ui.telas.TelaExploracao;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+
+public final class MiniMapaEPrimeiroPlanoVerificacao {
+    public static void main(String[] args) throws Exception {
+        var catalogo = new CatalogoDeMapas();
+        var mapa = catalogo.obter("arena_fogo");
+        var sessao = new SessaoDeJogo(new Equipe(new Saci()));
+        sessao.visitarArena(0);
+        var estado = new EstadoExploracao(mapa, "saci");
+        var tela = new TelaExploracao(catalogo, sessao, estado);
+        var cena = RenderizacaoDaExploracaoVerificacao.salvar(tela, "fogo-minimapa");
+        conferir(cena.getRGB(768, 139) == new Color(255, 74, 74).getRGB(), "Minimapa localiza Mae de Ouro");
+        conferir(cena.getRGB(912, 120) == new Color(255, 74, 74).getRGB(), "Minimapa localiza Batatao");
+        conferir(cena.getRGB(845, 62) == new Color(255, 74, 74).getRGB(), "Minimapa localiza Mula");
+        conferir(cena.getRGB(835, 148) == new Color(70, 230, 255).getRGB(), "Minimapa localiza jogador");
+        sessao.registrarVitoriaNoEncontro();
+        cena = RenderizacaoDaExploracaoVerificacao.salvar(tela, "fogo-minimapa-vitoria");
+        conferir(cena.getRGB(768, 139) == Color.GRAY.getRGB(), "Inimigo vencido fica cinza");
+        var camadas = PrimeiroPlanoDoMapa.carregar(mapa);
+        conferir(camadas.size() == 3, "Tres arvores internas com primeiro plano");
+        int[] centros = {125, 215, 188};
+        for (int i = 0; i < camadas.size(); i++) {
+            var arvore = camadas.get(i);
+            verificarOrdem(catalogo, tela, estado, arvore, centros[i], arvore.profundidade() - 50, true, i);
+            verificarOrdem(catalogo, tela, estado, arvore, centros[i], arvore.profundidade() + 6, false, i);
+        }
+    }
+
+    private static void verificarOrdem(CatalogoDeMapas catalogo, TelaExploracao tela, EstadoExploracao estado,
+                                       PrimeiroPlanoDoMapa.Elemento arvore, int x, int y, boolean atras, int indice)
+            throws Exception {
+        estado.atualizarPose(x, y, Direcao.SUL);
+        var cena = RenderizacaoDaExploracaoVerificacao.salvar(tela,
+                "fogo-arvore-" + indice + (atras ? "-atras" : "-frente"));
+        var mapa = catalogo.obter("arena_fogo");
+        var camera = new ProjecaoDoMapa(mapa, 960, 540, ConfiguracoesUi.ZOOM_MAPA);
+        camera.acompanhar(x, y);
+        var fundo = new BufferedImage(960, 540, BufferedImage.TYPE_INT_RGB);
+        var personagem = new BufferedImage(960, 540, BufferedImage.TYPE_INT_ARGB);
+        var g = fundo.createGraphics();
+        camera.desenhar(g, catalogo.carregarImagem("arena_fogo"));
+        g.dispose();
+        var sprites = new RepositorioDeSpritesDeExploracao();
+        var folha = sprites.obter("saci");
+        double escala = sprites.escala() / camera.zoom();
+        g = personagem.createGraphics();
+        camera.desenhar(g, folha.repouso(Direcao.SUL), x - folha.ancoraX() * escala,
+                y - folha.ancoraY() * escala, escala);
+        g.dispose();
+        var contorno = camera.paraTela(arvore.contorno());
+        int sobrepostos = 0;
+        for (int py = 0; py < 540; py++) {
+            for (int px = 0; px < 730; px++) {
+                int sprite = personagem.getRGB(px, py);
+                if ((sprite >>> 24) == 255 && contorno.contains(px - 1, py - 1, 3, 3)
+                        && sprite != fundo.getRGB(px, py)) {
+                    sobrepostos++;
+                    conferir(cena.getRGB(px, py) == (atras ? fundo.getRGB(px, py) : sprite),
+                            "Profundidade da arvore " + indice + (atras ? " por tras" : " pela frente"));
+                }
+            }
+        }
+        conferir(sobrepostos > 20, "Personagem cruza visualmente o tronco " + indice);
+    }
+}
