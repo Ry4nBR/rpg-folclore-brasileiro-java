@@ -4,7 +4,7 @@ Os caminhos das imagens nos catálogos são relativos à raiz dos recursos do JA
 
 ## Mapas, colisão e portais
 
-As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 2896 × 2172 e preservam a proporção 4:3. Foram ampliadas em 2× em cada dimensão por duplicação exata de pixels, sem suavização. A janela de 960 × 540, a escala visual dos personagens (`1.5`) e as coordenadas lógicas permanecem iguais. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
+As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem`, `colunas`, `linhas` e `tile`. Os quatro mapas usam 20 colunas por 15 linhas de 48 pixels, em um espaço lógico de 960 × 720. As imagens atuais em `mapas/` medem 5792 × 4344 e preservam a proporção 4:3. São duas ampliações sucessivas de 2× em cada dimensão por duplicação exata de pixels, sem suavização (4× sobre os arquivos originais). A janela de 960 × 540, o enquadramento e as coordenadas lógicas permanecem iguais. Use coordenadas lógicas para configurar portais, regiões, NPCs e colisão.
 
 | Chave | Formato e efeito |
 | --- | --- |
@@ -83,7 +83,7 @@ No menu, o painel inferior mantém o retrato da Cuca e explica a opção selecio
 
 ## Tamanho dos personagens e árvores de Fogo
 
-A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `1.5`: os três avatares, a Cuca e os nove adversários aparecem 50% maiores. O valor `1.0` restaura o tamanho anterior. A escala precisa ser positiva e finita.
+A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `3.0`: os três avatares, a Cuca e os nove adversários aparecem com o dobro do tamanho da escala anterior (`1.5`). O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
 
 O desenho cresce a partir da âncora dos pés, preservando as posições, a velocidade de caminhada, as colisões dos pés e as regiões de interação. Os recortes e arquivos originais dos sprites permanecem com suas dimensões originais; a ampliação usa interpolação de vizinho mais próximo.
 
