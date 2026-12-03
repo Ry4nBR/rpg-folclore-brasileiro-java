@@ -14,7 +14,7 @@ mvn compile exec:java
 2. Na Clareira, use **WASD** ou as **setas** para andar. Siga pela trilha de cinzas à esquerda até o portal da Arena do Fogo, pressione **E** e confirme com **Enter**.
 3. Na arena, aproxime-se de Mãe de Ouro no canto esquerdo, pressione **E** e confirme o desafio. Os próximos encontros ficam à direita e ao norte.
 
-Use **E** perto dos portais e NPCs. Nos menus de confirmação, as setas mudam a seleção, **Enter** confirma e **Esc** cancela.
+Segure **Shift** enquanto anda para correr com velocidade **2×**. Ao se aproximar de portais e NPCs, um balão indica **[E] Viajar** ou **[E] Conversar**. Pressione **E** pelo lado de fora: portais e personagens têm colisão. Nos menus de confirmação, as setas mudam a seleção, **Enter** confirma e **Esc** cancela.
 
 ## Batalhas
 

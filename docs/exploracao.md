@@ -14,7 +14,7 @@ As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem
 | `colisao.linha.N` | 20 caracteres por linha, com `.` para piso e `#` para bloqueio |
 | `colisao.caminho.N` | `x1,y1,x2,y2,x3,y3,...`. Poligono de piso em coordenadas logicas, aplicado sobre a grade antes dos ajustes. Caminhos podem se unir ou se sobrepor e exigem uma mascara base |
 | `colisao.ajuste.N` | `coluna,linha,x,y,largura,altura,estado`. Retângulo local dentro do tile que substitui o estado da máscara. Os retângulos dentro de um mesmo tile devem ficar separados |
-| `regiao.ID` | `tipo,x,y,largura,altura`. Retângulo de interação do tipo `PORTAL` ou `NPC`. As regiões do mapa devem ficar separadas e ter acesso pelo piso |
+| `regiao.ID` | `tipo,x,y,largura,altura`. Região do tipo `PORTAL` ou `NPC`. As regiões devem ficar separadas e ter aproximação pelo piso. A área dos portais é sólida |
 | `portal.ID` | `regiao,destino,chegadaX,chegadaY,direcao`. A chegada deve estar em piso livre, fora das regiões de interação |
 
 Por exemplo, `portal.clareira_fogo=clareira_fogo,arena_fogo,456,552,NORTE` usa a região da trilha de cinzas e posiciona os pés do avatar em `(456,552)` na Arena do Fogo. A interação com o portal da Planta fica no fim da trilha, antes do brejo. O deslocamento é cardinal e a colisão usa um retângulo de 12 × 8 pixels lógicos centrado nos pés.
@@ -73,7 +73,7 @@ A partir da Clareira, vá até a área alterada. A sobreposição de depuração
 
 A arte `mapas/clareira_inicial.png` usa a cruz de pedra entre quatro canteiros. Os caminhos configurados liberam a cruz, a margem sul do lago, as trilhas das duas cabanas superiores, a ponte de vitorias-regias e a curva ate a casa inferior. Canteiros, mata, agua fora da ponte e a fogueira do patio bloqueiam os pes.
 
-O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E ou Enter para iniciar a conversa.
+O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E para iniciar a conversa.
 
 Ao interagir com a Cuca, ela oferece ajuda em uma conversa com retrato à esquerda. Escolha **Sim** para entrar no menu ou **Não** para encerrar a conversa e continuar no mapa. Setas ou W/A/S/D escolhem a resposta, Enter confirma e Esc encerra. Também é possível clicar nos botões. A caminhada fica suspensa durante a conversa.
 
@@ -105,3 +105,13 @@ O minimapa fica no canto superior direito, com o jogador em ciano, inimigos em v
 `exploracao/primeiro-plano/arena_fogo.properties` descreve as três árvores em pé: cada linha informa a profundidade da base e o contorno poligonal em coordenadas lógicas. Os recortes usam a própria imagem do mapa. Acima da base, o personagem é desenhado por trás; abaixo dela, aparece pela frente. Os troncos caídos horizontais usam a máscara de colisão da arena.
 
 `MiniMapaEPrimeiroPlanoVerificacao` confere as posições dos inimigos e do jogador no minimapa, o marcador de vitória e os pixels de sobreposição das três árvores, pela frente e por trás. As prévias `fogo-minimapa*.png` e `fogo-arvore-*.png` ficam em `target/verificacoes-exploracao/`.
+
+## Aproximação, colisão e corrida
+
+Os seis portais têm a região `PORTAL` inteira bloqueada. Os dez NPCs usam uma base sólida de 22 × 10 unidades lógicas, alinhada aos pés; o desenho da cabeça pode sobrepor o cenário, conforme a profundidade. O avatar mantém seus pés de 12 × 8. O catálogo valida que há piso para chegar perto dos alvos e que as chegadas dos portais permanecem livres.
+
+`InteracaoPorProximidade` escolhe um único alvo a até 18 unidades lógicas da região de interação ou da base do NPC, usando distância real inclusive nas diagonais. O alvo mais próximo recebe o balão **[E] Conversar** ou **[E] Viajar**. A tecla E e a confirmação do teleporte usam o mesmo alcance. O balão some ao se afastar, abrir confirmação, conversar ou entrar em menus. Não é preciso entrar na área sólida.
+
+Segurar Shift com WASD ou setas duplica a velocidade e a cadência dos passos. Soltar Shift restaura a caminhada. Perder foco, sair da tela ou abrir uma confirmação limpa a corrida; após uma confirmação é preciso soltar e pressionar Shift novamente. O deslocamento continua subdividido em passos de no máximo um pixel lógico para impedir atravessar NPCs, portais e troncos ao correr.
+
+`CorridaVerificacao` verifica a velocidade 2× nas quatro direções. `ProximidadeEColisaoVerificacao` verifica os 16 alvos, suas barreiras durante a corrida, a escolha do alvo, a repetição da tecla E e os limites dos balões. As prévias `dica-e-cuca.png`, `dica-e-portal.png` e `dica-e-confirmacao.png` ficam em `target/verificacoes-exploracao/`.
