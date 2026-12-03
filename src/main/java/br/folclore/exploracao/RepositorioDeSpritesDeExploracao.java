@@ -114,7 +114,8 @@ public final class RepositorioDeSpritesDeExploracao {
         }
         try {
             String[] campos = configuracao.split(",", -1);
-            if (campos.length != 7 || !campos[0].startsWith("/sprites_movimentacao/")) {
+            if (campos.length != 7
+                    || !(campos[0].startsWith("/sprites_movimentacao/") || campos[0].startsWith("/sprites/"))) {
                 throw new IllegalArgumentException("Formato de pose inválido");
             }
             BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(campos[0]);

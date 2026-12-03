@@ -7,6 +7,7 @@ import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.telas.Tela;
 import br.folclore.ui.telas.TelaBatalha;
 import br.folclore.ui.telas.TelaExploracao;
@@ -58,6 +59,12 @@ public final class RenderizacaoDaExploracaoVerificacao {
             }
         }
         conferir(totalNpcs == 10, "Dez NPCs renderizados");
+        var batatao = mapas.npcs("arena_fogo").stream().filter(npc -> npc.id().equals("batatao"))
+                .findFirst().orElseThrow().pose().imagem();
+        var folhaBatatao = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_batatao.png");
+        conferir(batatao.getWidth() == 313 && batatao.getHeight() == 313
+                && batatao.getRGB(150, 150) == folhaBatatao.getRGB(150, 150),
+                "NPC do Batatão usa o primeiro quadro da folha de batalha");
         salvar(new TelaMenuClareira(gerenciador, sessao, new EstadoExploracao(clareira, "saci"), () -> {},
                 new CheckpointDaClareira(sessao, dados -> true)), "menu-cuca");
     }
