@@ -73,7 +73,13 @@ A partir da Clareira, vá até a área alterada. A sobreposição de depuração
 
 A arte `mapas/clareira_inicial.png` usa a cruz de pedra entre quatro canteiros. Os caminhos configurados liberam a cruz, a margem sul do lago, as trilhas das duas cabanas superiores, a ponte de vitorias-regias e a curva ate a casa inferior. Canteiros, mata, agua fora da ponte e a fogueira do patio bloqueiam os pes.
 
-O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E ou Enter para abrir o menu da Clareira.
+O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E ou Enter para iniciar a conversa.
+
+Ao interagir com a Cuca, ela oferece ajuda em uma conversa com retrato à esquerda. Escolha **Sim** para entrar no menu ou **Não** para encerrar a conversa e continuar no mapa. Setas ou W/A/S/D escolhem a resposta, Enter confirma e Esc encerra. Também é possível clicar nos botões. A caminhada fica suspensa durante a conversa.
+
+No menu, o painel inferior mantém o retrato da Cuca e explica a opção selecionada pelas setas ou pelo mouse. **Curar ferimentos** restaura gratuitamente todos os PV dos integrantes da equipe ativa, incluindo os nocauteados, e salva o progresso. A cura preserva os usos dos golpes. Se o salvamento falhar, a cura continua aplicada e o painel avisa para tentar salvar novamente. **Voltar** ou Esc retorna à exploração.
+
+`ConversaDaCucaVerificacao` verifica as respostas por teclado e mouse, a suspensão da caminhada, as explicações das opções, a cura dos seis integrantes, o salvamento e a falha de gravação. As prévias `conversa-cuca.png`, `cuca-ajuda-*.png` e `cuca-ferimentos-curados.png` são geradas em `target/verificacoes-exploracao/`.
 
 ## Tamanho dos personagens e árvores de Fogo
 
