@@ -112,15 +112,21 @@ public final class TelaExploracao implements Tela {
     }
 
     private void montarCenario(DefinicaoMapa mapa, BufferedImage imagem) {
-        MapaDeColisao colisao = catalogo.colisao(mapa.id());
         this.mapa = mapa;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
-        aplicarVisual(imagem, mapa.usaImagemDestruida(sessao.progressoDeArenas()));
+        aplicarCenario(imagem, mapa.usaImagemDestruida(sessao.progressoDeArenas()));
         primeiroPlano = PrimeiroPlanoDoMapa.carregar(mapa);
-        movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
                 ConfiguracoesUi.ZOOM_MAPA);
         projecao.acompanhar(estado.x(), estado.y());
+    }
+
+    private void aplicarCenario(BufferedImage imagem, boolean destruido) {
+        miniMapa = new MiniMapa(mapa, imagem, npcs);
+        this.imagem = imagem;
+        cenarioDestruido = destruido;
+        MapaDeColisao colisao = catalogo.colisao(mapa.id(), destruido);
+        movimento = new MovimentoDoAvatar(estado, colisao);
         if (Boolean.getBoolean("folclore.exploracao.debug")) {
             Path2D solidos = new Path2D.Double();
             colisao.paraCadaTrechoSolido(trecho -> solidos.append(trecho, false));
@@ -132,10 +138,11 @@ public final class TelaExploracao implements Tela {
         }
     }
 
-    private void aplicarVisual(BufferedImage imagem, boolean destruido) {
-        miniMapa = new MiniMapa(mapa, imagem, npcs);
-        this.imagem = imagem;
-        cenarioDestruido = destruido;
+    private void sincronizarCenario() {
+        boolean destruido = mapa.usaImagemDestruida(sessao.progressoDeArenas());
+        if (destruido != cenarioDestruido) {
+            aplicarCenario(catalogo.carregarImagem(mapa.id(), destruido), destruido);
+        }
     }
 
     private static Shape criarGrade(DefinicaoMapa mapa) {
@@ -289,6 +296,7 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void atualizar() {
+        sincronizarCenario();
         long agora = System.nanoTime();
         double segundos = (agora - ultimaAtualizacao) / 1_000_000_000.0;
         ultimaAtualizacao = agora;
@@ -306,10 +314,7 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        boolean destruido = mapa.usaImagemDestruida(sessao.progressoDeArenas());
-        if (destruido != cenarioDestruido) {
-            aplicarVisual(catalogo.carregarImagem(mapa.id(), destruido), destruido);
-        }
+        sincronizarCenario();
         projecao.acompanhar(estado.x(), estado.y());
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);

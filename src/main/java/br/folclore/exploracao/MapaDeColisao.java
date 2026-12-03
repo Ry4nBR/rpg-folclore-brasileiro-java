@@ -15,15 +15,11 @@ public final class MapaDeColisao {
     private final boolean temMascara;
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas) {
-        this(mapa, linhas, List.of());
-    }
-
-    MapaDeColisao(DefinicaoMapa mapa, List<String> linhas, List<String> refinamentos) {
-        this(mapa, linhas, refinamentos, List.of());
+        this(mapa, linhas, List.of(), List.of(), List.of());
     }
 
     MapaDeColisao(DefinicaoMapa mapa, List<String> linhas, List<String> refinamentos,
-                  List<String> caminhos) {
+                  List<String> caminhos, List<String> obstaculos) {
         this.mapa = mapa;
         temMascara = !linhas.isEmpty();
         bloqueios = new boolean[mapa.linhas()][mapa.colunas()];
@@ -32,37 +28,37 @@ public final class MapaDeColisao {
             pixelsSolidos[y] = new BitSet(mapa.largura());
         }
         lerTiles(linhas);
-        abrirCaminhos(caminhos);
+        aplicarPoligonos(obstaculos, true);
+        aplicarPoligonos(caminhos, false);
         aplicarRefinamentos(refinamentos);
     }
 
-    // Poligonos em coordenadas do mundo permitem acompanhar curvas e pontes da arte.
-    private void abrirCaminhos(List<String> caminhos) {
-        if (!caminhos.isEmpty() && !temMascara) {
-            throw new IllegalArgumentException("Caminhos exigem uma mascara em " + mapa.id());
+    private void aplicarPoligonos(List<String> poligonos, boolean solido) {
+        if (!poligonos.isEmpty() && !temMascara) {
+            throw new IllegalArgumentException("Polígonos exigem uma máscara em " + mapa.id());
         }
-        for (String regra : caminhos) {
+        for (String regra : poligonos) {
             String[] campos = regra.split(",", -1);
             if (campos.length < 6 || campos.length % 2 != 0) {
-                throw new IllegalArgumentException("Poligono de caminho invalido em " + mapa.id());
+                throw new IllegalArgumentException("Polígono de colisão inválido em " + mapa.id());
             }
             Polygon caminho = new Polygon();
             for (int i = 0; i < campos.length; i += 2) {
                 int x = Integer.parseInt(campos[i].trim());
                 int y = Integer.parseInt(campos[i + 1].trim());
                 if (x < 0 || y < 0 || x > mapa.largura() || y > mapa.altura()) {
-                    throw new IllegalArgumentException("Caminho fora do mapa " + mapa.id());
+                    throw new IllegalArgumentException("Polígono fora do mapa " + mapa.id());
                 }
                 caminho.addPoint(x, y);
             }
             Rectangle limites = caminho.getBounds();
             if (limites.isEmpty()) {
-                throw new IllegalArgumentException("Caminho sem area em " + mapa.id());
+                throw new IllegalArgumentException("Polígono sem área em " + mapa.id());
             }
             for (int y = limites.y; y < limites.y + limites.height; y++) {
                 for (int x = limites.x; x < limites.x + limites.width; x++) {
                     if (caminho.contains(x + 0.5, y + 0.5)) {
-                        pixelsSolidos[y].clear(x);
+                        pixelsSolidos[y].set(x, solido);
                     }
                 }
             }

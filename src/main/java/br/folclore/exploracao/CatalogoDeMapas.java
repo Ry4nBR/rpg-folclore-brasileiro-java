@@ -22,9 +22,11 @@ public final class CatalogoDeMapas {
             "/exploracao/mapas/arena_agua.properties");
 
     private final Map<String, DefinicaoMapa> mapas;
-    private final Map<String, MapaDeColisao> colisoes;
+    private final Map<String, Colisoes> colisoes;
     private final Map<String, List<Portal>> portais;
     private final Map<String, List<NpcDeMapa>> npcs;
+
+    private record Colisoes(MapaDeColisao base, MapaDeColisao restaurada) {}
 
     public CatalogoDeMapas() {
         this(CONFIGURACOES);
@@ -36,7 +38,7 @@ public final class CatalogoDeMapas {
 
     CatalogoDeMapas(List<String> configuracoes, String caminhoPoses) {
         Map<String, DefinicaoMapa> definicoes = new HashMap<>();
-        Map<String, MapaDeColisao> mascaras = new HashMap<>();
+        Map<String, Colisoes> mascaras = new HashMap<>();
         Map<String, List<Portal>> rotas = new HashMap<>();
         Map<String, List<NpcDeMapa>> personagens = new HashMap<>();
         Properties poses = lerPoses(caminhoPoses);
@@ -85,7 +87,12 @@ public final class CatalogoDeMapas {
     }
 
     public MapaDeColisao colisao(String id) {
-        return colisoes.get(obter(id).id());
+        return colisoes.get(obter(id).id()).base();
+    }
+
+    public MapaDeColisao colisao(String id, boolean destruida) {
+        Colisoes variantes = colisoes.get(obter(id).id());
+        return destruida ? variantes.base() : variantes.restaurada();
     }
 
     public void validarParaExploracao() {
@@ -96,8 +103,10 @@ public final class CatalogoDeMapas {
             }
             double x = (mapa.colunaInicial() + 0.5) * mapa.tamanhoTile();
             double y = (mapa.linhaInicial() + 0.5) * mapa.tamanhoTile();
-            MapaDeColisao colisao = colisao(mapa.id());
-            if (!colisao.temMascara() || !colisao.permite(MovimentoDoAvatar.areaDosPes(x, y))
+            var pes = MovimentoDoAvatar.areaDosPes(x, y);
+            var variantes = colisoes.get(mapa.id());
+            if (!variantes.base().temMascara() || !variantes.base().permite(pes)
+                    || !variantes.restaurada().temMascara() || !variantes.restaurada().permite(pes)
                     || mapa.regiaoEm(x, y).isPresent()) {
                 throw new IllegalArgumentException("Máscara ou surgimento inválido em " + mapa.id());
             }
@@ -125,7 +134,7 @@ public final class CatalogoDeMapas {
         return poses;
     }
 
-    private static DefinicaoMapa carregar(String caminho, Map<String, MapaDeColisao> mascaras,
+    private static DefinicaoMapa carregar(String caminho, Map<String, Colisoes> mascaras,
                                          Map<String, List<Portal>> rotas, Map<String, List<NpcDeMapa>> personagens,
                                          Properties poses) {
         try (InputStream fluxo = CatalogoDeMapas.class.getResourceAsStream(caminho)) {
@@ -140,22 +149,28 @@ public final class CatalogoDeMapas {
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
                     dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados),
                     lerRecuperacao(dados.getProperty("recuperacao")));
-            MapaDeColisao colisao = lerColisao(mapa, dados);
             List<NpcDeMapa> npcsDoMapa = lerNpcs(mapa, dados, poses);
-            colisao.posicionarNpcs(npcsDoMapa);
-            colisao.bloquearPortais();
-            validarRegioes(mapa, colisao);
-            var recuperacao = mapa.recuperacao();
-            if (recuperacao != null && (!colisao.permite(MovimentoDoAvatar.areaDosPes(recuperacao.x(), recuperacao.y()))
-                    || mapa.regiaoEm(recuperacao.x(), recuperacao.y()).isPresent())) {
-                throw new IllegalArgumentException("Ponto de recuperação bloqueado em " + mapa.id());
-            }
-            mascaras.put(mapa.id(), colisao);
+            MapaDeColisao base = lerColisao(mapa, dados, "colisao.", npcsDoMapa);
+            String prefixoRestaurado = "colisao.restaurada.";
+            MapaDeColisao restaurada = dados.stringPropertyNames().stream().anyMatch(chave -> chave.startsWith(prefixoRestaurado))
+                    ? lerColisao(mapa, dados, prefixoRestaurado, npcsDoMapa) : base;
+            mascaras.put(mapa.id(), new Colisoes(base, restaurada));
             rotas.put(mapa.id(), lerPortais(mapa.id(), dados));
             personagens.put(mapa.id(), npcsDoMapa);
             return mapa;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("Configuração inválida em " + caminho + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static void validarColisao(DefinicaoMapa mapa, MapaDeColisao colisao, List<NpcDeMapa> npcs) {
+        colisao.posicionarNpcs(npcs);
+        colisao.bloquearPortais();
+        validarRegioes(mapa, colisao);
+        var recuperacao = mapa.recuperacao();
+        if (recuperacao != null && (!colisao.permite(MovimentoDoAvatar.areaDosPes(recuperacao.x(), recuperacao.y()))
+                || mapa.regiaoEm(recuperacao.x(), recuperacao.y()).isPresent())) {
+            throw new IllegalArgumentException("Ponto de recuperação bloqueado em " + mapa.id());
         }
     }
 
@@ -225,7 +240,8 @@ public final class CatalogoDeMapas {
                     throw new IllegalArgumentException("Região de portal ausente: " + portal.id());
                 }
                 DefinicaoMapa destino = obter(portal.destino());
-                if (!colisao(destino.id()).permite(MovimentoDoAvatar.areaDosPes(portal.chegadaX(), portal.chegadaY()))
+                var pes = MovimentoDoAvatar.areaDosPes(portal.chegadaX(), portal.chegadaY());
+                if (!colisao(destino.id(), true).permite(pes) || !colisao(destino.id(), false).permite(pes)
                         || destino.regiaoEm(portal.chegadaX(), portal.chegadaY()).isPresent()) {
                     throw new IllegalArgumentException("Chegada de portal inválida: " + portal.id());
                 }
@@ -279,30 +295,32 @@ public final class CatalogoDeMapas {
         return false;
     }
 
-    private static MapaDeColisao lerColisao(DefinicaoMapa mapa, Properties dados) {
-        String prefixo = "colisao.linha.";
+    private static MapaDeColisao lerColisao(DefinicaoMapa mapa, Properties dados, String prefixo,
+                                          List<NpcDeMapa> npcs) {
+        String prefixoLinha = prefixo + "linha.";
         List<String> linhas = new ArrayList<>();
-        long total = dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo)).count();
+        long total = dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixoLinha)).count();
         if (total != 0) {
             if (total != mapa.linhas()) {
                 throw new IllegalArgumentException("A máscara precisa de " + mapa.linhas() + " linhas");
             }
             for (int y = 0; y < mapa.linhas(); y++) {
-                String linha = dados.getProperty(prefixo + y);
+                String linha = dados.getProperty(prefixoLinha + y);
                 if (linha == null) {
                     throw new IllegalArgumentException("Linha de colisão ausente: " + y);
                 }
                 linhas.add(linha);
             }
         }
-        // Formato: coluna,linha,x,y,largura,altura,estado
-        List<String> refinamentos = dados.stringPropertyNames().stream()
-                .filter(chave -> chave.startsWith("colisao.ajuste."))
+        var colisao = new MapaDeColisao(mapa, linhas, valoresComPrefixo(dados, prefixo + "ajuste."),
+                valoresComPrefixo(dados, prefixo + "caminho."), valoresComPrefixo(dados, prefixo + "obstaculo."));
+        validarColisao(mapa, colisao, npcs);
+        return colisao;
+    }
+
+    private static List<String> valoresComPrefixo(Properties dados, String prefixo) {
+        return dados.stringPropertyNames().stream().filter(chave -> chave.startsWith(prefixo))
                 .sorted().map(dados::getProperty).toList();
-        List<String> caminhos = dados.stringPropertyNames().stream()
-                .filter(chave -> chave.startsWith("colisao.caminho."))
-                .sorted().map(dados::getProperty).toList();
-        return new MapaDeColisao(mapa, linhas, refinamentos, caminhos);
     }
 
     private static int lerInteiro(Properties dados, String chave) {

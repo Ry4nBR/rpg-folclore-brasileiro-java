@@ -30,12 +30,13 @@ public final class TransicaoDeMapa {
             throw new IllegalArgumentException("Portal fora de alcance.");
         }
         DefinicaoMapa destino = catalogo.obter(portal.destino());
-        if (!catalogo.colisao(destino.id()).permite(MovimentoDoAvatar.areaDosPes(portal.chegadaX(), portal.chegadaY()))
+        boolean destruido = destino.usaImagemDestruida(sessao.progressoDeArenas());
+        if (!catalogo.colisao(destino.id(), destruido)
+                .permite(MovimentoDoAvatar.areaDosPes(portal.chegadaX(), portal.chegadaY()))
                 || destino.regiaoEm(portal.chegadaX(), portal.chegadaY()).isPresent()) {
             throw new IllegalArgumentException("Chegada indisponível.");
         }
-        montarCenario.accept(destino, catalogo.carregarImagem(destino.id(),
-                destino.usaImagemDestruida(sessao.progressoDeArenas())));
+        montarCenario.accept(destino, catalogo.carregarImagem(destino.id(), destruido));
         if (destino.indiceArena() >= 0) {
             sessao.visitarArena(destino.indiceArena());
         }

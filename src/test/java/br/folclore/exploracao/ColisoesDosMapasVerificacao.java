@@ -67,6 +67,7 @@ public final class ColisoesDosMapasVerificacao {
                         "Bordas de " + id);
                 RenderizacaoDaExploracaoVerificacao.salvar(new TelaExploracao(catalogo, sessao, estado), id + "-colisao");
             }
+            verificarFogoRestaurado(catalogo, sessao);
         } finally {
             if (antes == null) {
                 System.clearProperty(propriedade);
@@ -99,6 +100,25 @@ public final class ColisoesDosMapasVerificacao {
             conferir(piso == (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC),
                     "Portal solido e aproximacao de NPC livre: " + regiao.id());
         }
+    }
+
+    private static void verificarFogoRestaurado(CatalogoDeMapas catalogo, SessaoDeJogo sessao) throws IOException {
+        var mapa = catalogo.obter("arena_fogo");
+        var estado = new EstadoExploracao(mapa, "saci");
+        var colisao = catalogo.colisao(mapa.id(), false);
+        var visitados = visitar(mapa, colisao, (int) estado.x(), (int) estado.y());
+        for (int[] ponto : new int[][]{{125, 300}, {210, 250}, {200, 500}, {436, 355}, {728, 485}, {320, 618}}) {
+            conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
+                    "Árvore em pé, grama, planta ou pedra impede passagem: " + ponto[0] + "," + ponto[1]);
+        }
+        for (int[] ponto : new int[][]{{560, 236}, {690, 307}, {450, 400}}) {
+            conferir(!colisao.permite(MovimentoDoAvatar.areaDosPes(ponto[0], ponto[1])),
+                    "Tronco caído deve bloquear: " + ponto[0] + "," + ponto[1]);
+        }
+        sessao.visitarArena(0);
+        for (int encontro = 0; encontro < 3; encontro++) sessao.registrarVitoriaNoEncontro();
+        var tela = new TelaExploracao(catalogo, sessao, estado);
+        RenderizacaoDaExploracaoVerificacao.salvar(tela, "arena_fogo-restaurada-colisao");
     }
 
     private static boolean[] visitar(DefinicaoMapa mapa, MapaDeColisao colisao, int x, int y) {
