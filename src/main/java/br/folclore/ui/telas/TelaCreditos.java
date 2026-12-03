@@ -1,15 +1,19 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 public class TelaCreditos implements Tela {
     private static final int DURACAO_ROLAGEM = 900;
+    private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/creditos.png");
     private final Runnable aoTerminar;
     private int deslocamentoVertical;
     private boolean finalizado;
@@ -37,8 +41,9 @@ public class TelaCreditos implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, 960, 540);
+        g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
+        g.setColor(new Color(0, 0, 0, 120));
+        g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
         g.setColor(Color.WHITE);
         desenharLinhaCentralizada(g, "RPG do Folclore Brasileiro", 30, 600 - deslocamentoVertical);
         desenharLinhaCentralizada(g, "Ryan Amorim (Back-end, POO, Lógica de Batalha, IA)",
@@ -67,7 +72,7 @@ public class TelaCreditos implements Tela {
     private void desenharLinhaCentralizada(Graphics2D g, String texto, int tamanhoFonte, int y) {
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, tamanhoFonte));
         FontMetrics metricas = g.getFontMetrics();
-        g.drawString(texto, (960 - metricas.stringWidth(texto)) / 2, y);
+        g.drawString(texto, (ConfiguracoesUi.LARGURA - metricas.stringWidth(texto)) / 2, y);
     }
 
     private void finalizar() {
