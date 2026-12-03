@@ -22,7 +22,9 @@ public final class PortaisVerificacao {
         toque(tela, KeyEvent.VK_E);
         sim(tela);
         conferir(estado.x() == 456 && estado.y() == 504, "Sem portal fora da região");
-        estado.atualizarPose(901, 369, Direcao.LESTE);
+        var planta = clareira.regioes().stream().filter(regiao -> regiao.id().equals("clareira_planta")).findFirst().orElseThrow();
+        var perto = pontoDeAproximacao(catalogo, clareira.id(), planta);
+        estado.atualizarPose(perto.x, perto.y, Direcao.LESTE);
         toque(tela, KeyEvent.VK_E);
         sim(tela);
         conferir(estado.mapaId().equals(clareira.id()), "Planta trancada no início");
@@ -69,8 +71,9 @@ public final class PortaisVerificacao {
         var portal = catalogo.portal(origem, regiao.id()).orElseThrow();
         var estado = new EstadoExploracao(catalogo.obter(origem), "saci");
         var tela = new TelaExploracao(catalogo, sessao, estado);
-        double x = regiao.area().getCenterX();
-        double y = regiao.area().getCenterY();
+        var ponto = pontoDeAproximacao(catalogo, origem, regiao);
+        double x = ponto.x;
+        double y = ponto.y;
         estado.atualizarPose(x, y, Direcao.SUL);
         toque(tela, KeyEvent.VK_E);
         toque(tela, KeyEvent.VK_ENTER);
@@ -95,7 +98,7 @@ public final class PortaisVerificacao {
         String base = "colunas=20\nlinhas=15\ntile=48\ninicio.coluna=9\ninicio.linha=10\ninicio.direcao=NORTE\n";
         try {
             Files.writeString(origem, base + "id=origem\nimagem=/mapas/clareira_inicial.png\n"
-                    + "regiao.saida=PORTAL,450,500,30,30\nportal.ida=saida,destino,402,510,LESTE\n");
+                    + "regiao.saida=PORTAL,450,475,30,18\nportal.ida=saida,destino,402,510,LESTE\n");
             Files.writeString(destino, base + "id=destino\nimagem=/mapas/imagem-inexistente.png\n");
             var catalogo = new CatalogoDeMapas(List.of("/verificacao-origem.properties", "/verificacao-destino.properties"));
             var estado = new EstadoExploracao(catalogo.obter("origem"), "saci");
@@ -118,6 +121,21 @@ public final class PortaisVerificacao {
                 sessao.registrarVitoriaNoEncontro();
             }
         }
+    }
+
+    static java.awt.Point pontoDeAproximacao(CatalogoDeMapas catalogo, String id, RegiaoDeInteracao regiao) {
+        var mapa = catalogo.obter(id);
+        var area = InteracaoPorProximidade.areaDeAlcance(regiao);
+        for (int y = Math.max(0, area.y); y < Math.min(mapa.altura(), area.getMaxY()); y++) {
+            for (int x = Math.max(0, area.x); x < Math.min(mapa.largura(), area.getMaxX()); x++) {
+                if (catalogo.colisao(id).permite(MovimentoDoAvatar.areaDosPes(x, y))
+                        && InteracaoPorProximidade.encontrar(mapa, catalogo.npcs(id), x, y)
+                                .filter(regiao::equals).isPresent()) {
+                    return new java.awt.Point(x, y);
+                }
+            }
+        }
+        throw new AssertionError("Sem aproximacao para " + regiao.id());
     }
 
     static void toque(TelaExploracao tela, int tecla) {

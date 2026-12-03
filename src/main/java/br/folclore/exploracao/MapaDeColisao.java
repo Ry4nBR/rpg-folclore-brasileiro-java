@@ -158,6 +158,17 @@ public final class MapaDeColisao {
         }
     }
 
+    void bloquearPortais() {
+        for (var regiao : mapa.regioes()) {
+            if (regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL) {
+                if (regiao.area().getMaxX() > mapa.largura() || regiao.area().getMaxY() > mapa.altura()) {
+                    throw new IllegalArgumentException("Portal fora do mapa: " + regiao.id());
+                }
+                preencher(regiao.area(), true);
+            }
+        }
+    }
+
     public boolean bloqueado(int coluna, int linha) {
         return bloqueios[linha][coluna];
     }

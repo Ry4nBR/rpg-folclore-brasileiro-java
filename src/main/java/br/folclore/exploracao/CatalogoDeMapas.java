@@ -127,6 +127,7 @@ public final class CatalogoDeMapas {
             MapaDeColisao colisao = lerColisao(mapa, dados);
             List<NpcDeMapa> npcsDoMapa = lerNpcs(mapa, dados, poses);
             colisao.posicionarNpcs(npcsDoMapa);
+            colisao.bloquearPortais();
             validarRegioes(mapa, colisao);
             var recuperacao = mapa.recuperacao();
             if (recuperacao != null && (!colisao.permite(MovimentoDoAvatar.areaDosPes(recuperacao.x(), recuperacao.y()))
@@ -240,17 +241,21 @@ public final class CatalogoDeMapas {
             if (anteriores.stream().anyMatch(anterior -> area.intersects(anterior.area()))) {
                 throw new IllegalArgumentException("Região sobreposta: " + regiao.id());
             }
-            if (!temPiso(regiao, colisao)) {
+            if (!temPiso(mapa, regiao, colisao)) {
                 throw new IllegalArgumentException("Região sem piso caminhável: " + regiao.id());
             }
             anteriores.add(regiao);
         }
     }
 
-    private static boolean temPiso(RegiaoDeInteracao regiao, MapaDeColisao colisao) {
-        for (int y = regiao.y(); y < regiao.y() + regiao.altura(); y++) {
-            for (int x = regiao.x(); x < regiao.x() + regiao.largura(); x++) {
-                if (colisao.permite(MovimentoDoAvatar.areaDosPes(x, y))) {
+    private static boolean temPiso(DefinicaoMapa mapa, RegiaoDeInteracao regiao, MapaDeColisao colisao) {
+        var alcance = InteracaoPorProximidade.areaDeAlcance(regiao);
+        for (int y = alcance.y; y <= alcance.getMaxY(); y++) {
+            for (int x = alcance.x; x <= alcance.getMaxX(); x++) {
+                if (regiao.area().intersects(MovimentoDoAvatar.areaDosPes(x, y))) continue;
+                if (colisao.permite(MovimentoDoAvatar.areaDosPes(x, y))
+                        && InteracaoPorProximidade.encontrar(mapa, List.of(), x, y)
+                                .filter(regiao::equals).isPresent()) {
                     return true;
                 }
             }

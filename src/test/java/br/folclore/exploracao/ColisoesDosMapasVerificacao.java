@@ -43,9 +43,12 @@ public final class ColisoesDosMapasVerificacao {
                 }
                 for (var regiao : mapa.regioes()) {
                     boolean acessivel = false;
-                    for (int y = regiao.y(); y < regiao.y() + regiao.altura() && !acessivel; y++) {
-                        for (int x = regiao.x(); x < regiao.x() + regiao.largura(); x++) {
-                            if (visitados[y * mapa.largura() + x]) {
+                    var alcance = InteracaoPorProximidade.areaDeAlcance(regiao);
+                    for (int y = Math.max(0, alcance.y); y < Math.min(mapa.altura(), alcance.getMaxY()) && !acessivel; y++) {
+                        for (int x = Math.max(0, alcance.x); x < Math.min(mapa.largura(), alcance.getMaxX()); x++) {
+                            if (visitados[y * mapa.largura() + x]
+                                    && InteracaoPorProximidade.encontrar(mapa, catalogo.npcs(id), x, y)
+                                            .filter(regiao::equals).isPresent()) {
                                 acessivel = true;
                                 break;
                             }
@@ -78,7 +81,7 @@ public final class ColisoesDosMapasVerificacao {
 
     private static void verificarNovaClareira(DefinicaoMapa mapa, MapaDeColisao colisao, boolean[] visitados) {
         int[][] caminhos = {{468, 275}, {380, 365}, {550, 365}, {468, 440},
-                {468, 190}, {78, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371}, {901, 369},
+                {468, 190}, {104, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371}, {868, 369},
                 {770, 145}, {680, 230}, {280, 310}, {185, 148}, {490, 555}, {650, 610}, {724, 596}};
         for (int[] ponto : caminhos) {
             conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
@@ -91,9 +94,10 @@ public final class ColisoesDosMapasVerificacao {
                     "Obstaculo liberado em " + ponto[0] + "," + ponto[1]);
         }
         for (var regiao : mapa.regioes()) {
-            conferir(colisao.permite(MovimentoDoAvatar.areaDosPes(
-                    regiao.area().getCenterX(), regiao.area().getCenterY())),
-                    "Centro da interacao precisa de piso: " + regiao.id());
+            boolean piso = colisao.permite(MovimentoDoAvatar.areaDosPes(
+                    regiao.area().getCenterX(), regiao.area().getCenterY()));
+            conferir(piso == (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC),
+                    "Portal solido e aproximacao de NPC livre: " + regiao.id());
         }
     }
 
