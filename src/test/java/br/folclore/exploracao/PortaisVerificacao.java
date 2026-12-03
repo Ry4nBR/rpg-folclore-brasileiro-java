@@ -6,6 +6,7 @@ import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.telas.TelaExploracao;
 import br.folclore.ui.telas.TelaMenuClareira;
+import br.folclore.ui.telas.TelaConversaDaCuca;
 import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,6 +52,12 @@ public final class PortaisVerificacao {
                 new CheckpointDaClareira(sessao, dados -> true));
         gerenciador.trocarPara(tela);
         ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_E);
+        conferir(gerenciador.atual instanceof TelaConversaDaCuca, "Cuca oferece ajuda antes do menu");
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_ENTER);
+        conferir(gerenciador.atual == tela, "Nao encerra a conversa");
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_E);
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_LEFT);
+        ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_ENTER);
         conferir(gerenciador.atual instanceof TelaMenuClareira, "Cuca abre menu na casa inferior");
         ResultadosNaExploracaoVerificacao.toque(gerenciador, KeyEvent.VK_ESCAPE);
         conferir(gerenciador.atual == tela && estado.mapaId().equals("clareira_inicial"),

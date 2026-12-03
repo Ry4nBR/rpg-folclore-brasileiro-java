@@ -177,7 +177,8 @@ public final class TelaExploracao implements Tela {
             npcs.stream().filter(npc -> npc.regiao().equals(regiao)).findFirst().ifPresent(this::conversarNaArena);
         } else if (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC && regiao.id().equals("cuca")
                 && gerenciador != null) {
-            abrirMenuDaClareira();
+            gerenciador.trocarPara(new TelaConversaDaCuca(this, this::abrirMenuDaClareira,
+                    this::retomarExploracao));
         } else {
             interagir.accept(regiao);
         }
