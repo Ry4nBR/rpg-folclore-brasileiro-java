@@ -23,6 +23,7 @@ import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import br.folclore.ui.componentes.MiniMapa;
+import br.folclore.ui.componentes.BalaoDeInteracao;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -61,6 +62,7 @@ public final class TelaExploracao implements Tela {
     private ConfirmacaoSimNao confirmacao;
     private CaixaDeTexto aviso;
     private long fimDoAviso;
+    private boolean ativa = true;
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado) {
         this(catalogo, sessao, estado, regiao -> {});
@@ -224,6 +226,7 @@ public final class TelaExploracao implements Tela {
     }
 
     private void retomarExploracao() {
+        ativa = true;
         entrada.limpar();
         atualizarAvatar();
         animacao.parar();
@@ -319,6 +322,9 @@ public final class TelaExploracao implements Tela {
             }
         }
         miniMapa.desenhar(g, estado, projecao, sessao);
+        if (ativa && confirmacao == null && aviso == null) {
+            desenharDicaDeInteracao(g);
+        }
         if (confirmacao != null) {
             confirmacao.desenhar(g);
         }
@@ -352,6 +358,21 @@ public final class TelaExploracao implements Tela {
         }
         desenhos.sort(Comparator.comparingDouble(Desenho::profundidade));
         desenhos.forEach(desenho -> desenho.desenhar().run());
+    }
+
+    private void desenharDicaDeInteracao(Graphics2D g) {
+        InteracaoPorProximidade.encontrar(mapa, npcs, estado.x(), estado.y()).ifPresent(regiao -> {
+            double x = regiao.area().getCenterX(), y = regiao.y();
+            var npc = npcs.stream().filter(item -> item.regiao().equals(regiao)).findFirst();
+            if (npc.isPresent()) {
+                var personagem = npc.get();
+                x = personagem.x();
+                y = personagem.y() - personagem.pose().ancoraY() * personagem.pose().escala()
+                        * sprites.escala() / projecao.zoom();
+            }
+            var ponto = projecao.paraTela(x, y);
+            BalaoDeInteracao.desenhar(g, ponto.getX(), ponto.getY(), regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL);
+        });
     }
 
     private void desenharAvatar(Graphics2D g) {
@@ -394,6 +415,7 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void aoSair() {
+        ativa = false;
         entrada.limpar();
         animacao.parar();
     }
