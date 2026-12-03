@@ -23,6 +23,19 @@ public final class EntradaDaExploracaoVerificacao {
             conferir(entrada.direcaoAtiva() == null, "Soltar teclas");
         }
 
+        entrada.pressionar(KeyEvent.VK_SHIFT);
+        conferir(entrada.correndo() && entrada.direcaoAtiva() == null, "Shift prepara corrida sem mover sozinho");
+        entrada.soltar(KeyEvent.VK_SHIFT);
+        conferir(!entrada.correndo(), "Soltar Shift encerra corrida");
+        entrada.pressionar(KeyEvent.VK_SHIFT);
+        entrada.suspender();
+        entrada.pressionar(KeyEvent.VK_SHIFT);
+        conferir(!entrada.correndo(), "Modal exige soltar Shift antes de correr novamente");
+        entrada.soltar(KeyEvent.VK_SHIFT);
+        entrada.pressionar(KeyEvent.VK_SHIFT);
+        conferir(entrada.correndo(), "Nova pressao de Shift permite corrida");
+        entrada.limpar();
+        conferir(!entrada.correndo(), "Perder foco limpa Shift");
         var catalogo = new CatalogoDeMapas();
         var mapa = catalogo.obter("clareira_inicial");
         var estado = new EstadoExploracao(mapa, "saci");

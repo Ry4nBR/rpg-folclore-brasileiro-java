@@ -9,10 +9,15 @@ import java.util.Set;
 public final class EntradaDeExploracao {
     private final Map<Integer, Direcao> direcoesPressionadas = new LinkedHashMap<>();
     private boolean interacaoPressionada;
+    private boolean shiftPressionado;
     private final Set<Integer> bloqueadasAteSoltar = new HashSet<>();
 
     public boolean pressionar(int codigo) {
         if (bloqueadasAteSoltar.contains(codigo)) {
+            return false;
+        }
+        if (codigo == KeyEvent.VK_SHIFT) {
+            shiftPressionado = true;
             return false;
         }
         if (codigo == KeyEvent.VK_E) {
@@ -34,6 +39,7 @@ public final class EntradaDeExploracao {
     }
 
     public void soltar(int codigo) {
+        if (codigo == KeyEvent.VK_SHIFT) shiftPressionado = false;
         bloqueadasAteSoltar.remove(codigo);
         if (codigo == KeyEvent.VK_E) {
             interacaoPressionada = false;
@@ -42,12 +48,15 @@ public final class EntradaDeExploracao {
     }
 
     public void limpar() {
+        shiftPressionado = false;
         direcoesPressionadas.clear();
         interacaoPressionada = false;
         bloqueadasAteSoltar.clear();
     }
 
     public void suspender() {
+        if (shiftPressionado) bloquearAteSoltar(KeyEvent.VK_SHIFT);
+        shiftPressionado = false;
         bloqueadasAteSoltar.addAll(direcoesPressionadas.keySet());
         direcoesPressionadas.clear();
         if (interacaoPressionada) {
@@ -58,6 +67,10 @@ public final class EntradaDeExploracao {
 
     public boolean bloquearAteSoltar(int codigo) {
         return bloqueadasAteSoltar.add(codigo);
+    }
+
+    public boolean correndo() {
+        return shiftPressionado;
     }
 
     public Direcao direcaoAtiva() {
