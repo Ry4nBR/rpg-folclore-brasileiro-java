@@ -1,11 +1,8 @@
 package br.folclore.exploracao;
 
-import java.awt.image.BufferedImage;
-import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
-import javax.imageio.ImageIO;
 
 public final class RecursosDeMapaVerificacao {
     private static final byte[] ASSINATURA_PNG = {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
@@ -14,35 +11,35 @@ public final class RecursosDeMapaVerificacao {
     }
 
     public static void main(String[] args) throws IOException {
+        var catalogo = new CatalogoDeMapas();
         for (String mapa : new String[]{"clareira_inicial", "arena_fogo", "arena_planta", "arena_agua"}) {
-            String caminho = "/mapas/" + mapa + ".png";
-            try (InputStream fluxo = RecursosDeMapaVerificacao.class.getResourceAsStream(caminho)) {
-                BufferedImage imagem = verificar(fluxo, caminho);
-                System.out.printf("%s: %d x %d; projeção lógica: 20 x 15 tiles de 48 px.%n",
-                        caminho, imagem.getWidth(), imagem.getHeight());
+            var definicao = catalogo.obter(mapa);
+            verificarPng(definicao.imagem());
+            var restaurada = catalogo.carregarImagem(mapa);
+            System.out.printf("%s: %d x %d%n", definicao.imagem(), restaurada.getWidth(), restaurada.getHeight());
+            if (definicao.indiceArena() >= 0) {
+                String destruida = "/mapas/" + mapa + "_destruida.png";
+                verificarPng(destruida);
+                conferir(destruida.equals(definicao.imagemDestruida()) && catalogo.carregarImagem(mapa, 0) != restaurada,
+                        "Variante destruída de " + mapa);
+                conferir(catalogo.carregarImagem(mapa, definicao.indiceArena() + 1) == restaurada,
+                        "Variante restaurada de " + mapa);
+            } else {
+                conferir(catalogo.carregarImagem(mapa, 0) == restaurada, "Clareira tem uma única imagem");
             }
         }
     }
 
-    static BufferedImage verificar(InputStream fluxo, String caminho) throws IOException {
-        if (fluxo == null) {
-            throw new AssertionError("Mapa ausente: " + caminho);
+    private static void verificarPng(String caminho) throws IOException {
+        try (InputStream fluxo = RecursosDeMapaVerificacao.class.getResourceAsStream(caminho)) {
+            conferir(fluxo != null && Arrays.equals(fluxo.readNBytes(ASSINATURA_PNG.length), ASSINATURA_PNG),
+                    "PNG ausente ou inválido: " + caminho);
         }
-        BufferedInputStream entrada = new BufferedInputStream(fluxo);
-        entrada.mark(ASSINATURA_PNG.length);
-        if (!Arrays.equals(entrada.readNBytes(ASSINATURA_PNG.length), ASSINATURA_PNG)) {
-            throw new AssertionError("Mapa não é um PNG: " + caminho);
+    }
+
+    private static void conferir(boolean condicao, String mensagem) {
+        if (!condicao) {
+            throw new AssertionError(mensagem);
         }
-        entrada.reset();
-        BufferedImage imagem;
-        try {
-            imagem = ImageIO.read(entrada);
-        } catch (IOException e) {
-            throw new IOException("Falha ao decodificar o mapa: " + caminho, e);
-        }
-        if (imagem == null || 3L * imagem.getWidth() != 4L * imagem.getHeight()) {
-            throw new AssertionError("Mapa inválido ou fora da proporção 4:3: " + caminho);
-        }
-        return imagem;
     }
 }

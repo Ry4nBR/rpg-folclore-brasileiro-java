@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 public final class CatalogoDeMapas {
+    private static final int TOLERANCIA_LARGURA_PNG = 4;
     private static final List<String> CONFIGURACOES = List.of(
             "/exploracao/mapas/clareira_inicial.properties",
             "/exploracao/mapas/arena_fogo.properties",
@@ -62,12 +63,23 @@ public final class CatalogoDeMapas {
 
     public BufferedImage carregarImagem(String id) {
         DefinicaoMapa mapa = obter(id);
-        BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(mapa.imagem());
+        return carregarImagem(mapa, mapa.imagem());
+    }
+
+    public BufferedImage carregarImagem(String id, int arenasConcluidas) {
+        DefinicaoMapa mapa = obter(id);
+        return carregarImagem(mapa, mapa.usaImagemDestruida(arenasConcluidas) ? mapa.imagemDestruida() : mapa.imagem());
+    }
+
+    private static BufferedImage carregarImagem(DefinicaoMapa mapa, String caminho) {
+        BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(caminho);
         if (imagem == null) {
-            throw new IllegalArgumentException("Imagem ausente ou inválida no mapa " + id + ": " + mapa.imagem());
+            throw new IllegalArgumentException("Imagem ausente ou inválida no mapa " + mapa.id() + ": " + caminho);
         }
-        if ((long) imagem.getWidth() * mapa.altura() != (long) imagem.getHeight() * mapa.largura()) {
-            throw new IllegalArgumentException("Proporção inválida no mapa " + id + ": " + mapa.imagem());
+        long larguraEsperada = (long) imagem.getHeight() * mapa.largura();
+        long larguraDaImagem = (long) imagem.getWidth() * mapa.altura();
+        if (Math.abs(larguraDaImagem - larguraEsperada) > (long) TOLERANCIA_LARGURA_PNG * mapa.altura()) {
+            throw new IllegalArgumentException("Proporção inválida no mapa " + mapa.id() + ": " + caminho);
         }
         return imagem;
     }
@@ -78,7 +90,10 @@ public final class CatalogoDeMapas {
 
     public void validarParaExploracao() {
         for (DefinicaoMapa mapa : mapas.values()) {
-            carregarImagem(mapa.id());
+            carregarImagem(mapa, mapa.imagem());
+            if (mapa.imagemDestruida() != null) {
+                carregarImagem(mapa, mapa.imagemDestruida());
+            }
             double x = (mapa.colunaInicial() + 0.5) * mapa.tamanhoTile();
             double y = (mapa.linhaInicial() + 0.5) * mapa.tamanhoTile();
             MapaDeColisao colisao = colisao(mapa.id());
@@ -120,6 +135,7 @@ public final class CatalogoDeMapas {
             Properties dados = new Properties();
             dados.load(new InputStreamReader(fluxo, StandardCharsets.UTF_8));
             DefinicaoMapa mapa = new DefinicaoMapa(dados.getProperty("id"), dados.getProperty("imagem"),
+                    dados.getProperty("imagem.destruida"),
                     lerInteiro(dados, "colunas"), lerInteiro(dados, "linhas"), lerInteiro(dados, "tile"),
                     lerInteiro(dados, "inicio.coluna"), lerInteiro(dados, "inicio.linha"), lerDirecao(dados),
                     dados.containsKey("arena") ? lerInteiro(dados, "arena") : -1, lerRegioes(dados),

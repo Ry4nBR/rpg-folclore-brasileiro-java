@@ -32,7 +32,7 @@ public final class ProximidadeEColisaoVerificacao {
         conferir(alvos == 16, "Seis portais e dez NPCs com aproximacao e colisao");
         var alpha = new RegiaoDeInteracao("alpha", RegiaoDeInteracao.Tipo.PORTAL, 100, 100, 20, 20);
         var beta = new RegiaoDeInteracao("beta", RegiaoDeInteracao.Tipo.PORTAL, 140, 100, 20, 20);
-        var teste = new DefinicaoMapa("teste", "/mapas/clareira_inicial.png", 20, 15, 48, 9, 10,
+        var teste = new DefinicaoMapa("teste", "/mapas/clareira_inicial.png", null, 20, 15, 48, 9, 10,
                 Direcao.NORTE, -1, List.of(beta, alpha), null);
         conferir(InteracaoPorProximidade.encontrar(teste, List.of(), 130, 110).orElseThrow().equals(alpha),
                 "Empate escolhe alvo estavel");
