@@ -24,8 +24,19 @@ public final class SpriteAnimadoVerificacao {
         verificarComposicaoETempos();
         verificarSaci();
         verificarBatatao();
+        verificarMaeDeOuro();
         verificarEfeitos();
         System.out.println("OK: tempos, loop, transparencia, descarte, GIF do Saci e efeitos.");
+    }
+
+    private static void verificarMaeDeOuro() {
+        String caminho = "/sprites/spritesheet_mae_de_ouro.png";
+        var folha = CarregadorDeImagens.carregarDisponivel(caminho);
+        conferir(folha != null && folha.getColorModel().hasAlpha() && (folha.getRGB(0, 0) >>> 24) == 0,
+                "A folha da Mãe de Ouro tem fundo transparente");
+        var quadro = RepositorioDeSprites.obter("mae_de_ouro");
+        conferir(quadro.getWidth() == 314 && quadro.getHeight() == 314 && (quadro.getRGB(0, 0) >>> 24) == 0,
+                "A folha da Mãe de Ouro usa um quadro quadrado com margens transparentes no combate");
     }
 
     private static void verificarBatatao() {

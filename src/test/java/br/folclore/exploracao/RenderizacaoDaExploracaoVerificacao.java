@@ -76,6 +76,16 @@ public final class RenderizacaoDaExploracaoVerificacao {
         var estadoFogo = new EstadoExploracao(mapas.obter("arena_fogo"), "saci");
         estadoFogo.atualizarPose(npcBatatao.x() - 24, npcBatatao.y() + 24, Direcao.NORTE);
         salvar(new TelaExploracao(mapas, sessao, estadoFogo), "arena_fogo-batatao-animado");
+        var maeDeOuro = mapas.npcs("arena_fogo").stream().filter(npc -> npc.id().equals("mae_de_ouro"))
+                .findFirst().orElseThrow();
+        var animacaoMae = maeDeOuro.pose().animacao();
+        conferir(animacaoMae != null && animacaoMae.getDuracaoMs() == 2000
+                && animacaoMae.quadroEm(1900) != animacaoMae.quadroEm(0)
+                && animacaoMae.quadroEm(2000) == animacaoMae.quadroEm(0)
+                && (animacaoMae.quadroEm(0).getRGB(0, 0) >>> 24) == 0,
+                "A Mãe de Ouro usa a folha animada com transparência no mapa");
+        estadoFogo.atualizarPose(maeDeOuro.x() + 24, maeDeOuro.y() + 24, Direcao.NORTE);
+        salvar(new TelaExploracao(mapas, sessao, estadoFogo), "arena_fogo-mae_de_ouro-animada");
         salvar(new TelaMenuClareira(gerenciador, sessao, new EstadoExploracao(clareira, "saci"), () -> {},
                 new CheckpointDaClareira(sessao, dados -> true)), "menu-cuca");
     }

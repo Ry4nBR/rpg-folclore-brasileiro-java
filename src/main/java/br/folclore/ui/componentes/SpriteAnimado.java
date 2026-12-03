@@ -27,23 +27,41 @@ public final class SpriteAnimado {
     }
 
     public static SpriteAnimado deFolha(BufferedImage folha, int colunas, int linhas, int quadroMs) {
+        return deFolha(folha, colunas, linhas, quadroMs, false);
+    }
+
+    static SpriteAnimado deFolha(BufferedImage folha, int colunas, int linhas, int quadroMs, boolean enquadrarEmQuadrado) {
         if (folha == null || colunas < 1 || linhas < 1 || quadroMs < 1
                 || colunas > folha.getWidth() || linhas > folha.getHeight()) {
             throw new IllegalArgumentException("Grade ou duração inválida para a folha de animação.");
         }
         List<BufferedImage> quadros = new ArrayList<>();
         List<Long> finais = new ArrayList<>();
+        boolean recortesRetangulares = (long) folha.getWidth() * linhas != (long) folha.getHeight() * colunas;
+        int lado = Math.max((folha.getWidth() + colunas - 1) / colunas, (folha.getHeight() + linhas - 1) / linhas);
         for (int linha = 0; linha < linhas; linha++) {
             int y = linha * folha.getHeight() / linhas;
             int fimY = (linha + 1) * folha.getHeight() / linhas;
             for (int coluna = 0; coluna < colunas; coluna++) {
                 int x = coluna * folha.getWidth() / colunas;
                 int fimX = (coluna + 1) * folha.getWidth() / colunas;
-                quadros.add(folha.getSubimage(x, y, fimX - x, fimY - y));
+                BufferedImage quadro = folha.getSubimage(x, y, fimX - x, fimY - y);
+                quadros.add(enquadrarEmQuadrado && recortesRetangulares ? centralizarEmQuadrado(quadro, lado) : quadro);
                 finais.add((long) quadros.size() * quadroMs);
             }
         }
         return new SpriteAnimado(quadros, finais);
+    }
+
+    private static BufferedImage centralizarEmQuadrado(BufferedImage quadro, int lado) {
+        BufferedImage quadrado = new BufferedImage(lado, lado, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = quadrado.createGraphics();
+        try {
+            g.drawImage(quadro, (lado - quadro.getWidth()) / 2, lado - quadro.getHeight(), null);
+        } finally {
+            g.dispose();
+        }
+        return quadrado;
     }
 
     public static SpriteAnimado carregar(InputStream entrada) throws IOException {
