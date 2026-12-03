@@ -20,12 +20,12 @@ public final class RecursosDeMapaVerificacao {
             if (definicao.indiceArena() >= 0) {
                 String destruida = "/mapas/" + mapa + "_destruida.png";
                 verificarPng(destruida);
-                conferir(destruida.equals(definicao.imagemDestruida()) && catalogo.carregarImagem(mapa, 0) != restaurada,
+                conferir(destruida.equals(definicao.imagemDestruida()) && catalogo.carregarImagem(mapa, true) != restaurada,
                         "Variante destruída de " + mapa);
-                conferir(catalogo.carregarImagem(mapa, definicao.indiceArena() + 1) == restaurada,
+                conferir(catalogo.carregarImagem(mapa, false) == restaurada,
                         "Variante restaurada de " + mapa);
             } else {
-                conferir(catalogo.carregarImagem(mapa, 0) == restaurada, "Clareira tem uma única imagem");
+                conferir(catalogo.carregarImagem(mapa, true) == restaurada, "Clareira tem uma única imagem");
             }
         }
     }

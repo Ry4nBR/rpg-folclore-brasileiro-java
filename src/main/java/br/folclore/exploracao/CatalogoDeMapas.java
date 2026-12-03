@@ -66,9 +66,9 @@ public final class CatalogoDeMapas {
         return carregarImagem(mapa, mapa.imagem());
     }
 
-    public BufferedImage carregarImagem(String id, int arenasConcluidas) {
+    public BufferedImage carregarImagem(String id, boolean destruida) {
         DefinicaoMapa mapa = obter(id);
-        return carregarImagem(mapa, mapa.usaImagemDestruida(arenasConcluidas) ? mapa.imagemDestruida() : mapa.imagem());
+        return carregarImagem(mapa, destruida && mapa.imagemDestruida() != null ? mapa.imagemDestruida() : mapa.imagem());
     }
 
     private static BufferedImage carregarImagem(DefinicaoMapa mapa, String caminho) {

@@ -83,38 +83,47 @@ public final class ResultadosNaExploracaoVerificacao {
         var sessao = new SessaoDeJogo(new Equipe(new Saci()));
         var gerenciador = new GerenciadorVerificacao();
         for (String elemento : List.of("fogo", "planta", "agua")) {
-            var tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
-            var estado = tela.estado();
-            String arena = estado.mapaId();
-            int progressoAnterior = sessao.getGinasiosVencidos();
-            var destruida = catalogo.carregarImagem(arena, progressoAnterior);
+            String arena = "arena_" + elemento;
+            int indice = catalogo.obter(arena).indiceArena();
+            var destruida = catalogo.carregarImagem(arena, true);
             var restaurada = catalogo.carregarImagem(arena);
-            conferirVisual(catalogo, tela, destruida, "entrada-destruida");
-            sessao.registrarVitoriaNoEncontro();
-            sessao.registrarVitoriaNoEncontro();
-            conferirVisual(catalogo, tela, destruida, "antes-do-chefe");
-
-            var chefe = catalogo.npcs(arena).stream().filter(npc -> npc.indiceEncontro() == 2).findFirst().orElseThrow();
-            var ponto = PortaisVerificacao.pontoDeAproximacao(catalogo, arena, chefe.regiao());
-            desafio(gerenciador, estado, ponto.x, ponto.y);
-            avancarDialogos(gerenciador);
-            vencerBatalha(gerenciador);
-            toque(gerenciador, KeyEvent.VK_ENTER);
-            avancarDialogos(gerenciador);
-            if (gerenciador.atual instanceof TelaCreditos) {
-                toque(gerenciador, KeyEvent.VK_ENTER);
+            for (Dificuldade dificuldade : Dificuldade.values()) {
+                conferir(sessao.selecionarDificuldade(indice, dificuldade), "Seleciona " + dificuldade + " em " + arena);
+                sessao = SessaoDeJogo.restaurar(sessao.exportarEstado());
+                var tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
+                conferir(sessao.dificuldadeDaTentativa() == dificuldade && sessao.getEncontrosVencidos() == 0,
+                        "Nova dificuldade começa no primeiro encontro");
+                conferirVisual(catalogo, tela, destruida, dificuldade.id() + "-entrada-destruida");
+                sessao.registrarVitoriaNoEncontro();
+                sessao.registrarVitoriaNoEncontro();
+                conferirVisual(catalogo, tela, destruida, dificuldade.id() + "-antes-do-chefe");
+                vencerChefe(catalogo, gerenciador, tela);
+                conferir(sessao.progressoDeArenas().concluida(indice, dificuldade), "Chefe vencido em " + dificuldade);
+                conferirVisual(catalogo, tela, restaurada, dificuldade.id() + "-apos-chefe");
             }
-            conferir(gerenciador.atual == tela && estado.x() == ponto.x && estado.y() == ponto.y
-                    && sessao.getGinasiosVencidos() == progressoAnterior + 1, "Chefe vencido em " + arena);
-            conferirVisual(catalogo, tela, restaurada, "apos-chefe");
-
-            sessao.selecionarDificuldade(progressoAnterior, Dificuldade.MEDIO);
+            sessao.selecionarDificuldade(indice, Dificuldade.MEDIO);
             sessao = SessaoDeJogo.restaurar(sessao.exportarEstado());
-            tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
-            conferir(sessao.dificuldadeDaTentativa() == Dificuldade.MEDIO && sessao.getEncontrosVencidos() == 0,
-                    "Médio começa no primeiro encontro");
-            conferirVisual(catalogo, tela, restaurada, "save-medio-restaurado");
+            var tela = entrarNaArena(catalogo, sessao, gerenciador, elemento);
+            conferirVisual(catalogo, tela, restaurada, "retorno-ao-medio-concluido");
         }
+    }
+
+    private static void vencerChefe(CatalogoDeMapas catalogo, GerenciadorVerificacao gerenciador, TelaExploracao tela)
+            throws Exception {
+        var estado = tela.estado();
+        var chefe = catalogo.npcs(estado.mapaId()).stream().filter(npc -> npc.indiceEncontro() == 2)
+                .findFirst().orElseThrow();
+        var ponto = PortaisVerificacao.pontoDeAproximacao(catalogo, estado.mapaId(), chefe.regiao());
+        desafio(gerenciador, estado, ponto.x, ponto.y);
+        avancarDialogos(gerenciador);
+        vencerBatalha(gerenciador);
+        toque(gerenciador, KeyEvent.VK_ENTER);
+        avancarDialogos(gerenciador);
+        if (gerenciador.atual instanceof TelaCreditos) {
+            toque(gerenciador, KeyEvent.VK_ENTER);
+        }
+        conferir(gerenciador.atual == tela && estado.x() == ponto.x && estado.y() == ponto.y,
+                "Vitória contra o chefe volta à mesma posição");
     }
 
     private static TelaExploracao entrarNaArena(CatalogoDeMapas catalogo, SessaoDeJogo sessao,

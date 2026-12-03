@@ -1,5 +1,6 @@
 package br.folclore.exploracao;
 
+import br.folclore.progressao.ProgressoDeArenas;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,8 +37,8 @@ public record DefinicaoMapa(String id, String imagem, String imagemDestruida, in
         regioes = List.copyOf(regioes);
     }
 
-    public boolean usaImagemDestruida(int arenasConcluidas) {
-        return imagemDestruida != null && indiceArena >= arenasConcluidas;
+    public boolean usaImagemDestruida(ProgressoDeArenas progresso) {
+        return imagemDestruida != null && !progresso.concluida(indiceArena, progresso.selecionada(indiceArena));
     }
 
     public Optional<RegiaoDeInteracao> regiaoEm(double x, double y) {

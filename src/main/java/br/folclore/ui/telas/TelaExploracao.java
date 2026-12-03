@@ -97,9 +97,10 @@ public final class TelaExploracao implements Tela {
         }
         transicao = new TransicaoDeMapa(catalogo);
         this.interagir = interagir;
-        String mapaId = estado.mapaId();
+        DefinicaoMapa mapaInicial = catalogo.obter(estado.mapaId());
         atualizarAvatar();
-        montarCenario(catalogo.obter(mapaId), catalogo.carregarImagem(mapaId, sessao.getGinasiosVencidos()));
+        montarCenario(mapaInicial, catalogo.carregarImagem(mapaInicial.id(),
+                mapaInicial.usaImagemDestruida(sessao.progressoDeArenas())));
     }
 
     private void atualizarAvatar() {
@@ -114,7 +115,7 @@ public final class TelaExploracao implements Tela {
         MapaDeColisao colisao = catalogo.colisao(mapa.id());
         this.mapa = mapa;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
-        aplicarVisual(imagem, mapa.usaImagemDestruida(sessao.getGinasiosVencidos()));
+        aplicarVisual(imagem, mapa.usaImagemDestruida(sessao.progressoDeArenas()));
         primeiroPlano = PrimeiroPlanoDoMapa.carregar(mapa);
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
@@ -305,10 +306,9 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        int arenasConcluidas = sessao.getGinasiosVencidos();
-        boolean destruido = mapa.usaImagemDestruida(arenasConcluidas);
+        boolean destruido = mapa.usaImagemDestruida(sessao.progressoDeArenas());
         if (destruido != cenarioDestruido) {
-            aplicarVisual(catalogo.carregarImagem(mapa.id(), arenasConcluidas), destruido);
+            aplicarVisual(catalogo.carregarImagem(mapa.id(), destruido), destruido);
         }
         projecao.acompanhar(estado.x(), estado.y());
         g.setColor(Color.BLACK);
