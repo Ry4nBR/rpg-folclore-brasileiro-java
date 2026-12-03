@@ -369,6 +369,9 @@ public final class TelaExploracao implements Tela {
                 x = personagem.x();
                 y = personagem.y() - personagem.pose().ancoraY() * personagem.pose().escala()
                         * sprites.escala() / projecao.zoom();
+            } else {
+                // Mantem o aviso do portal acima da cabeca do jogador ao encostar nele.
+                y -= folha.ancoraY() * sprites.escala() / projecao.zoom();
             }
             var ponto = projecao.paraTela(x, y);
             BalaoDeInteracao.desenhar(g, ponto.getX(), ponto.getY(), regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL);
