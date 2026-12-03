@@ -74,3 +74,11 @@ A partir da Clareira, vá até a área alterada. A sobreposição de depuração
 A arte `mapas/clareira_inicial.png` usa a cruz de pedra entre quatro canteiros. Os caminhos configurados liberam a cruz, a margem sul do lago, as trilhas das duas cabanas superiores, a ponte de vitorias-regias e a curva ate a casa inferior. Canteiros, mata, agua fora da ponte e a fogueira do patio bloqueiam os pes.
 
 O portal vermelho leva a Fogo, o verde a Planta e o azul a Agua, com as regras de desbloqueio da campanha. Os retornos chegam antes de cada portal, fora das regioes de interacao. A Cuca fica nos degraus da casa inferior; aproxime-se pelo patio e pressione E ou Enter para abrir o menu da Clareira.
+
+## Tamanho dos personagens e árvores de Fogo
+
+A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `1.5`: os três avatares, a Cuca e os nove adversários aparecem 50% maiores. O valor `1.0` restaura o tamanho anterior. A escala precisa ser positiva e finita.
+
+O desenho cresce a partir da âncora dos pés, preservando as posições, a velocidade de caminhada, as colisões dos pés e as regiões de interação. Os recortes e arquivos originais dos sprites permanecem com suas dimensões originais; a ampliação usa interpolação de vizinho mais próximo.
+
+Na arena de Fogo, árvores internas e troncos caídos são decorativos e permitem passagem. As labaredas, as pedras, a borda do mapa e os pés dos NPCs mantêm seus bloqueios. `ColisoesDosMapasVerificacao` verifica acesso a seis posições sobre a madeira, atravessa um tronco usando o movimento do avatar e confirma o bloqueio das labaredas. As prévias geradas por `mvn test` permitem conferir os personagens ampliados e a máscara de colisão.
