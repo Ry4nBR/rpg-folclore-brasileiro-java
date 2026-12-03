@@ -320,8 +320,9 @@ public final class TelaExploracao implements Tela {
                 avatarDesenhado = true;
             }
             var pose = npc.pose();
-            projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * pose.escala(),
-                    npc.y() - pose.ancoraY() * pose.escala(), pose.escala());
+            double escala = pose.escala() * sprites.escala();
+            projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * escala,
+                    npc.y() - pose.ancoraY() * escala, escala);
         }
         if (!avatarDesenhado) {
             desenharAvatar(g);
