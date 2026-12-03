@@ -10,6 +10,7 @@ import br.folclore.exploracao.MapaDeColisao;
 import br.folclore.exploracao.MovimentoDoAvatar;
 import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.exploracao.Portal;
+import br.folclore.exploracao.PrimeiroPlanoDoMapa;
 import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.exploracao.TransicaoDeMapa;
@@ -29,6 +30,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -49,6 +51,7 @@ public final class TelaExploracao implements Tela {
     private Shape gradeDeDepuracao;
     private DefinicaoMapa mapa;
     private List<NpcDeMapa> npcs;
+    private List<PrimeiroPlanoDoMapa.Elemento> primeiroPlano;
     private final CatalogoDeMapas catalogo;
     private final TransicaoDeMapa transicao;
     private final GerenciadorDeTelas gerenciador;
@@ -109,6 +112,7 @@ public final class TelaExploracao implements Tela {
         this.imagem = imagem;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
         miniMapa = new MiniMapa(mapa, imagem, npcs);
+        primeiroPlano = PrimeiroPlanoDoMapa.carregar(mapa);
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
                 ConfiguracoesUi.ZOOM_MAPA);
@@ -322,20 +326,30 @@ public final class TelaExploracao implements Tela {
     }
 
     private void desenharPersonagens(Graphics2D g) {
-        boolean avatarDesenhado = false;
+        record Desenho(double profundidade, Runnable desenhar) {}
+        var desenhos = new ArrayList<Desenho>();
+        desenhos.add(new Desenho(estado.y(), () -> desenharAvatar(g)));
         for (NpcDeMapa npc : npcs) {
-            if (!avatarDesenhado && estado.y() < npc.y()) {
-                desenharAvatar(g);
-                avatarDesenhado = true;
-            }
-            var pose = npc.pose();
-            double escala = pose.escala() * sprites.escala() / projecao.zoom();
-            projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * escala,
-                    npc.y() - pose.ancoraY() * escala, escala);
+            desenhos.add(new Desenho(npc.y(), () -> {
+                var pose = npc.pose();
+                double escala = pose.escala() * sprites.escala() / projecao.zoom();
+                projecao.desenhar(g, pose.imagem(), npc.x() - pose.ancoraX() * escala,
+                        npc.y() - pose.ancoraY() * escala, escala);
+            }));
         }
-        if (!avatarDesenhado) {
-            desenharAvatar(g);
+        for (var elemento : primeiroPlano) {
+            desenhos.add(new Desenho(elemento.profundidade(), () -> {
+                var camada = (Graphics2D) g.create();
+                try {
+                    camada.clip(projecao.paraTela(elemento.contorno()));
+                    projecao.desenhar(camada, imagem);
+                } finally {
+                    camada.dispose();
+                }
+            }));
         }
+        desenhos.sort(Comparator.comparingDouble(Desenho::profundidade));
+        desenhos.forEach(desenho -> desenho.desenhar().run());
     }
 
     private void desenharAvatar(Graphics2D g) {
