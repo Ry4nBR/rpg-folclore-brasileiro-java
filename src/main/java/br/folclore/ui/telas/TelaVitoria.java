@@ -32,7 +32,7 @@ public class TelaVitoria implements Tela {
         this.gerenciador = gerenciador;
         this.batalha = batalha;
         this.aoContinuar = aoContinuar;
-        fundo = CarregadorDeImagens.carregar("/fundos/batalha_generico.png");
+        fundo = CarregadorDeImagens.carregar("/fundos/fundo_vitoria.png");
         botaoContinuar = new Botao(380, 440, 200, 50, "Continuar", this::continuar);
     }
 
@@ -51,8 +51,8 @@ public class TelaVitoria implements Tela {
     @Override
     public void desenhar(Graphics2D g) {
         g.drawImage(fundo, 0, 0, 960, 540, null);
-        g.setColor(new Color(20, 25, 28, 235));
-        g.fillRoundRect(115, 37, 730, 474, 20, 20);
+        g.setColor(new Color(20, 25, 28, 195));
+        g.fillRoundRect(160, 37, 640, 474, 20, 20);
         g.setColor(new Color(255, 231, 152));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 38));
         centralizar(g, "Vitória!", 93);
