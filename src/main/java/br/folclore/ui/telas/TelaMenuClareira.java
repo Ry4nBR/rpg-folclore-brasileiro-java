@@ -6,6 +6,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.FalaDaCuca;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -20,21 +21,32 @@ import java.util.Map;
 public final class TelaMenuClareira implements Tela {
     private static final int LARGURA_BOTAO = 290;
     private static final int ALTURA_BOTAO = 37;
-    private static final int TOPO = 209;
+    private static final int TOPO = 66;
     private static final int INTERVALO = 44;
     private static final Opcao[] OPCOES = Opcao.values();
     private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
     private final Map<Opcao, Runnable> acoes = new EnumMap<>(Opcao.class);
     private int selecao;
+    private final FalaDaCuca fala = new FalaDaCuca(OPCOES[0].explicacao);
 
     public enum Opcao {
-        EQUIPE("Alterar equipe"), STATUS("Evoluir status"), LOJA("Comprar"),
-        DIFICULDADE("Dificuldade das arenas"), VOLTAR("Voltar");
+        EQUIPE("Alterar equipe", "Vamos reunir seus companheiros? Aqui você escolhe quem vai na equipe, "
+                + "quem descansa na reserva e quem caminha pelo mapa."),
+        STATUS("Evoluir status", "Cada passo fortalece você, meu bem. Use seus pontos de status "
+                + "para melhorar os atributos dos seus companheiros."),
+        LOJA("Comprar", "Preparei poções e amuletos para a jornada. Aqui você pode consultar os preços "
+                + "e comprar o que precisar com suas moedas."),
+        DIFICULDADE("Dificuldade das arenas", "Não precisa ter pressa. Escolha a dificuldade de cada arena "
+                + "para enfrentar desafios no seu ritmo."),
+        VOLTAR("Voltar", "Siga com cuidado, meu bem. Esta porta estará sempre aberta "
+                + "quando você precisar descansar ou conversar.");
 
         private final String rotulo;
+        private final String explicacao;
 
-        Opcao(String rotulo) {
+        Opcao(String rotulo, String explicacao) {
             this.rotulo = rotulo;
+            this.explicacao = explicacao;
         }
     }
 
@@ -68,6 +80,7 @@ public final class TelaMenuClareira implements Tela {
             for (Opcao opcao : OPCOES) {
                 desenharOpcao(contexto, opcao);
             }
+            fala.desenhar(contexto);
         } finally {
             contexto.dispose();
         }
@@ -97,7 +110,7 @@ public final class TelaMenuClareira implements Tela {
     public void aoClicar(int x, int y) {
         for (int indice = 0; indice < OPCOES.length; indice++) {
             if (area(indice).contains(x, y)) {
-                selecao = indice;
+                selecionar(indice);
                 acionar(OPCOES[indice]);
                 return;
             }
@@ -108,7 +121,7 @@ public final class TelaMenuClareira implements Tela {
     public void aoMoverMouse(int x, int y) {
         for (int indice = 0; indice < OPCOES.length; indice++) {
             if (area(indice).contains(x, y)) {
-                selecao = indice;
+                selecionar(indice);
                 return;
             }
         }
@@ -117,11 +130,18 @@ public final class TelaMenuClareira implements Tela {
     @Override
     public void aoPressionarTecla(int codigo) {
         switch (codigo) {
-            case KeyEvent.VK_UP -> selecao = Math.floorMod(selecao - 1, OPCOES.length);
-            case KeyEvent.VK_DOWN -> selecao = (selecao + 1) % OPCOES.length;
+            case KeyEvent.VK_UP -> selecionar(Math.floorMod(selecao - 1, OPCOES.length));
+            case KeyEvent.VK_DOWN -> selecionar((selecao + 1) % OPCOES.length);
             case KeyEvent.VK_ENTER -> acionar(OPCOES[selecao]);
             case KeyEvent.VK_ESCAPE -> acionar(Opcao.VOLTAR);
             default -> { }
+        }
+    }
+
+    private void selecionar(int indice) {
+        if (selecao != indice) {
+            selecao = indice;
+            fala.dizer(OPCOES[indice].explicacao);
         }
     }
 
