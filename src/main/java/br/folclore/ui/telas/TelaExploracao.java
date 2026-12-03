@@ -11,6 +11,7 @@ import br.folclore.exploracao.MovimentoDoAvatar;
 import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.exploracao.Portal;
 import br.folclore.exploracao.PrimeiroPlanoDoMapa;
+import br.folclore.exploracao.InteracaoPorProximidade;
 import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.exploracao.TransicaoDeMapa;
@@ -376,7 +377,7 @@ public final class TelaExploracao implements Tela {
             return;
         }
         if (entrada.pressionar(codigo)) {
-            mapa.regiaoEm(estado.x(), estado.y()).ifPresent(this::interagirCom);
+            InteracaoPorProximidade.encontrar(mapa, npcs, estado.x(), estado.y()).ifPresent(this::interagirCom);
         }
     }
 
