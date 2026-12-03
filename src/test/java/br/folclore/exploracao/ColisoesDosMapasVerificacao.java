@@ -25,6 +25,20 @@ public final class ColisoesDosMapasVerificacao {
                 if (id.equals("clareira_inicial")) {
                     verificarNovaClareira(mapa, colisao, visitados);
                 }
+                if (id.equals("arena_fogo")) {
+                    int[][] madeira = {{125, 300}, {210, 250}, {200, 500},
+                            {560, 236}, {690, 307}, {450, 400}};
+                    for (int[] ponto : madeira) {
+                        conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
+                                "Arvore ou tronco deve permitir passagem: " + ponto[0] + "," + ponto[1]);
+                    }
+                    estado.atualizarPose(400, 400, Direcao.LESTE);
+                    var movimento = new MovimentoDoAvatar(estado, colisao);
+                    for (int passo = 0; passo < 90; passo++) {
+                        conferir(movimento.atualizar(Direcao.LESTE, .01), "Caminhar sobre o tronco caido");
+                    }
+                    conferir(estado.x() > 529, "Atravessar o tronco sem bloqueio invisivel");
+                }
                 for (var regiao : mapa.regioes()) {
                     boolean acessivel = false;
                     for (int y = regiao.y(); y < regiao.y() + regiao.altura() && !acessivel; y++) {
