@@ -11,16 +11,19 @@ import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.Roteiro;
 import br.folclore.ui.componentes.Botao;
+import br.folclore.ui.componentes.CarregadorDeImagens;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.nio.file.Files;
 
 public class TelaInicial implements Tela {
 
+    private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_iniciar.png");
     private final GerenciadorDeTelas gerenciador;
     private final Path arquivoSave;
     private final Botao botaoNovoJogo;
@@ -59,8 +62,7 @@ public class TelaInicial implements Tela {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.setColor(new Color(20, 70, 30));
-        g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 40));
         String titulo = "RPG do Folclore Brasileiro";
