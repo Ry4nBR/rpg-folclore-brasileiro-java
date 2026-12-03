@@ -20,6 +20,7 @@ import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
+import br.folclore.ui.componentes.MiniMapa;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -38,6 +39,7 @@ public final class TelaExploracao implements Tela {
     private MovimentoDoAvatar movimento;
     private long ultimaAtualizacao = System.nanoTime();
     private ProjecaoDoMapa projecao;
+    private MiniMapa miniMapa;
     private BufferedImage imagem;
     private final RepositorioDeSpritesDeExploracao sprites = new RepositorioDeSpritesDeExploracao();
     private RepositorioDeSpritesDeExploracao.Folha folha;
@@ -106,6 +108,7 @@ public final class TelaExploracao implements Tela {
         this.mapa = mapa;
         this.imagem = imagem;
         npcs = catalogo.npcs(mapa.id()).stream().sorted(Comparator.comparingInt(NpcDeMapa::y)).toList();
+        miniMapa = new MiniMapa(mapa, imagem, npcs);
         movimento = new MovimentoDoAvatar(estado, colisao);
         projecao = new ProjecaoDoMapa(mapa, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA,
                 ConfiguracoesUi.ZOOM_MAPA);
@@ -309,6 +312,7 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
+        miniMapa.desenhar(g, estado, projecao, sessao);
         if (confirmacao != null) {
             confirmacao.desenhar(g);
         }
