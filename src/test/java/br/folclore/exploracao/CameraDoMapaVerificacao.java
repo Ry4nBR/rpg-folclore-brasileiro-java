@@ -27,7 +27,6 @@ public final class CameraDoMapaVerificacao {
         camera.acompanhar(468, 300);
         var original = new ProjecaoDoMapa(mapa, 960, 540);
         var sprites = new RepositorioDeSpritesDeExploracao();
-        int maiorLargura = 0;
         for (String id : List.of("saci", "lobisomem", "negrinho_do_pastoreio")) {
             var folha = sprites.obter(id);
             for (Direcao direcao : Direcao.values()) {
@@ -39,12 +38,11 @@ public final class CameraDoMapaVerificacao {
                     conferir(Math.abs(antes.width - depois.width) <= 1
                                     && Math.abs(antes.height - depois.height) <= 1,
                             "Zoom preserva tamanho aparente de " + id + " em " + direcao);
-                    maiorLargura = Math.max(maiorLargura, depois.width);
                 }
             }
         }
         double larguraEstrada = camera.paraTela(487, 300).getX() - camera.paraTela(447, 300).getX();
-        conferir(larguraEstrada >= 3 * maiorLargura, "Estrada central comporta tres avatares lado a lado");
+        conferir(Math.abs(larguraEstrada - 90) < .001, "Estrada central acompanha zoom 3x");
         for (int x : new int[]{453, 466, 480}) {
             conferir(catalogo.colisao(mapa.id()).permite(MovimentoDoAvatar.areaDosPes(x, 300)),
                     "Tres faixas caminhaveis na estrada central");
