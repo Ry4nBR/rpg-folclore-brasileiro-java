@@ -5,6 +5,7 @@ import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.telas.TelaExploracao;
+import java.awt.geom.Rectangle2D;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -82,23 +83,32 @@ public final class ColisoesDosMapasVerificacao {
 
     private static void verificarNovaClareira(DefinicaoMapa mapa, MapaDeColisao colisao, boolean[] visitados) {
         int[][] caminhos = {{468, 275}, {380, 365}, {550, 365}, {468, 440},
-                {468, 190}, {104, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371}, {868, 369},
+                {468, 173}, {104, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371},
                 {770, 145}, {680, 230}, {280, 310}, {185, 148}, {490, 555}, {650, 610}, {724, 596},
                 {380, 285}, {550, 285}, {380, 420}, {550, 420}, {724, 535}, {780, 616}, {587, 500}};
         for (int[] ponto : caminhos) {
             conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
                     "Novo caminho inacessivel em " + ponto[0] + "," + ponto[1]);
         }
-        int[][] obstaculos = {{780, 330}, {780, 410}, {468, 80}};
+        int[][] obstaculos = {{780, 330}, {780, 410}, {468, 80},
+                {180, 25}, {28, 364}, {944, 364}, {460, 682}, {64, 590}, {940, 615}};
         for (int[] ponto : obstaculos) {
             conferir(!colisao.permite(MovimentoDoAvatar.areaDosPes(ponto[0], ponto[1])),
                     "Obstaculo liberado em " + ponto[0] + "," + ponto[1]);
         }
         for (var regiao : mapa.regioes()) {
-            boolean piso = colisao.permite(MovimentoDoAvatar.areaDosPes(
-                    regiao.area().getCenterX(), regiao.area().getCenterY()));
-            conferir(piso == (regiao.tipo() == RegiaoDeInteracao.Tipo.NPC),
-                    "Portal solido e aproximacao de NPC livre: " + regiao.id());
+            var area = regiao.area();
+            if (regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL) {
+                for (int y = area.y; y < area.getMaxY(); y++) {
+                    for (int x = area.x; x < area.getMaxX(); x++) {
+                        conferir(!colisao.permite(new Rectangle2D.Double(x, y, 1, 1)),
+                                "Portal permite passagem em " + regiao.id() + " " + x + "," + y);
+                    }
+                }
+            } else {
+                conferir(colisao.permite(MovimentoDoAvatar.areaDosPes(area.getCenterX(), area.getCenterY())),
+                        "Aproximação de NPC livre: " + regiao.id());
+            }
         }
     }
 
