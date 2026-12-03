@@ -24,7 +24,8 @@ public final class TransicaoDeMapa {
         }
         if (!estado.mapaId().equals(portal.origem())
                 || !catalogo.portal(portal.origem(), portal.regiao()).filter(portal::equals).isPresent()
-                || !catalogo.obter(portal.origem()).regiaoEm(estado.x(), estado.y())
+                || !InteracaoPorProximidade.encontrar(catalogo.obter(portal.origem()),
+                        catalogo.npcs(portal.origem()), estado.x(), estado.y())
                         .map(RegiaoDeInteracao::id).filter(portal.regiao()::equals).isPresent()) {
             throw new IllegalArgumentException("Portal fora de alcance.");
         }
