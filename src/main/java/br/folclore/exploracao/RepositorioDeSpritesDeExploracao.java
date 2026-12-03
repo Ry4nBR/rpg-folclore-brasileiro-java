@@ -14,6 +14,7 @@ public final class RepositorioDeSpritesDeExploracao {
     private static final String CONFIGURACAO = "/exploracao/sprites.properties";
     private final Map<String, Folha> folhas = new HashMap<>();
     private final Properties dados = new Properties();
+    private final double escala;
 
     public RepositorioDeSpritesDeExploracao() {
         this(CONFIGURACAO);
@@ -28,6 +29,18 @@ public final class RepositorioDeSpritesDeExploracao {
         } catch (IOException e) {
             throw new IllegalArgumentException("Falha ao ler catálogo de sprites: " + caminho, e);
         }
+        try {
+            escala = Double.parseDouble(dados.getProperty("escala", "1.0"));
+            if (!Double.isFinite(escala) || escala <= 0) {
+                throw new IllegalArgumentException("A escala dos personagens precisa ser positiva e finita");
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Escala dos personagens invalida em " + caminho, e);
+        }
+    }
+
+    public double escala() {
+        return escala;
     }
 
     public Folha obter(String id) {
