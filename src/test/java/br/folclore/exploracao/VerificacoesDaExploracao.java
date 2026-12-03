@@ -19,6 +19,7 @@ public final class VerificacoesDaExploracao {
     public static void main(String[] args) throws Exception {
         RenderizacaoDaExploracaoVerificacao.main(args);
         CameraDoMapaVerificacao.main(args);
+        MiniMapaEPrimeiroPlanoVerificacao.main(args);
         EntradaDaExploracaoVerificacao.main(args);
         ColisoesDosMapasVerificacao.main(args);
         PortaisVerificacao.main(args);
