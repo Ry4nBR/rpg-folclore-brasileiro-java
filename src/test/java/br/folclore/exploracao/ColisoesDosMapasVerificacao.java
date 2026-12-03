@@ -85,13 +85,14 @@ public final class ColisoesDosMapasVerificacao {
         int[][] caminhos = {{468, 275}, {380, 365}, {550, 365}, {468, 440},
                 {468, 173}, {104, 370}, {720, 371}, {765, 371}, {810, 371}, {855, 371},
                 {770, 145}, {680, 230}, {280, 310}, {185, 148}, {490, 555}, {650, 610}, {724, 596},
-                {380, 285}, {550, 285}, {380, 420}, {550, 420}, {724, 535}, {780, 616}, {587, 500}};
+                {380, 285}, {550, 285}, {380, 420}, {550, 420}, {780, 616}, {587, 500}};
         for (int[] ponto : caminhos) {
             conferir(visitados[ponto[1] * mapa.largura() + ponto[0]],
                     "Novo caminho inacessivel em " + ponto[0] + "," + ponto[1]);
         }
         int[][] obstaculos = {{780, 330}, {780, 410}, {468, 80},
-                {180, 25}, {28, 364}, {944, 364}, {460, 682}, {64, 590}, {940, 615}};
+                {180, 25}, {28, 364}, {944, 364}, {460, 682}, {64, 590}, {940, 615},
+                {152, 112}, {770, 110}, {724, 535}, {800, 547}};
         for (int[] ponto : obstaculos) {
             conferir(!colisao.permite(MovimentoDoAvatar.areaDosPes(ponto[0], ponto[1])),
                     "Obstaculo liberado em " + ponto[0] + "," + ponto[1]);
