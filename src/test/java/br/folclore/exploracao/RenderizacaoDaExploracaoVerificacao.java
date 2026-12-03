@@ -79,9 +79,9 @@ public final class RenderizacaoDaExploracaoVerificacao {
         var maeDeOuro = mapas.npcs("arena_fogo").stream().filter(npc -> npc.id().equals("mae_de_ouro"))
                 .findFirst().orElseThrow();
         var animacaoMae = maeDeOuro.pose().animacao();
-        conferir(animacaoMae != null && animacaoMae.getDuracaoMs() == 2000
-                && animacaoMae.quadroEm(1900) != animacaoMae.quadroEm(0)
-                && animacaoMae.quadroEm(2000) == animacaoMae.quadroEm(0)
+        conferir(animacaoMae != null && animacaoMae.getDuracaoMs() == 1600
+                && animacaoMae.quadroEm(1500) != animacaoMae.quadroEm(0)
+                && animacaoMae.quadroEm(1600) == animacaoMae.quadroEm(0)
                 && (animacaoMae.quadroEm(0).getRGB(0, 0) >>> 24) == 0,
                 "A Mãe de Ouro usa a folha animada com transparência no mapa");
         estadoFogo.atualizarPose(maeDeOuro.x() + 24, maeDeOuro.y() + 24, Direcao.NORTE);

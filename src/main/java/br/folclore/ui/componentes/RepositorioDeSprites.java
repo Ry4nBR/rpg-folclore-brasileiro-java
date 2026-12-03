@@ -15,7 +15,7 @@ public final class RepositorioDeSprites {
 
     static {
         carregarAnimacao("batatao", 4, 4);
-        carregarAnimacao("mae_de_ouro", 5, 4);
+        carregarAnimacao("mae_de_ouro", 4, 4);
         precarregar("saci");
         precarregar("lobisomem");
         precarregar("negrinho_do_pastoreio");
@@ -36,7 +36,7 @@ public final class RepositorioDeSprites {
     private static void carregarAnimacao(String id, int colunas, int linhas) {
         var folha = CarregadorDeImagens.carregarDisponivel(DIRETORIO_SPRITES + "spritesheet_" + id + ".png");
         if (folha != null) {
-            ANIMACOES.put(id, SpriteAnimado.deFolha(folha, colunas, linhas, 100, true));
+            ANIMACOES.put(id, SpriteAnimado.deFolha(folha, colunas, linhas, 100));
         }
     }
 

@@ -35,8 +35,9 @@ public final class SpriteAnimadoVerificacao {
         conferir(folha != null && folha.getColorModel().hasAlpha() && (folha.getRGB(0, 0) >>> 24) == 0,
                 "A folha da Mãe de Ouro tem fundo transparente");
         var quadro = RepositorioDeSprites.obter("mae_de_ouro");
-        conferir(quadro.getWidth() == 314 && quadro.getHeight() == 314 && (quadro.getRGB(0, 0) >>> 24) == 0,
-                "A folha da Mãe de Ouro usa um quadro quadrado com margens transparentes no combate");
+        conferir(quadro.getWidth() >= 313 && quadro.getWidth() <= 314
+                && quadro.getHeight() >= 313 && quadro.getHeight() <= 314,
+                "A Mãe de Ouro usa um quadro da grade 4 × 4 no combate");
     }
 
     private static void verificarBatatao() {

@@ -8,6 +8,7 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import br.folclore.ui.telas.TelaExploracao;
 import java.awt.Color;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
 public final class MiniMapaEPrimeiroPlanoVerificacao {
@@ -58,12 +59,24 @@ public final class MiniMapaEPrimeiroPlanoVerificacao {
                 y - folha.ancoraY() * escala, escala);
         g.dispose();
         var contorno = camera.paraTela(arvore.contorno());
+        var npcsNaFrente = catalogo.npcs(mapa.id()).stream().filter(npc -> npc.y() > y).map(npc -> {
+            var pose = npc.pose();
+            double escalaNpc = pose.escala() * sprites.escala() / camera.zoom();
+            // Na folha, o arredondamento da grade pode acrescentar um pixel ao quadro inicial.
+            return camera.paraTela(new Rectangle2D.Double(npc.x() - pose.ancoraX() * escalaNpc,
+                    npc.y() - pose.ancoraY() * escalaNpc, (pose.imagem().getWidth() + 1) * escalaNpc,
+                    (pose.imagem().getHeight() + 1) * escalaNpc));
+        }).toList();
         int sobrepostos = 0;
         for (int py = 0; py < 540; py++) {
             for (int px = 0; px < 730; px++) {
                 int sprite = personagem.getRGB(px, py);
                 if ((sprite >>> 24) == 255 && contorno.contains(px - 1, py - 1, 3, 3)
                         && sprite != fundo.getRGB(px, py)) {
+                    int amostraX = px, amostraY = py;
+                    if (npcsNaFrente.stream().anyMatch(area -> area.contains(amostraX, amostraY))) {
+                        continue;
+                    }
                     sobrepostos++;
                     conferir(cena.getRGB(px, py) == (atras ? fundo.getRGB(px, py) : sprite),
                             "Profundidade da arvore " + indice + (atras ? " por tras" : " pela frente"));
