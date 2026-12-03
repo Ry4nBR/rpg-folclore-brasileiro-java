@@ -16,6 +16,7 @@ public record NpcDeMapa(String id, int x, int y, Direcao direcao, RegiaoDeIntera
     }
 
     public Rectangle areaDosPes() {
-        return MovimentoDoAvatar.areaDosPes(x, y).getBounds();
+        // Base fisica do personagem, sem bloquear a cabeca e impedir passar por tras.
+        return new Rectangle(x - 11, y - 6, 22, 10);
     }
 }
