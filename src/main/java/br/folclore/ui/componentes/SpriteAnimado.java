@@ -26,6 +26,22 @@ public final class SpriteAnimado {
         this.duracaoMs = finaisMs.get(finaisMs.size() - 1);
     }
 
+    static SpriteAnimado deFolha(BufferedImage folha, int colunas, int linhas, int quadroMs) {
+        List<BufferedImage> quadros = new ArrayList<>();
+        List<Long> finais = new ArrayList<>();
+        for (int linha = 0; linha < linhas; linha++) {
+            int y = linha * folha.getHeight() / linhas;
+            int fimY = (linha + 1) * folha.getHeight() / linhas;
+            for (int coluna = 0; coluna < colunas; coluna++) {
+                int x = coluna * folha.getWidth() / colunas;
+                int fimX = (coluna + 1) * folha.getWidth() / colunas;
+                quadros.add(folha.getSubimage(x, y, fimX - x, fimY - y));
+                finais.add((long) quadros.size() * quadroMs);
+            }
+        }
+        return new SpriteAnimado(quadros, finais);
+    }
+
     public static SpriteAnimado carregar(InputStream entrada) throws IOException {
         try (ImageInputStream fluxo = ImageIO.createImageInputStream(entrada)) {
             ImageReader leitor = ImageIO.getImageReadersByFormatName("gif").next();

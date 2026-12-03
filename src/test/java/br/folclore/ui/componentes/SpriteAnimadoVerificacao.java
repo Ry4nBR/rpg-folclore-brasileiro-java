@@ -23,8 +23,28 @@ public final class SpriteAnimadoVerificacao {
     public static void main(String[] args) throws Exception {
         verificarComposicaoETempos();
         verificarSaci();
+        verificarBatatao();
         verificarEfeitos();
         System.out.println("OK: tempos, loop, transparencia, descarte, GIF do Saci e efeitos.");
+    }
+
+    private static void verificarBatatao() {
+        BufferedImage folha = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_batatao.png");
+        conferir(folha != null && folha.getColorModel().hasAlpha(), "Folha transparente do Batatão");
+        SpriteAnimado animacao = SpriteAnimado.deFolha(folha, 4, 4, 100);
+        for (int i = 0; i < 16; i++) {
+            BufferedImage quadro = animacao.quadroEm(i * 100L);
+            int origemX = (i % 4) * folha.getWidth() / 4;
+            int origemY = (i / 4) * folha.getHeight() / 4;
+            conferir(quadro.getRGB(150, 150) == folha.getRGB(origemX + 150, origemY + 150),
+                    "Quadro da folha do Batatão " + i);
+            conferir(quadro == animacao.quadroEm(i * 100L + 99), "Duração do quadro " + i);
+        }
+        conferir(animacao.getDuracaoMs() == 1600 && animacao.quadroEm(1600) == animacao.quadroEm(0),
+                "O Batatão repete os 16 quadros");
+        BufferedImage quadro = RepositorioDeSprites.obter("batatao");
+        conferir(quadro.getWidth() <= 314 && quadro.getHeight() <= 314,
+                "O sprite de batalha exibe um quadro por vez");
     }
 
     private static void verificarComposicaoETempos() throws Exception {

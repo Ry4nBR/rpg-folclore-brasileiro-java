@@ -14,6 +14,10 @@ public final class RepositorioDeSprites {
     private static final Map<String, SpriteAnimado> ANIMACOES = new HashMap<>();
 
     static {
+        var folhaBatatao = CarregadorDeImagens.carregarDisponivel(DIRETORIO_SPRITES + "spritesheet_batatao.png");
+        if (folhaBatatao != null) {
+            ANIMACOES.put("batatao", SpriteAnimado.deFolha(folhaBatatao, 4, 4, 100));
+        }
         precarregar("saci");
         precarregar("lobisomem");
         precarregar("negrinho_do_pastoreio");
@@ -32,24 +36,19 @@ public final class RepositorioDeSprites {
     }
 
     public static synchronized BufferedImage obter(String id) {
+        SpriteAnimado animacao = ANIMACOES.get(id);
         String extensao = "saci".equals(id) ? ".gif" : ".png";
-        if (".gif".equals(extensao)) {
-            SpriteAnimado animacao = ANIMACOES.get(id);
-            if (animacao == null && !ANIMACOES.containsKey(id)) {
-                try (InputStream entrada = RepositorioDeSprites.class.getResourceAsStream(DIRETORIO_SPRITES + id + extensao)) {
-                    if (entrada != null) {
-                        animacao = SpriteAnimado.carregar(entrada);
-                    }
-                } catch (IOException e) {
-                    System.err.println("Falha ao carregar animacao de " + id + ": " + e.getMessage());
+        if (".gif".equals(extensao) && !ANIMACOES.containsKey(id)) {
+            try (InputStream entrada = RepositorioDeSprites.class.getResourceAsStream(DIRETORIO_SPRITES + id + extensao)) {
+                if (entrada != null) {
+                    animacao = SpriteAnimado.carregar(entrada);
                 }
-                ANIMACOES.put(id, animacao);
+            } catch (IOException e) {
+                System.err.println("Falha ao carregar animacao de " + id + ": " + e.getMessage());
             }
-            if (animacao != null) {
-                return animacao.atual();
-            }
+            ANIMACOES.put(id, animacao);
         }
-        return CarregadorDeImagens.carregar(DIRETORIO_SPRITES + id + extensao);
+        return animacao != null ? animacao.atual() : CarregadorDeImagens.carregar(DIRETORIO_SPRITES + id + extensao);
     }
 
     public static void precarregar(String id) {
