@@ -21,10 +21,14 @@ public final class MovimentoDoAvatar {
     }
 
     public boolean atualizar(Direcao direcao, double segundos) {
+        return atualizar(direcao, segundos, false);
+    }
+
+    public boolean atualizar(Direcao direcao, double segundos, boolean correndo) {
         if (direcao == null) {
             return false;
         }
-        double distancia = VELOCIDADE * limitarSegundos(segundos);
+        double distancia = VELOCIDADE * limitarSegundos(segundos) * (correndo ? 2 : 1);
         double deslocamentoX = switch (direcao) {
             case OESTE -> -distancia;
             case LESTE -> distancia;
