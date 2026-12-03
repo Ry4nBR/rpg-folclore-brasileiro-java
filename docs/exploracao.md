@@ -83,16 +83,25 @@ No menu, o painel inferior mantém o retrato da Cuca e explica a opção selecio
 
 ## Tamanho dos personagens e árvores de Fogo
 
-A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual voltou a `1.5`: os três avatares, a Cuca e os nove adversários mantêm o tamanho anterior à ampliação para `3.0`. O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
+A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `2.5`: os três avatares, a Cuca e os nove adversários usam essa escala visual, compensando o zoom da câmera. O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
 
 O desenho cresce a partir da âncora dos pés, preservando as posições, a velocidade de caminhada, as colisões dos pés e as regiões de interação. Os recortes e arquivos originais dos sprites permanecem com suas dimensões originais; a ampliação usa interpolação de vizinho mais próximo.
 
-Na arena de Fogo, árvores internas e troncos caídos são decorativos e permitem passagem. As labaredas, as pedras, a borda do mapa e os pés dos NPCs mantêm seus bloqueios. `ColisoesDosMapasVerificacao` verifica acesso a seis posições sobre a madeira, atravessa um tronco usando o movimento do avatar e confirma o bloqueio das labaredas. As prévias geradas por `mvn test` permitem conferir os personagens ampliados e a máscara de colisão.
+Na arena de Fogo, árvores internas em pé permitem passagem por trás, com sobreposição visual ordenada pela base. Os três troncos caídos bloqueiam a passagem. Labaredas, pedras, bordas e pés dos NPCs mantêm seus bloqueios. `ColisoesDosMapasVerificacao` verifica acesso por trás das árvores em pé, colisão com os troncos caídos usando o movimento do avatar e bloqueio das labaredas.
 
 ## Câmera e largura das estradas
 
-`ConfiguracoesUi.ZOOM_MAPA` vale `4.0`. O cenário aparece quatro vezes maior que na vista do mapa inteiro, e a câmera acompanha o jogador sem ultrapassar as bordas. Os personagens compensam esse zoom e mantêm o tamanho que tinham na escala `1.5`. A estrada central de 40 unidades lógicas aparece com 120 pixels de largura: comporta três avatares de até 40 pixels lado a lado. Trechos de ponte e curvas podem ser mais estreitos.
+`ConfiguracoesUi.ZOOM_MAPA` vale `3.0`. O cenário aparece três vezes maior que na vista do mapa inteiro, e a câmera acompanha o jogador sem ultrapassar as bordas. Os personagens usam escala `2.5`, independente do zoom. A estrada central de 40 unidades lógicas aparece com 90 pixels de largura. Trechos de ponte e curvas podem ser mais estreitos.
 
 A caminhada compensa o zoom para preservar a velocidade aparente na tela. Colisões, NPCs e portais continuam nas coordenadas do mundo; a grade de depuração acompanha a câmera. Avisos e confirmações permanecem dentro da janela. A câmera se reposiciona ao viajar pelos portais e ao voltar da casa da Cuca.
 
-`CameraDoMapaVerificacao` confere as bordas, a centralização, a conversão entre tela e mundo, o tamanho renderizado de todos os quadros dos três avatares e a largura da estrada para três personagens. `mvn test` gera as prévias com a câmera em `target/verificacoes-exploracao/`.
+`CameraDoMapaVerificacao` confere as bordas, a centralização, a conversão entre tela e mundo, o tamanho renderizado dos avatares e NPCs e a largura da estrada no zoom atual. `mvn test` gera as prévias com a câmera em `target/verificacoes-exploracao/`.
+
+
+## Minimapa e profundidade na arena de Fogo
+
+O minimapa fica no canto superior direito, com o jogador em ciano, inimigos em vermelho e numerados pela ordem dos encontros, desafios vencidos em cinza, portais em roxo e a Cuca em verde. O retângulo branco mostra o enquadramento da câmera. A miniatura do terreno é criada uma vez ao entrar no mapa; os marcadores acompanham o movimento e as vitórias.
+
+`exploracao/primeiro-plano/arena_fogo.properties` descreve as três árvores em pé: cada linha informa a profundidade da base e o contorno poligonal em coordenadas lógicas. Os recortes usam a própria imagem do mapa. Acima da base, o personagem é desenhado por trás; abaixo dela, aparece pela frente. Os troncos caídos horizontais usam a máscara de colisão da arena.
+
+`MiniMapaEPrimeiroPlanoVerificacao` confere as posições dos inimigos e do jogador no minimapa, o marcador de vitória e os pixels de sobreposição das três árvores, pela frente e por trás. As prévias `fogo-minimapa*.png` e `fogo-arvore-*.png` ficam em `target/verificacoes-exploracao/`.
