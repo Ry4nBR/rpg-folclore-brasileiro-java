@@ -14,8 +14,8 @@ public final class RepositorioDeSprites {
     private static final Map<String, SpriteAnimado> ANIMACOES = new HashMap<>();
 
     static {
-        carregarAnimacao("batatao", 4, 4);
-        carregarAnimacao("mae_de_ouro", 4, 4);
+        carregarAnimacao("batatao", 4, 4, 100);
+        carregarAnimacao("mae_de_ouro", 4, 4, 200);
         precarregar("saci");
         precarregar("lobisomem");
         precarregar("negrinho_do_pastoreio");
@@ -33,10 +33,10 @@ public final class RepositorioDeSprites {
     private RepositorioDeSprites() {
     }
 
-    private static void carregarAnimacao(String id, int colunas, int linhas) {
+    private static void carregarAnimacao(String id, int colunas, int linhas, int quadroMs) {
         var folha = CarregadorDeImagens.carregarDisponivel(DIRETORIO_SPRITES + "spritesheet_" + id + ".png");
         if (folha != null) {
-            ANIMACOES.put(id, SpriteAnimado.deFolha(folha, colunas, linhas, 100));
+            ANIMACOES.put(id, SpriteAnimado.deFolha(folha, colunas, linhas, quadroMs));
         }
     }
 
