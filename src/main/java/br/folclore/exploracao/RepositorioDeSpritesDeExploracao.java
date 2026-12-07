@@ -2,9 +2,13 @@ package br.folclore.exploracao;
 
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.SpriteAnimado;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,31 +55,50 @@ public final class RepositorioDeSpritesDeExploracao {
     private Folha carregar(String id) {
         String caminho = dados.getProperty(id + ".imagem", "");
         int colunas = inteiro(id + ".colunas");
-        int ancoraX = inteiro(id + ".ancoraX");
-        int ancoraY = inteiro(id + ".ancoraY");
-        if (colunas < 2 || ancoraX < 0 || ancoraX >= CELULA || ancoraY < 0 || ancoraY >= CELULA) {
+        int ancoraX = Integer.parseInt(dados.getProperty(id + ".ancoraX", "24"));
+        int ancoraY = Integer.parseInt(dados.getProperty(id + ".ancoraY", "44"));
+        if (colunas < 2 || ancoraX < 2 || ancoraX > CELULA - 2 || ancoraY < 2 || ancoraY >= CELULA) {
             throw new IllegalArgumentException("Colunas ou âncora inválida para o sprite " + id);
         }
-        BufferedImage imagem = caminho.startsWith("/") ? CarregadorDeImagens.carregarDisponivel(caminho) : null;
-        if (imagem == null || !imagem.getColorModel().hasAlpha()
-                || imagem.getWidth() != (long) colunas * CELULA || imagem.getHeight() != 4 * CELULA) {
-            throw new IllegalArgumentException("PNG com alfa ou dimensões inválidas para " + id + ": " + caminho);
+        BufferedImage imagem = caminho.startsWith("/sprites_movimentacao/")
+                ? CarregadorDeImagens.carregarDisponivel(caminho) : null;
+        if (imagem == null || !imagem.getColorModel().hasAlpha()) {
+            throw new IllegalArgumentException("PNG de movimentação ausente ou sem alfa para " + id + ": " + caminho);
         }
+        int[] limitesX = limites(id + ".limitesX", colunas, imagem.getWidth());
+        int[] limitesY = limites(id + ".limitesY", 4, imagem.getHeight());
+        boolean folhaPadronizada = imagem.getWidth() == colunas * CELULA && imagem.getHeight() == 4 * CELULA
+                && !dados.containsKey(id + ".limitesX") && !dados.containsKey(id + ".limitesY");
         Map<Direcao, BufferedImage[]> quadros = new EnumMap<>(Direcao.class);
         boolean[] linhas = new boolean[4];
+        int maiorLargura = 0;
+        int maiorAltura = 0;
         for (Direcao direcao : Direcao.values()) {
-            int linha = inteiro("linha." + direcao.name());
+            String chave = "linha." + direcao.name();
+            int linha = Integer.parseInt(dados.getProperty(id + "." + chave, dados.getProperty(chave)));
             if (linha < 0 || linha >= linhas.length || linhas[linha]) {
                 throw new IllegalArgumentException("Linha inválida para a direção " + direcao);
             }
             linhas[linha] = true;
             BufferedImage[] poses = new BufferedImage[colunas];
             for (int coluna = 0; coluna < colunas; coluna++) {
-                BufferedImage pose = imagem.getSubimage(coluna * CELULA, linha * CELULA, CELULA, CELULA);
-                validarPose(pose, id, linha, coluna);
+                BufferedImage pose = imagem.getSubimage(limitesX[coluna], limitesY[linha],
+                        limitesX[coluna + 1] - limitesX[coluna], limitesY[linha + 1] - limitesY[linha]);
+                Rectangle figura = limitesDaFigura(pose, id, linha, coluna);
+                if (!folhaPadronizada) {
+                    pose = pose.getSubimage(figura.x, figura.y, figura.width, figura.height);
+                }
+                maiorLargura = Math.max(maiorLargura, pose.getWidth());
+                maiorAltura = Math.max(maiorAltura, pose.getHeight());
                 poses[coluna] = pose;
             }
             quadros.put(direcao, poses);
+        }
+        if (!folhaPadronizada) {
+            double escalaQuadro = Math.min((2.0 * Math.min(ancoraX, CELULA - ancoraX) - 2) / maiorLargura,
+                    (double) (ancoraY - 1) / maiorAltura);
+            quadros.values().forEach(poses -> Arrays.setAll(poses,
+                    coluna -> normalizarPose(poses[coluna], escalaQuadro, ancoraX, ancoraY)));
         }
         String chaveDuracao = id + ".passoMs";
         int duracaoMs = dados.containsKey(chaveDuracao) ? inteiro(chaveDuracao) : 125;
@@ -83,6 +106,26 @@ public final class RepositorioDeSpritesDeExploracao {
             throw new IllegalArgumentException("Duração de passo inválida para " + id);
         }
         return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0);
+    }
+
+    private int[] limites(String chave, int quantidade, int tamanho) {
+        String valor = dados.getProperty(chave);
+        int[] cortes;
+        if (valor == null) {
+            cortes = new int[quantidade + 1];
+            Arrays.setAll(cortes, i -> i * tamanho / quantidade);
+        } else {
+            cortes = Arrays.stream(valor.split(",", -1)).map(String::trim).mapToInt(Integer::parseInt).toArray();
+        }
+        if (cortes.length != quantidade + 1 || cortes[0] < 0 || cortes[quantidade] > tamanho) {
+            throw new IllegalArgumentException("Limites da grade inválidos: " + chave);
+        }
+        for (int i = 1; i < cortes.length; i++) {
+            if (cortes[i] <= cortes[i - 1]) {
+                throw new IllegalArgumentException("Limites da grade fora de ordem: " + chave);
+            }
+        }
+        return cortes;
     }
 
     private int inteiro(String chave) {
@@ -93,20 +136,43 @@ public final class RepositorioDeSpritesDeExploracao {
         }
     }
 
-    private static void validarPose(BufferedImage pose, String id, int linha, int coluna) {
+    private static Rectangle limitesDaFigura(BufferedImage pose, String id, int linha, int coluna) {
+        int largura = pose.getWidth(), altura = pose.getHeight();
+        int esquerda = largura, topo = altura, direita = -1, base = -1;
+        int[] pixels = pose.getRGB(0, 0, largura, altura, null, 0, largura);
         boolean transparente = false;
-        boolean visivel = false;
-        for (int y = 0; y < CELULA; y++) {
-            for (int x = 0; x < CELULA; x++) {
-                boolean temAlfa = (pose.getRGB(x, y) >>> 24) != 0;
-                visivel |= temAlfa;
-                transparente |= !temAlfa;
+        for (int y = 0; y < altura; y++) {
+            for (int x = 0; x < largura; x++) {
+                int alfa = pixels[y * largura + x] >>> 24;
+                transparente |= alfa == 0;
+                if (alfa >= 128) {
+                    esquerda = Math.min(esquerda, x);
+                    direita = Math.max(direita, x);
+                    topo = Math.min(topo, y);
+                    base = y;
+                }
             }
         }
-        if (!visivel || !transparente) {
+        if (direita < 0 || !transparente) {
             throw new IllegalArgumentException("Pose vazia ou sem transparência em " + id
                     + ", linha " + linha + ", coluna " + coluna);
         }
+        int x = Math.max(0, esquerda - 2), y = Math.max(0, topo - 2);
+        return new Rectangle(x, y, Math.min(largura, direita + 3) - x, Math.min(altura, base + 3) - y);
+    }
+
+    private static BufferedImage normalizarPose(BufferedImage pose, double escala, int ancoraX, int ancoraY) {
+        int largura = Math.max(1, (int) Math.round(pose.getWidth() * escala));
+        int altura = Math.max(1, (int) Math.round(pose.getHeight() * escala));
+        var quadro = new BufferedImage(CELULA, CELULA, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = quadro.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(pose, ancoraX - largura / 2, ancoraY - altura + 1, largura, altura, null);
+        } finally {
+            g.dispose();
+        }
+        return quadro;
     }
 
     static PoseDeNpc poseDeNpc(String id, String configuracao) {
