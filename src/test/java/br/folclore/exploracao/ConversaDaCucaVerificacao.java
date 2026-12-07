@@ -5,6 +5,8 @@ import static br.folclore.exploracao.ResultadosNaExploracaoVerificacao.toque;
 import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.RepositorioDeRetratos;
 import br.folclore.ui.telas.TelaConversaDaCuca;
 import br.folclore.ui.telas.TelaExploracao;
 import br.folclore.ui.telas.TelaMenuClareira;
@@ -14,6 +16,10 @@ import java.util.List;
 
 public final class ConversaDaCucaVerificacao {
     public static void main(String[] args) throws Exception {
+        for (String id : List.of("cuca", "batatao")) {
+            var retrato = CarregadorDeImagens.carregarDisponivel("/retratos/" + id + "_portrait.png");
+            conferir(retrato != null && retrato == RepositorioDeRetratos.obter(id), "Retrato atualizado de " + id);
+        }
         var catalogo = new CatalogoDeMapas();
         var sessao = new SessaoDeJogo(new Equipe(new Saci()));
         PortaisVerificacao.concluirCampanha(sessao);

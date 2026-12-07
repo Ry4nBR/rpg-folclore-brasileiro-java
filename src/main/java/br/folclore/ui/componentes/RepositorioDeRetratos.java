@@ -10,6 +10,7 @@ public final class RepositorioDeRetratos {
         obter("boto_cor_de_rosa");
         obter("caipora");
         obter("capelobo");
+        obter("cuca");
         obter("curupira");
         obter("honorato");
         obter("iara");
@@ -24,9 +25,6 @@ public final class RepositorioDeRetratos {
     }
 
     public static BufferedImage obter(String id) {
-        if ("cuca".equals(id)) {
-            return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + "cuca.png");
-        }
         return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + id + "_portrait.png");
     }
 }
