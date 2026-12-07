@@ -39,7 +39,7 @@ Após os créditos, as dificuldades concluídas permitem revanches que rendem mo
 
 ## Cuca, equipe e progresso
 
-A Cuca fica a sudeste da Clareira, perto da cabana. Aproxime-se e pressione **E** para acessar os serviços. No menu, monte uma equipe de até seis, defina o primeiro combatente, distribua pontos de status, recupere aliados, mude a dificuldade das arenas ou compre poções de cura, ataque, defesa e reanimação. O avatar pode ser trocado entre os três iniciais disponíveis. Os outros aliados entram na equipe de combate.
+A Cuca fica a sudeste da Clareira, perto da cabana. Aproxime-se e pressione **E** para acessar os serviços. No menu, monte uma equipe de até seis, defina o primeiro combatente, distribua pontos de status, recupere aliados, mude a dificuldade das arenas ou compre poções de cura, ataque, defesa e reanimação. Em **Alterar equipe**, selecione qualquer aliado desbloqueado, inclusive da reserva, e pressione **V** ou clique em **Usar no mapa** para trocar o avatar.
 
 A barra de XP de cada personagem acompanha seu progresso até o nível **15**. Quem dá o golpe final recebe o XP das vitórias que avançam a arena. Subir de nível aumenta os atributos automaticamente. Cada aliado tem um espaço para amuleto, gerenciado em **Alterar equipe**. O Uirapuru dá ao portador na equipe ativa metade do XP obtido por outro aliado. Tatu, Onça, Jurema e Figa dão efeitos de sobrevivência, ataque, cura e saque.
 

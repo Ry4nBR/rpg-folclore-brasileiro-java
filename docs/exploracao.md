@@ -19,11 +19,13 @@ As definições ficam em `exploracao/mapas/`. Cada arquivo informa `id`, `imagem
 
 Por exemplo, `portal.clareira_fogo=clareira_fogo,arena_fogo,456,552,NORTE` usa a região da trilha de cinzas e posiciona os pés do avatar em `(456,552)` na Arena do Fogo. A interação com o portal da Planta fica no fim da trilha, antes do brejo. O deslocamento é cardinal e a colisão usa um retângulo de 12 × 8 pixels lógicos centrado nos pés.
 
-## Avatares, NPCs e fundos
+## Sprites, retratos e fundos
 
-Os avatares ficam em `exploracao/sprites.properties`. Cada ID tem `.imagem`, `.colunas`, `.ancoraX` e `.ancoraY`. A folha PNG transparente usa células de 48 × 48 pixels, com a primeira coluna reservada à pose parada. As demais colunas compõem o ciclo de caminhada. As linhas configuradas em `linha.SUL`, `linha.OESTE`, `linha.LESTE` e `linha.NORTE` têm índices de 0 a 3, respectivamente. A âncora dos três avatares é `(24,44)`. A chave opcional `.passoMs` define a duração de cada quadro de caminhada, com padrão de 125 ms. O ID `negrinho_do_pastoreio` aponta para `negrinho_do_pastoreiro_movimentacao.png`.
+Os sprites de batalha são PNG estáticos em `sprites/`, com nomes `ID_sprite.png`. A Iara usa `iara.png`. Os retratos seguem `retratos/ID_portrait.png`. Os efeitos de golpes ficam em `efeitos/`.
 
-Para mover um NPC no mapa, edite `npc.ID=x,y,DIRECAO,regiao,indiceEncontro` e seu retângulo `regiao.ID`. O índice `-1` atende à Cuca. Nas arenas, `0` é o encontro à esquerda, `1` é o da direita e `2` é o chefe ao norte. Em `exploracao/npcs.properties`, `pose.ID=caminho,x,y,largura,altura,ancoraX,ancoraY` aponta para um recorte da folha original. As duas últimas coordenadas são locais ao recorte e definem os pés. As poses estáticas podem vir tanto de um quadro de 48 × 48 quanto de um recorte maior.
+As folhas de caminhada ficam em `sprites_movimentacao/` e são configuradas em `exploracao/sprites.properties`. Declare `.imagem` e `.colunas` para cada ID. A primeira coluna é a pose de repouso, e as demais formam o ciclo de caminhada. As quatro linhas seguem Sul, Oeste, Leste e Norte por padrão. Uma chave como `caipora.linha.LESTE` altera a ordem para aquele personagem. As listas opcionais `.limitesX` e `.limitesY` definem as bordas dos recortes em pixels do PNG original, incluindo a primeira e a última borda. Os quadros são preparados em 48 × 48, preservando as proporções e usando a âncora padrão `(24,44)`. A chave opcional `.passoMs` tem padrão de 125 ms. O ID `negrinho_do_pastoreio` aponta para `negrinho_do_pastoreiro_movimentacao.png`.
+
+Em `exploracao/npcs.properties`, `pose.ID=caminho,colunas,linhas,quadroMs,ancoraX,ancoraY,multiplicadorEscala` aponta para uma folha em `spritesheet/`. A animação percorre as linhas da esquerda para a direita e usa a mesma âncora de pés em todos os quadros. Para mover o NPC pelo cenário, edite `npc.ID=x,y,DIRECAO,regiao,indiceEncontro` e `regiao.ID` no mapa. O índice `-1` atende à Cuca. Nas arenas, `0` é o encontro à esquerda, `1` o da direita e `2` o chefe ao norte.
 
 Os PNG de `mapas/` são os pisos exploráveis. Os fundos de batalha ficam em `fundos/`, com um arquivo temático por arena. A Cuca usa `fundos/menu_clareira.png`.
 
@@ -83,7 +85,7 @@ No menu, o painel inferior mantém o retrato da Cuca e explica a opção selecio
 
 ## Tamanho dos personagens e árvores de Fogo
 
-A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos personagens na exploração. O valor atual é `2.5`: os três avatares, a Cuca e os nove adversários usam essa escala visual, compensando o zoom da câmera. O valor `1.0` restaura o tamanho original. A escala precisa ser positiva e finita.
+A chave `escala` em `src/main/resources/exploracao/sprites.properties` controla o tamanho visual dos avatares e NPCs na exploração. O valor atual é `2.5` e o jogo compensa o zoom da câmera. Cada NPC também tem seu multiplicador na definição da pose. A escala precisa ser positiva e finita.
 
 O desenho cresce a partir da âncora dos pés, preservando as posições, a velocidade de caminhada, as colisões dos pés e as regiões de interação. Os recortes e arquivos originais dos sprites permanecem com suas dimensões originais; a ampliação usa interpolação de vizinho mais próximo.
 
