@@ -20,6 +20,7 @@ public final class VerificacoesDaExploracao {
         RenderizacaoDaExploracaoVerificacao.main(args);
         CameraDoMapaVerificacao.main(args);
         MiniMapaEPrimeiroPlanoVerificacao.main(args);
+        BarraDaExploracaoVerificacao.main(args);
         EntradaDaExploracaoVerificacao.main(args);
         CorridaVerificacao.main(args);
         ProximidadeEColisaoVerificacao.main(args);

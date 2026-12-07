@@ -44,6 +44,7 @@ public class TelaEquipe implements Tela {
     private final Botao botaoSalvar;
     private final Botao botaoMochila;
     private final Botao botaoAmuletos;
+    private final boolean servicosDaClareira;
     private PainelDePocoes painelDePocoes;
     private boolean focoNaReserva;
     private int ativoSelecionado;
@@ -56,10 +57,21 @@ public class TelaEquipe implements Tela {
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar,
                       CheckpointDaClareira checkpoint) {
+        this(gerenciador, sessao, estado, voltar, checkpoint, true);
+    }
+
+    public static TelaEquipe naExploracao(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao,
+                                         EstadoExploracao estado, Runnable voltar, CheckpointDaClareira checkpoint) {
+        return new TelaEquipe(gerenciador, sessao, estado, voltar, checkpoint, false);
+    }
+
+    private TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar,
+                       CheckpointDaClareira checkpoint, boolean servicosDaClareira) {
         this.sessao = sessao;
         this.voltar = voltar;
         this.estado = estado;
         this.checkpoint = checkpoint;
+        this.servicosDaClareira = servicosDaClareira;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
@@ -69,6 +81,8 @@ public class TelaEquipe implements Tela {
                 new TelaPoderes(sessao, () -> gerenciador.trocarPara(this), checkpoint)));
         botaoAvatar = new Botao(570, 25, 189, 40, "Usar no mapa (V)", this::escolherAvatar);
         botaoSalvar = new Botao(407, 25, 146, 40, "Salvar jogo", this::salvar);
+        botaoRevigorar.setHabilitado(servicosDaClareira);
+        botaoSalvar.setHabilitado(servicosDaClareira);
         botaoMochila = new Botao(730, 426, 195, 34, "Mochila (M)", this::abrirMochila);
         botaoAmuletos = new Botao(541, 426, 173, 34, "Amuletos", () -> {
             var candidatos = focoNaReserva ? reserva() : ativos();
@@ -90,7 +104,7 @@ public class TelaEquipe implements Tela {
 
     private boolean usarPocao(Pocao pocao, Personagem alvo) {
         if (!ativos().contains(alvo)
-                || !UsoDePocao.consumir(sessao.inventario(), pocao, () -> UsoDePocao.aplicarRecuperacao(pocao, alvo))) {
+                || !UsoDePocao.consumirRecuperacao(sessao.inventario(), pocao, alvo)) {
             return false;
         }
         painelDePocoes = null;
@@ -209,11 +223,15 @@ public class TelaEquipe implements Tela {
         botaoTitular.desenhar(g);
         botaoRemover.desenhar(g);
         botaoAdicionar.desenhar(g);
-        botaoRevigorar.desenhar(g);
+        if (servicosDaClareira) {
+            botaoRevigorar.desenhar(g);
+        }
         botaoPoderes.desenhar(g);
         if (estado != null) {
             botaoAvatar.desenhar(g);
-            botaoSalvar.desenhar(g);
+            if (servicosDaClareira) {
+                botaoSalvar.desenhar(g);
+            }
             botaoMochila.desenhar(g);
             botaoAmuletos.desenhar(g);
             sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {

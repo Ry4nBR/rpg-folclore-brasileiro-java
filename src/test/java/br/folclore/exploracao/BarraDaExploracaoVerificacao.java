@@ -1,0 +1,63 @@
+package br.folclore.exploracao;
+
+import static br.folclore.exploracao.RenderizacaoDaExploracaoVerificacao.conferir;
+import static br.folclore.exploracao.ResultadosNaExploracaoVerificacao.toque;
+import br.folclore.modelo.Saci;
+import br.folclore.progressao.Equipe;
+import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.telas.TelaEquipe;
+import br.folclore.ui.telas.TelaExploracao;
+import java.awt.event.KeyEvent;
+
+public final class BarraDaExploracaoVerificacao {
+    public static void main(String[] args) throws Exception {
+        var catalogo = new CatalogoDeMapas();
+        var saci = new Saci();
+        var sessao = new SessaoDeJogo(new Equipe(saci));
+        var estado = new EstadoExploracao(catalogo.obter("clareira_inicial"), "saci");
+        var gerenciador = new ResultadosNaExploracaoVerificacao.GerenciadorVerificacao();
+        int[] gravacoes = {0};
+        var checkpoint = new CheckpointDaClareira(sessao, dados -> {
+            gravacoes[0]++;
+            return true;
+        });
+        var tela = new TelaExploracao(catalogo, sessao, estado, gerenciador, checkpoint);
+        gerenciador.trocarPara(tela);
+        conferir(gerenciador.larguraDaTela() == 1200, "A exploração abre com a barra lateral");
+
+        tela.mostrarConfirmacao("Fogo", resposta -> {});
+        gerenciador.aoClicar(1137, 251);
+        conferir(gerenciador.atual == tela, "Uma confirmação bloqueia o clique na barra");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+
+        saci.receberDano(30);
+        int ferido = saci.getPvAtual();
+        gerenciador.aoClicar(1137, 251);
+        conferir(gerenciador.atual instanceof TelaEquipe && gerenciador.larguraDaTela() == 960,
+                "Equipe abre pelo botão à direita");
+        gerenciador.aoClicar(800, 495);
+        gerenciador.aoClicar(475, 45);
+        conferir(saci.getPvAtual() == ferido && gravacoes[0] == 0, "Serviços da Cuca exigem o menu da Clareira");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        conferir(gerenciador.atual == tela && gerenciador.larguraDaTela() == 1200,
+                "Voltar da equipe retorna à exploração");
+
+        sessao.inventario().adicionar("tonico_pitanga", 2);
+        gerenciador.aoPressionarTecla(KeyEvent.VK_W);
+        gerenciador.aoClicar(1019, 251);
+        gerenciador.aoClicar(1137, 251);
+        gerenciador.atualizar();
+        conferir(gerenciador.atual == tela && estado.y() == 504, "A mochila suspende a caminhada e os botões da barra");
+        RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-mochila");
+        gerenciador.aoSoltarTecla(KeyEvent.VK_W);
+        gerenciador.aoClicar(660, 408);
+        gerenciador.aoClicar(660, 408);
+        conferir(saci.getPvAtual() > ferido && sessao.inventario().quantidade("tonico_pitanga") == 1
+                        && gravacoes[0] == 1 && gerenciador.atual == tela,
+                "Usar uma poção atualiza o inventário, os PV e o checkpoint");
+        gerenciador.aoClicar(1019, 251);
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        gerenciador.aoClicar(1137, 251);
+        conferir(gerenciador.atual instanceof TelaEquipe, "Esc fecha a mochila e reativa a barra");
+    }
+}

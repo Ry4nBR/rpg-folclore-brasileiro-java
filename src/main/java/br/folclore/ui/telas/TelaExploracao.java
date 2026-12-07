@@ -16,6 +16,7 @@ import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.exploracao.RepositorioDeSpritesDeExploracao;
 import br.folclore.exploracao.TransicaoDeMapa;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.itens.UsoDePocao;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.FluxoDeGinasio;
 import br.folclore.ui.GerenciadorDeTelas;
@@ -23,6 +24,8 @@ import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
 import br.folclore.ui.componentes.MiniMapa;
+import br.folclore.ui.componentes.BarraDaExploracao;
+import br.folclore.ui.componentes.PainelDePocoes;
 import br.folclore.ui.componentes.BalaoDeInteracao;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -44,6 +47,8 @@ public final class TelaExploracao implements Tela {
     private long ultimaAtualizacao = System.nanoTime();
     private ProjecaoDoMapa projecao;
     private MiniMapa miniMapa;
+    private final BarraDaExploracao barra = new BarraDaExploracao(this::abrirMochila, this::abrirEquipe);
+    private PainelDePocoes painelDePocoes;
     private BufferedImage imagem;
     private boolean cenarioDestruido;
     private final RepositorioDeSpritesDeExploracao sprites = new RepositorioDeSpritesDeExploracao();
@@ -214,6 +219,29 @@ public final class TelaExploracao implements Tela {
         gerenciador.trocarPara(new TelaMenuClareira(gerenciador, sessao, estado, this::retomarExploracao, checkpoint));
     }
 
+    private void abrirEquipe() {
+        gerenciador.trocarPara(TelaEquipe.naExploracao(gerenciador, sessao, estado, this::retomarExploracao, checkpoint));
+    }
+
+    private void abrirMochila() {
+        entrada.suspender();
+        animacao.parar();
+        painelDePocoes = new PainelDePocoes(sessao.inventario(), sessao.getEquipe().getMembros(), null, false,
+                (pocao, alvo) -> {
+                    if (!UsoDePocao.consumirRecuperacao(sessao.inventario(), pocao, alvo)) {
+                        return false;
+                    }
+                    painelDePocoes = null;
+                    mostrarAviso(pocao.nome() + " usada em " + alvo.getNome() + ".");
+                    salvarCheckpoint();
+                    return true;
+                }, () -> painelDePocoes = null);
+    }
+
+    private boolean barraInterativa() {
+        return gerenciador != null && ativa && confirmacao == null && painelDePocoes == null;
+    }
+
     private void conversarNaArena(NpcDeMapa npc) {
         int fase = sessao.getEncontrosVencidos();
         var fluxo = new FluxoDeGinasio(gerenciador, sessao, mapa.indiceArena(),
@@ -257,7 +285,7 @@ public final class TelaExploracao implements Tela {
 
     private void salvarCheckpoint() {
         if (checkpoint != null && !checkpoint.salvar()) {
-            mostrarAviso("Falha ao salvar o progresso na Clareira.");
+            mostrarAviso("Falha ao salvar o progresso.");
         }
     }
 
@@ -303,7 +331,7 @@ public final class TelaExploracao implements Tela {
         if (aviso != null && agora - fimDoAviso >= 0) {
             aviso = null;
         }
-        if (confirmacao != null) {
+        if (confirmacao != null || painelDePocoes != null) {
             return;
         }
         boolean moveu = movimento.atualizar(entrada.direcaoAtiva(),
@@ -342,10 +370,9 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
-        g.setColor(new Color(24, 31, 29));
-        g.fillRect(ConfiguracoesUi.LARGURA, 0, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, ConfiguracoesUi.ALTURA);
+        barra.desenhar(g, barraInterativa());
         miniMapa.desenhar(g, estado, projecao, sessao);
-        if (ativa && confirmacao == null && aviso == null) {
+        if (ativa && confirmacao == null && aviso == null && painelDePocoes == null) {
             desenharDicaDeInteracao(g);
         }
         if (confirmacao != null) {
@@ -353,6 +380,9 @@ public final class TelaExploracao implements Tela {
         }
         if (aviso != null) {
             aviso.desenhar(g);
+        }
+        if (painelDePocoes != null) {
+            painelDePocoes.desenhar(g);
         }
     }
 
@@ -409,14 +439,30 @@ public final class TelaExploracao implements Tela {
 
     @Override
     public void aoClicar(int x, int y) {
+        if (painelDePocoes != null) {
+            painelDePocoes.aoClicar(x, y);
+        } else if (barraInterativa()) {
+            barra.aoClicar(x, y);
+        }
     }
 
     @Override
     public void aoMoverMouse(int x, int y) {
+        if (painelDePocoes != null) {
+            painelDePocoes.aoMoverMouse(x, y);
+        } else if (barraInterativa()) {
+            barra.aoMoverMouse(x, y);
+        }
     }
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        if (painelDePocoes != null) {
+            if (entrada.bloquearAteSoltar(codigo)) {
+                painelDePocoes.aoPressionarTecla(codigo);
+            }
+            return;
+        }
         if (confirmacao != null) {
             if (entrada.bloquearAteSoltar(codigo)) {
                 confirmacao.aoPressionarTecla(codigo);

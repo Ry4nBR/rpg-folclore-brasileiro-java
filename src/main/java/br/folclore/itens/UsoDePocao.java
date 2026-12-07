@@ -6,6 +6,10 @@ import java.util.function.BooleanSupplier;
 public final class UsoDePocao {
     private UsoDePocao() {}
 
+    public static boolean consumirRecuperacao(Inventario inventario, Pocao pocao, Personagem alvo) {
+        return consumir(inventario, pocao, () -> aplicarRecuperacao(pocao, alvo));
+    }
+
     public static boolean consumir(Inventario inventario, Pocao pocao, BooleanSupplier aplicar) {
         synchronized (inventario) {
             if (inventario.quantidade(pocao.id()) == 0 || !aplicar.getAsBoolean()) {
