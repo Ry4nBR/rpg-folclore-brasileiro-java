@@ -370,7 +370,7 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
-        barra.desenhar(g, barraInterativa());
+        barra.desenhar(g, sessao.getEquipe(), barraInterativa());
         miniMapa.desenhar(g, estado, projecao, sessao);
         if (ativa && confirmacao == null && aviso == null && painelDePocoes == null) {
             desenharDicaDeInteracao(g);

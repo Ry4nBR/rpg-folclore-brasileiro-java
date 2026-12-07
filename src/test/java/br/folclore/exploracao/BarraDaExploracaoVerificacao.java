@@ -7,7 +7,10 @@ import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.telas.TelaEquipe;
 import br.folclore.ui.telas.TelaExploracao;
+import java.awt.Color;
 import java.awt.event.KeyEvent;
+import java.util.Arrays;
+import java.util.List;
 
 public final class BarraDaExploracaoVerificacao {
     public static void main(String[] args) throws Exception {
@@ -59,5 +62,29 @@ public final class BarraDaExploracaoVerificacao {
         toque(gerenciador, KeyEvent.VK_ESCAPE);
         gerenciador.aoClicar(1137, 251);
         conferir(gerenciador.atual instanceof TelaEquipe, "Esc fecha a mochila e reativa a barra");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        verificarRetratos(sessao, tela);
+    }
+
+    private static void verificarRetratos(SessaoDeJogo sessao, TelaExploracao tela) throws Exception {
+        PortaisVerificacao.concluirCampanha(sessao);
+        for (String id : List.of("mae_de_ouro", "batatao", "mula_sem_cabeca")) {
+            conferir(sessao.incluirNaEquipe(id), "Preenche seis vagas para verificar os retratos");
+        }
+        conferir(sessao.getEquipe().getMembros().size() == 6, "Seis membros ativos");
+        var imagem = RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-equipe-ativa");
+        int fundo = new Color(38, 50, 47).getRGB();
+        int dourado = new Color(234, 193, 96).getRGB();
+        for (int i = 0; i < 6; i++) {
+            int x = 1000 + (i % 2) * 114;
+            int y = 312 + (i / 2) * 73;
+            int[] pixels = imagem.getRGB(x, y, 46, 46, null, 0, 46);
+            conferir(Arrays.stream(pixels).anyMatch(cor -> cor != fundo), "Retrato visível na posição " + (i + 1));
+        }
+        conferir(imagem.getRGB(1023, 308) == dourado, "O titular tem destaque");
+        conferir(sessao.getEquipe().trocarTitular(5), "Troca de titular");
+        imagem = RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-titular-trocado");
+        conferir(imagem.getRGB(1023, 308) != dourado && imagem.getRGB(1137, 454) == dourado,
+                "A borda acompanha a troca de titular");
     }
 }

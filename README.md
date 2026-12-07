@@ -16,6 +16,8 @@ mvn compile exec:java
 
 Segure **Shift** enquanto anda para correr com velocidade **2×**. Ao se aproximar de portais e NPCs, um balão indica **[E] Viajar** ou **[E] Conversar**. Pressione **E** pelo lado de fora: portais e personagens têm colisão. Nos menus de confirmação, as setas mudam a seleção, **Enter** confirma e **Esc** cancela.
 
+Na exploração, a barra à direita reúne o minimapa, os botões **Mochila** e **Equipe** e os retratos da equipe ativa. A borda dourada indica o titular.
+
 ## Batalhas
 
 | Tecla | Ação |
