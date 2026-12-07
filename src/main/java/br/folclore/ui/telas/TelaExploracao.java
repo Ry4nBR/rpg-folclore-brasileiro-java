@@ -313,6 +313,11 @@ public final class TelaExploracao implements Tela {
     }
 
     @Override
+    public int largura() {
+        return ConfiguracoesUi.LARGURA + ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO;
+    }
+
+    @Override
     public void desenhar(Graphics2D g) {
         sincronizarCenario();
         projecao.acompanhar(estado.x(), estado.y());
@@ -337,6 +342,8 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
+        g.setColor(new Color(24, 31, 29));
+        g.fillRect(ConfiguracoesUi.LARGURA, 0, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, ConfiguracoesUi.ALTURA);
         miniMapa.desenhar(g, estado, projecao, sessao);
         if (ativa && confirmacao == null && aviso == null) {
             desenharDicaDeInteracao(g);

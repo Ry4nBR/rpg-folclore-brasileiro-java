@@ -2,19 +2,33 @@ package br.folclore.ui;
 
 import br.folclore.ui.telas.Tela;
 import java.awt.Graphics2D;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.HashSet;
 import java.util.Set;
 
 public class GerenciadorDeTelas {
 
+    private static final String LARGURA_DA_TELA = "larguraDaTela";
+    private final PropertyChangeSupport mudancas = new PropertyChangeSupport(this);
     private Tela telaAtual;
     private final Set<Integer> teclasPressionadas = new HashSet<>();
 
     public void trocarPara(Tela nova) {
+        int larguraAnterior = larguraDaTela();
         if (telaAtual != null && telaAtual != nova) {
             telaAtual.aoSair();
         }
         telaAtual = nova;
+        mudancas.firePropertyChange(LARGURA_DA_TELA, larguraAnterior, larguraDaTela());
+    }
+
+    public int larguraDaTela() {
+        return telaAtual == null ? ConfiguracoesUi.LARGURA : telaAtual.largura();
+    }
+
+    public void aoMudarLarguraDaTela(PropertyChangeListener ouvinte) {
+        mudancas.addPropertyChangeListener(LARGURA_DA_TELA, ouvinte);
     }
 
     public void atualizar() {

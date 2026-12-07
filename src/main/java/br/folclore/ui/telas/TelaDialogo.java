@@ -49,6 +49,11 @@ public class TelaDialogo implements Tela {
     }
 
     @Override
+    public int largura() {
+        return telaDeFundo == null ? Tela.super.largura() : telaDeFundo.largura();
+    }
+
+    @Override
     public void atualizar() {
         caixa.atualizar();
         if (caixa.estaCompleta()) {
@@ -67,7 +72,7 @@ public class TelaDialogo implements Tela {
             telaDeFundo.desenhar(g);
         }
         g.setColor(new Color(0, 0, 0, 128));
-        g.fillRect(0, 0, 960, 540);
+        g.fillRect(0, 0, largura(), 540);
         caixa.desenhar(g);
 
         String falante = linhas.get(indiceLinhaAtual).getFalante();
@@ -92,7 +97,9 @@ public class TelaDialogo implements Tela {
 
     @Override
     public void aoClicar(int x, int y) {
-        avancar();
+        if (x < Tela.super.largura()) {
+            avancar();
+        }
     }
 
     @Override

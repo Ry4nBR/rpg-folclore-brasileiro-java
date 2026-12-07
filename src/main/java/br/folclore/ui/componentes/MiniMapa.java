@@ -5,6 +5,7 @@ import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.NpcDeMapa;
 import br.folclore.exploracao.RegiaoDeInteracao;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.ui.ConfiguracoesUi;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -15,7 +16,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 public final class MiniMapa {
-    private static final int X = 744, Y = 38, LARGURA = 192, ALTURA = 144;
+    private static final int X = ConfiguracoesUi.LARGURA + 24, Y = 38, LARGURA = 192, ALTURA = 144;
     private static final int MOLDURA_X = X - 19, MOLDURA_Y = Y - 35, TAMANHO_MOLDURA = 230;
     private static final BufferedImage MOLDURA = CarregadorDeImagens.carregarDisponivel("/fundos/moldura_mapa.png");
     private static final Color JOGADOR = new Color(70, 230, 255);
@@ -52,7 +53,7 @@ public final class MiniMapa {
             int tituloX = X + (LARGURA - quadro.getFontMetrics().stringWidth("Minimapa")) / 2;
             desenharRotulo(quadro, "Minimapa", tituloX, 29, Color.WHITE);
             var canto = camera.paraMapa(0, 0);
-            var fim = camera.paraMapa(960, 540);
+            var fim = camera.paraMapa(ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
             quadro.setStroke(new BasicStroke(1.5f));
             quadro.setColor(Color.WHITE);
             quadro.draw(new Rectangle2D.Double(px(canto.getX()), py(canto.getY()),

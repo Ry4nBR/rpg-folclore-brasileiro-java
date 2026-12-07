@@ -154,7 +154,7 @@ public final class ResultadosNaExploracaoVerificacao {
         var estado = tela.estado();
         var cena = RenderizacaoDaExploracaoVerificacao.salvar(tela, estado.mapaId() + "-" + fase);
         var esperado = new BufferedImage(cena.getWidth(), cena.getHeight(), BufferedImage.TYPE_INT_RGB);
-        var camera = new ProjecaoDoMapa(estado.mapa(), cena.getWidth(), cena.getHeight(), ConfiguracoesUi.ZOOM_MAPA);
+        var camera = new ProjecaoDoMapa(estado.mapa(), ConfiguracoesUi.LARGURA, cena.getHeight(), ConfiguracoesUi.ZOOM_MAPA);
         camera.acompanhar(estado.x(), estado.y());
         var graficos = esperado.createGraphics();
         try {
@@ -165,7 +165,7 @@ public final class ResultadosNaExploracaoVerificacao {
             graficos.dispose();
         }
         conferir(cena.getRGB(20, 20) == esperado.getRGB(20, 20), "Imagem do cenário em " + estado.mapaId() + " " + fase);
-        conferir(cena.getRGB(750, 44) == esperado.getRGB(750, 44),
+        conferir(cena.getRGB(990, 44) == esperado.getRGB(990, 44),
                 "Imagem do minimapa em " + estado.mapaId() + " " + fase);
     }
 

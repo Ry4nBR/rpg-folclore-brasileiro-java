@@ -25,7 +25,9 @@ public class PainelDoJogo extends JPanel {
 
     public PainelDoJogo(GerenciadorDeTelas gerenciadorDeTelas) {
         this.gerenciadorDeTelas = gerenciadorDeTelas;
-        setPreferredSize(new Dimension(ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA));
+        setPreferredSize(new Dimension(gerenciadorDeTelas.larguraDaTela(), ConfiguracoesUi.ALTURA));
+        gerenciadorDeTelas.aoMudarLarguraDaTela(evento ->
+                setPreferredSize(new Dimension((int) evento.getNewValue(), ConfiguracoesUi.ALTURA)));
         setFocusable(true);
         setDoubleBuffered(true);
         addMouseListener(new MouseAdapter() {

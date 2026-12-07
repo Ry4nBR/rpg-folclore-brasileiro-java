@@ -113,7 +113,7 @@ public final class RenderizacaoDaExploracaoVerificacao {
 
     static BufferedImage salvar(Tela tela, String nome) throws IOException {
         Files.createDirectories(PREVIAS);
-        var imagem = new BufferedImage(ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, BufferedImage.TYPE_INT_RGB);
+        var imagem = new BufferedImage(tela.largura(), ConfiguracoesUi.ALTURA, BufferedImage.TYPE_INT_RGB);
         var graficos = imagem.createGraphics();
         try {
             tela.desenhar(graficos);

@@ -1,8 +1,13 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.ConfiguracoesUi;
 import java.awt.Graphics2D;
 
 public interface Tela {
+
+    default int largura() {
+        return ConfiguracoesUi.LARGURA;
+    }
 
     void atualizar();
 

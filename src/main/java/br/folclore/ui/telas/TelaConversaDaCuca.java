@@ -26,6 +26,11 @@ public final class TelaConversaDaCuca implements Tela {
     }
 
     @Override
+    public int largura() {
+        return fundo.largura();
+    }
+
+    @Override
     public void atualizar() {}
 
     @Override
@@ -34,7 +39,7 @@ public final class TelaConversaDaCuca implements Tela {
         Graphics2D contexto = (Graphics2D) g.create();
         try {
             contexto.setColor(new Color(0, 0, 0, 100));
-            contexto.fillRect(0, 0, 960, 540);
+            contexto.fillRect(0, 0, largura(), 540);
             fala.desenhar(contexto);
             sim.desenhar(contexto);
             nao.desenhar(contexto);
