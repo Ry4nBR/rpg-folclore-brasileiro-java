@@ -54,7 +54,8 @@ public class SessaoDeJogo {
         this.elenco = elenco;
         equipe.getMembros().forEach(elenco::registrar);
         equipe.vincularAoElenco(elenco);
-        avatarSalvo = elenco.idsDisponiveis().stream().filter(CatalogoDeHerois::inicial).findFirst().orElse(null);
+        avatarSalvo = elenco.idsDisponiveis().stream().filter(CatalogoDeHerois::inicial).findFirst()
+                .orElseGet(() -> CatalogoDePersonagens.idDe(equipe.getTitular()));
     }
 
     public Equipe getEquipe() {
@@ -458,7 +459,7 @@ public class SessaoDeJogo {
         equipe.restaurarIndiceTitular(ativos.indexOf(dados.get("equipe.titular")));
         SessaoDeJogo sessao = new SessaoDeJogo(equipe, elenco);
         String avatar = dados.get("avatar");
-        if (avatar != null && (!CatalogoDeHerois.inicial(avatar) || elenco.aliado(avatar).isEmpty())) {
+        if (avatar != null && elenco.aliado(avatar).isEmpty()) {
             throw new IllegalArgumentException("Avatar salvo inválido: " + avatar);
         }
         sessao.avatarSalvo = avatar == null ? sessao.avatarSalvo : avatar;

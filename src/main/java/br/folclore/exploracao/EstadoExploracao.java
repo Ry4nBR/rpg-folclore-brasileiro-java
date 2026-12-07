@@ -1,6 +1,6 @@
 package br.folclore.exploracao;
 
-import br.folclore.modelo.CatalogoDeHerois;
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.progressao.ElencoDoJogador;
 
 public final class EstadoExploracao {
@@ -11,7 +11,7 @@ public final class EstadoExploracao {
     private Direcao direcao;
 
     public EstadoExploracao(DefinicaoMapa mapaInicial, String avatarId) {
-        if (!CatalogoDeHerois.inicial(avatarId)) {
+        if (avatarId == null || !CatalogoDePersonagens.ids().contains(avatarId)) {
             throw new IllegalArgumentException("Avatar de exploração inválido: " + avatarId);
         }
         this.mapa = mapaInicial;
@@ -34,7 +34,7 @@ public final class EstadoExploracao {
     }
 
     public boolean escolherAvatar(String id, ElencoDoJogador elenco) {
-        if (!CatalogoDeHerois.inicial(id) || elenco.aliado(id).isEmpty()) {
+        if (elenco.aliado(id).isEmpty()) {
             return false;
         }
         avatarId = id;

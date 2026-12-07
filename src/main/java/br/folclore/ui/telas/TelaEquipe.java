@@ -109,7 +109,7 @@ public class TelaEquipe implements Tela {
         }
         var candidatos = focoNaReserva ? reserva() : ativos();
         if (candidatos.isEmpty()) {
-            mensagem = "Selecione um dos iniciais desbloqueados.";
+            mensagem = "Selecione um personagem desbloqueado.";
             return;
         }
         var aliado = candidatos.get(focoNaReserva ? reservaSelecionada : ativoSelecionado);
@@ -120,7 +120,7 @@ public class TelaEquipe implements Tela {
                 registrarAlteracao();
             }
         } else {
-            mensagem = "Apenas os três iniciais podem andar pelo mapa.";
+            mensagem = "Este personagem ainda não foi desbloqueado.";
         }
     }
 

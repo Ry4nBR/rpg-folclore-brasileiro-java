@@ -5,20 +5,51 @@ import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
+import br.folclore.save.GerenciadorDeSave;
+import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.telas.TelaEquipe;
+import br.folclore.ui.telas.TelaExploracao;
+import br.folclore.ui.telas.TelaInicial;
+import java.awt.event.KeyEvent;
+import java.nio.file.Files;
 
 public final class AvatarVerificacao {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         var sessao = new SessaoDeJogo(new Equipe(new Saci()));
         var catalogo = new CatalogoDeMapas();
         var estado = new EstadoExploracao(catalogo.obter("clareira_inicial"), "saci");
         conferir(!estado.escolherAvatar("lobisomem", sessao.elenco()), "Inicial indisponível");
+        conferir(!estado.escolherAvatar("mula_sem_cabeca", sessao.elenco()), "Adversário ainda bloqueado");
         PortaisVerificacao.concluirCampanha(sessao);
         sessao.incluirNaEquipe("mula_sem_cabeca");
         sessao.getEquipe().trocarTitular(3);
-        conferir(estado.escolherAvatar("lobisomem", sessao.elenco()), "Inicial desbloqueado");
-        conferir(!estado.escolherAvatar("mula_sem_cabeca", sessao.elenco()), "Adversário não pode andar");
-        conferir(estado.avatarId().equals("lobisomem") && estado.x() == 456 && estado.y() == 504
-                && CatalogoDePersonagens.idDe(sessao.getEquipe().getTitular()).equals("mula_sem_cabeca"),
-                "Titular e avatar são independentes");
+        for (String id : CatalogoDePersonagens.ids()) {
+            conferir(estado.escolherAvatar(id, sessao.elenco()), "Avatar desbloqueado disponível: " + id);
+        }
+        sessao.vincularExploracao(estado);
+        var arquivo = Files.createTempFile("folclore-avatar-", ".properties");
+        try {
+            var gerenciador = new GerenciadorDeTelas();
+            var tela = new TelaEquipe(gerenciador, sessao, estado, () -> {}, new CheckpointDaClareira(sessao, arquivo));
+            var ativos = sessao.getEquipe().getMembros().stream().map(CatalogoDePersonagens::idDe).toList();
+            var reserva = sessao.elenco().idsDisponiveis().stream().filter(id -> !ativos.contains(id)).toList();
+            int indice = reserva.indexOf("iara");
+            conferir(indice >= 0 && estado.escolherAvatar("saci", sessao.elenco()), "Iara na reserva");
+            tela.aoPressionarTecla(KeyEvent.VK_RIGHT);
+            for (int i = 0; i < indice; i++) tela.aoPressionarTecla(KeyEvent.VK_DOWN);
+            tela.aoPressionarTecla(KeyEvent.VK_V);
+            conferir(estado.avatarId().equals("iara") && estado.x() == 456 && estado.y() == 504
+                    && CatalogoDePersonagens.idDe(sessao.getEquipe().getTitular()).equals("mula_sem_cabeca"),
+                    "Usar na exploração seleciona o aliado da reserva e preserva a pose e o titular");
+            var salvo = GerenciadorDeSave.carregar(arquivo).orElseThrow();
+            conferir(salvo.get("avatar").equals("iara"), "Seleção atualiza o save");
+            var menu = new ResultadosNaExploracaoVerificacao.GerenciadorVerificacao();
+            menu.trocarPara(new TelaInicial(menu, arquivo));
+            menu.aoClicar(480, 338);
+            conferir(menu.atual instanceof TelaExploracao carregada
+                    && carregada.estado().avatarId().equals("iara"), "Continuar desenha o avatar recrutado");
+        } finally {
+            Files.deleteIfExists(arquivo);
+        }
     }
 }
