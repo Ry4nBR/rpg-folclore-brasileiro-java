@@ -115,48 +115,39 @@ public final class RepositorioDeSpritesDeExploracao {
         }
         try {
             String[] campos = configuracao.split(",", -1);
-            if ((campos.length != 7 && campos.length != 11)
-                    || !(campos[0].startsWith("/sprites_movimentacao/") || campos[0].startsWith("/sprites/"))) {
+            if (campos.length != 7 || !campos[0].startsWith("/spritesheet/")) {
                 throw new IllegalArgumentException("Formato de pose inválido");
             }
             BufferedImage imagem = CarregadorDeImagens.carregarDisponivel(campos[0]);
-            int x = Integer.parseInt(campos[1]);
-            int y = Integer.parseInt(campos[2]);
-            int largura = Integer.parseInt(campos[3]);
-            int altura = Integer.parseInt(campos[4]);
-            int ancoraX = Integer.parseInt(campos[5]);
-            int ancoraY = Integer.parseInt(campos[6]);
-            if (imagem == null || !imagem.getColorModel().hasAlpha() || x < 0 || y < 0
-                    || largura <= 0 || altura <= 0 || (long) x + largura > imagem.getWidth()
-                    || (long) y + altura > imagem.getHeight() || ancoraX < 0 || ancoraX >= largura
-                    || ancoraY < 0 || ancoraY >= altura) {
-                throw new IllegalArgumentException("Imagem, recorte ou âncora inválida: " + campos[0]);
+            if (imagem == null || !imagem.getColorModel().hasAlpha()) {
+                throw new IllegalArgumentException("Folha inexistente ou sem alfa: " + campos[0]);
             }
-            BufferedImage recorte = imagem.getSubimage(x, y, largura, altura);
-            double escala = (double) CELULA / Math.max(largura, altura);
-            SpriteAnimado animacao = null;
-            if (campos.length == 11) {
-                int colunas = Integer.parseInt(campos[7]);
-                int linhas = Integer.parseInt(campos[8]);
-                int quadroMs = Integer.parseInt(campos[9]);
-                double multiplicador = Double.parseDouble(campos[10]);
-                animacao = SpriteAnimado.deFolha(imagem, colunas, linhas, quadroMs);
-                BufferedImage quadroInicial = animacao.quadroEm(0);
-                if (x != 0 || y != 0 || largura != quadroInicial.getWidth() || altura != quadroInicial.getHeight()
-                        || !Double.isFinite(multiplicador) || multiplicador <= 0) {
-                    throw new IllegalArgumentException("Recorte inicial ou escala inválida: " + campos[0]);
-                }
-                escala *= multiplicador;
+            int colunas = Integer.parseInt(campos[1]);
+            int linhas = Integer.parseInt(campos[2]);
+            int quadroMs = Integer.parseInt(campos[3]);
+            int ancoraX = Integer.parseInt(campos[4]);
+            int ancoraY = Integer.parseInt(campos[5]);
+            double multiplicador = Double.parseDouble(campos[6]);
+            SpriteAnimado animacao = SpriteAnimado.deFolha(imagem, colunas, linhas, quadroMs);
+            BufferedImage inicial = animacao.quadroEm(0);
+            if (ancoraX < 0 || ancoraX >= inicial.getWidth() || ancoraY < 0 || ancoraY >= inicial.getHeight()
+                    || !Double.isFinite(multiplicador) || multiplicador <= 0) {
+                throw new IllegalArgumentException("Âncora ou escala inválida: " + campos[0]);
             }
-            return new PoseDeNpc(recorte, ancoraX, ancoraY, escala, animacao);
+            double escala = (double) CELULA / Math.max(inicial.getWidth(), inicial.getHeight()) * multiplicador;
+            return new PoseDeNpc(ancoraX, ancoraY, escala, animacao);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Pose inválida para o NPC " + id + ": " + e.getMessage(), e);
         }
     }
 
-    public record PoseDeNpc(BufferedImage imagem, int ancoraX, int ancoraY, double escala, SpriteAnimado animacao) {
+    public record PoseDeNpc(int ancoraX, int ancoraY, double escala, SpriteAnimado animacao) {
+        public BufferedImage imagem() {
+            return animacao.quadroEm(0);
+        }
+
         public BufferedImage quadroAtual() {
-            return animacao == null ? imagem : animacao.atual();
+            return animacao.atual();
         }
     }
 

@@ -45,9 +45,19 @@ public final class RenderizacaoDaExploracaoVerificacao {
             var mapa = mapas.obter(id);
             for (var npc : mapas.npcs(id)) {
                 totalNpcs++;
-                var imagem = npc.pose().imagem();
-                int[] pixels = imagem.getRGB(0, 0, imagem.getWidth(), imagem.getHeight(), null, 0, imagem.getWidth());
-                conferir(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127), "Pose de " + npc.id());
+                var animacao = npc.pose().animacao();
+                long duracao = animacao.getDuracaoMs();
+                var quadros = new java.util.HashSet<BufferedImage>();
+                for (int indice = 0; indice < 16; indice++) {
+                    var quadro = animacao.quadroEm(duracao * indice / 16);
+                    int[] pixels = quadro.getRGB(0, 0, quadro.getWidth(), quadro.getHeight(), null, 0, quadro.getWidth());
+                    conferir(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127)
+                                    && java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) == 0),
+                            "Quadro visível e transparente de " + npc.id());
+                    quadros.add(quadro);
+                }
+                conferir(quadros.size() == 16 && animacao.quadroEm(duracao) == animacao.quadroEm(0),
+                        "Ciclo de 16 quadros de " + npc.id());
             }
             salvar(new TelaExploracao(mapas, sessao, new EstadoExploracao(mapa, "saci")), id);
             if (mapa.indiceArena() >= 0) {
@@ -63,7 +73,7 @@ public final class RenderizacaoDaExploracaoVerificacao {
                 .findFirst().orElseThrow();
         var poseBatatao = npcBatatao.pose();
         var batatao = poseBatatao.imagem();
-        var folhaBatatao = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_batatao.png");
+        var folhaBatatao = CarregadorDeImagens.carregarDisponivel("/spritesheet/spritesheet_batatao.png");
         conferir(batatao.getWidth() == 313 && batatao.getHeight() == 313
                 && batatao.getRGB(150, 150) == folhaBatatao.getRGB(150, 150),
                 "NPC do Batatão começa com o primeiro quadro da folha de batalha");
