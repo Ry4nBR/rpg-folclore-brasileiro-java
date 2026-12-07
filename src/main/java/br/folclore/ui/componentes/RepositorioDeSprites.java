@@ -1,69 +1,47 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class RepositorioDeSprites {
-
     private static final String DIRETORIO_SPRITES = "/sprites/";
-    private static final Map<String, SpriteAnimado> ANIMACOES = new HashMap<>();
+    private static final Map<String, BufferedImage> SPRITES = new HashMap<>();
 
     static {
-        carregarAnimacao("batatao", 4, 4, 100);
-        carregarAnimacao("mae_de_ouro", 4, 4, 200);
-        carregarAnimacao("mula_sem_cabeca", 4, 4, 100);
-        precarregar("saci");
-        precarregar("lobisomem");
-        precarregar("negrinho_do_pastoreio");
-        precarregar("mae_de_ouro");
-        precarregar("batatao");
-        precarregar("mula_sem_cabeca");
-        precarregar("curupira");
-        precarregar("caipora");
-        precarregar("capelobo");
-        precarregar("iara");
-        precarregar("boto_cor_de_rosa");
-        precarregar("honorato");
+        CatalogoDePersonagens.ids().forEach(RepositorioDeSprites::obter);
     }
 
-    private RepositorioDeSprites() {
-    }
-
-    private static void carregarAnimacao(String id, int colunas, int linhas, int quadroMs) {
-        var folha = CarregadorDeImagens.carregarDisponivel(DIRETORIO_SPRITES + "spritesheet_" + id + ".png");
-        if (folha != null) {
-            ANIMACOES.put(id, SpriteAnimado.deFolha(folha, colunas, linhas, quadroMs));
-        }
-    }
+    private RepositorioDeSprites() {}
 
     public static synchronized BufferedImage obter(String id) {
-        SpriteAnimado animacao = ANIMACOES.get(id);
-        String extensao = "saci".equals(id) ? ".gif" : ".png";
-        if (".gif".equals(extensao) && !ANIMACOES.containsKey(id)) {
-            try (InputStream entrada = RepositorioDeSprites.class.getResourceAsStream(DIRETORIO_SPRITES + id + extensao)) {
-                if (entrada != null) {
-                    animacao = SpriteAnimado.carregar(entrada);
-                }
-            } catch (IOException e) {
-                System.err.println("Falha ao carregar animacao de " + id + ": " + e.getMessage());
-            }
-            ANIMACOES.put(id, animacao);
+        return SPRITES.computeIfAbsent(id, RepositorioDeSprites::carregar);
+    }
+
+    private static BufferedImage carregar(String id) {
+        String arquivo = "iara".equals(id) ? "iara.png" : id + "_sprite.png";
+        BufferedImage original = CarregadorDeImagens.carregar(DIRETORIO_SPRITES + arquivo);
+        int lado = PosicoesDeBatalha.TAMANHO_SPRITE;
+        double escala = (double) lado / Math.max(original.getWidth(), original.getHeight());
+        int largura = (int) Math.round(original.getWidth() * escala);
+        int altura = (int) Math.round(original.getHeight() * escala);
+        BufferedImage sprite = new BufferedImage(lado, lado, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sprite.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(original, (lado - largura) / 2, lado - altura, largura, altura, null);
+        } finally {
+            g.dispose();
         }
-        return animacao != null ? animacao.atual() : CarregadorDeImagens.carregar(DIRETORIO_SPRITES + id + extensao);
+        return sprite;
     }
 
-    public static void precarregar(String id) {
-        obter(id);
-    }
-
-    public static void desenhar(Graphics2D g, Personagem personagem, int x, int y,
-                                boolean espelhado) {
-        BufferedImage sprite = obter(NormalizadorDeNomes.paraId(personagem.getNome()));
+    public static void desenhar(Graphics2D g, Personagem personagem, int x, int y, boolean espelhado) {
+        BufferedImage sprite = obter(CatalogoDePersonagens.idDe(personagem));
         int tamanho = PosicoesDeBatalha.TAMANHO_SPRITE;
         int origemInicialX = espelhado ? sprite.getWidth() : 0;
         int origemFinalX = espelhado ? 0 : sprite.getWidth();

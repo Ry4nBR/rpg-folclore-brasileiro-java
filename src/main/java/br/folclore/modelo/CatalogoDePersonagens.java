@@ -1,6 +1,7 @@
 package br.folclore.modelo;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public final class CatalogoDePersonagens {
@@ -19,6 +20,10 @@ public final class CatalogoDePersonagens {
             Map.entry("honorato", new Modelo(Honorato.class, Honorato::new)));
 
     private CatalogoDePersonagens() {}
+
+    public static Set<String> ids() {
+        return PERSONAGENS.keySet();
+    }
 
     public static Personagem criar(String id) {
         Modelo modelo = id == null ? null : PERSONAGENS.get(id);

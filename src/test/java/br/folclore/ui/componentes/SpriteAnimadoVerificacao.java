@@ -1,20 +1,17 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.modelo.CatalogoDePersonagens;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
 import javax.imageio.ImageWriter;
 import javax.imageio.metadata.IIOMetadata;
 import javax.imageio.metadata.IIOMetadataNode;
-import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
-import org.w3c.dom.Node;
 import br.folclore.ui.efeitos.AnimacaoDeslocamento;
 import br.folclore.ui.efeitos.AnimacaoTremor;
 
@@ -22,52 +19,22 @@ import br.folclore.ui.efeitos.AnimacaoTremor;
 public final class SpriteAnimadoVerificacao {
     public static void main(String[] args) throws Exception {
         verificarComposicaoETempos();
-        verificarSaci();
-        verificarBatatao();
-        verificarMaeDeOuro();
-        verificarMulaSemCabeca();
+        verificarSpritesEstaticos();
         verificarEfeitos();
-        System.out.println("OK: tempos, loop, transparencia, descarte, GIF do Saci e efeitos.");
+        System.out.println("OK: tempos, loop, transparencia, descarte, sprites estáticos de batalha e efeitos.");
     }
 
-    private static void verificarMulaSemCabeca() {
-        var folha = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_mula_sem_cabeca.png");
-        conferir(folha != null && folha.getColorModel().hasAlpha() && (folha.getRGB(0, 0) >>> 24) == 0,
-                "A folha da Mula sem Cabeça tem fundo transparente");
-        var quadro = RepositorioDeSprites.obter("mula_sem_cabeca");
-        conferir(quadro.getWidth() >= 313 && quadro.getWidth() <= 314
-                && quadro.getHeight() >= 313 && quadro.getHeight() <= 314,
-                "A Mula sem Cabeça usa um quadro da grade 4 × 4 no combate");
-    }
-
-    private static void verificarMaeDeOuro() {
-        String caminho = "/sprites/spritesheet_mae_de_ouro.png";
-        var folha = CarregadorDeImagens.carregarDisponivel(caminho);
-        conferir(folha != null && folha.getColorModel().hasAlpha() && (folha.getRGB(0, 0) >>> 24) == 0,
-                "A folha da Mãe de Ouro tem fundo transparente");
-        var quadro = RepositorioDeSprites.obter("mae_de_ouro");
-        conferir(quadro.getWidth() >= 313 && quadro.getWidth() <= 314
-                && quadro.getHeight() >= 313 && quadro.getHeight() <= 314,
-                "A Mãe de Ouro usa um quadro da grade 4 × 4 no combate");
-    }
-
-    private static void verificarBatatao() {
-        BufferedImage folha = CarregadorDeImagens.carregarDisponivel("/sprites/spritesheet_batatao.png");
-        conferir(folha != null && folha.getColorModel().hasAlpha(), "Folha transparente do Batatão");
-        SpriteAnimado animacao = SpriteAnimado.deFolha(folha, 4, 4, 100);
-        for (int i = 0; i < 16; i++) {
-            BufferedImage quadro = animacao.quadroEm(i * 100L);
-            int origemX = (i % 4) * folha.getWidth() / 4;
-            int origemY = (i / 4) * folha.getHeight() / 4;
-            conferir(quadro.getRGB(150, 150) == folha.getRGB(origemX + 150, origemY + 150),
-                    "Quadro da folha do Batatão " + i);
-            conferir(quadro == animacao.quadroEm(i * 100L + 99), "Duração do quadro " + i);
+    private static void verificarSpritesEstaticos() {
+        for (String id : CatalogoDePersonagens.ids()) {
+            String arquivo = "iara".equals(id) ? "iara.png" : id + "_sprite.png";
+            var original = CarregadorDeImagens.carregarDisponivel("/sprites/" + arquivo);
+            conferir(original != null && original.getColorModel().hasAlpha(), "Sprite de batalha de " + id);
+            var sprite = RepositorioDeSprites.obter(id);
+            int lado = PosicoesDeBatalha.TAMANHO_SPRITE;
+            conferir(sprite.getWidth() == lado && sprite.getHeight() == lado
+                            && sprite == RepositorioDeSprites.obter(id),
+                    "Imagem estática compartilhada de " + id);
         }
-        conferir(animacao.getDuracaoMs() == 1600 && animacao.quadroEm(1600) == animacao.quadroEm(0),
-                "O Batatão repete os 16 quadros");
-        BufferedImage quadro = RepositorioDeSprites.obter("batatao");
-        conferir(quadro.getWidth() <= 314 && quadro.getHeight() <= 314,
-                "O sprite de batalha exibe um quadro por vez");
     }
 
     private static void verificarComposicaoETempos() throws Exception {
@@ -117,44 +84,6 @@ public final class SpriteAnimadoVerificacao {
         controle.setAttribute("transparentColorIndex", "0");
         dados.setFromTree("javax_imageio_gif_image_1.0", raiz);
         escritor.writeToSequence(new IIOImage(imagem, null, dados), null);
-    }
-
-    private static void verificarSaci() throws Exception {
-        SpriteAnimado animacao;
-        try (InputStream entrada = SpriteAnimadoVerificacao.class.getResourceAsStream("/sprites/saci.gif")) {
-            conferir(entrada != null, "Recurso saci.gif presente");
-            animacao = SpriteAnimado.carregar(entrada);
-        }
-        try (InputStream entrada = SpriteAnimadoVerificacao.class.getResourceAsStream("/sprites/saci.gif");
-             ImageInputStream fluxo = ImageIO.createImageInputStream(entrada)) {
-            ImageReader leitor = ImageIO.getImageReadersByFormatName("gif").next();
-            try {
-                leitor.setInput(fluxo);
-                long tempo = 0;
-                BufferedImage anterior = null;
-                int quantidade = leitor.getNumImages(true);
-                for (int i = 0; i < quantidade; i++) {
-                    BufferedImage quadro = animacao.quadroEm(tempo);
-                    conferir(quadro != anterior, "Avanco do quadro " + i);
-                    conferir(quadro.getWidth() == 418 && quadro.getHeight() == 418, "Dimensoes do Saci");
-                    Node raiz = leitor.getImageMetadata(i).getAsTree("javax_imageio_gif_image_1.0");
-                    for (Node node = raiz.getFirstChild(); node != null; node = node.getNextSibling()) {
-                        if ("GraphicControlExtension".equals(node.getNodeName())) {
-                            int atraso = Integer.parseInt(node.getAttributes().getNamedItem("delayTime").getNodeValue());
-                            tempo += atraso > 0 ? atraso * 10L : 100L;
-                        }
-                    }
-                    conferir(animacao.quadroEm(tempo - 1) == quadro, "Duracao do quadro " + i);
-                    anterior = quadro;
-                }
-                conferir(animacao.quadroEm(tempo) == animacao.quadroEm(0), "Loop do Saci");
-                System.out.println("Saci: " + quantidade + " quadros, ciclo de " + tempo + " ms.");
-            } finally {
-                leitor.dispose();
-            }
-        }
-        conferir(RepositorioDeSprites.obter("saci").getWidth() == 418, "Integracao do repositorio");
-        conferir(RepositorioDeSprites.obter("lobisomem") != null, "PNG preservado");
     }
 
     private static void verificarEfeitos() {
