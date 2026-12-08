@@ -49,5 +49,11 @@ public final class RecursosDeSpriteVerificacao {
         conferir(Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127)
                         && Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) == 0),
                 "Figura transparente de " + id + " para " + direcao);
+        if (id.equals("negrinho_do_pastoreio")) {
+            for (int y = 0; y < quadroPx; y++) {
+                conferir((quadro.getRGB(0, y) >>> 24) < 128 && (quadro.getRGB(quadroPx - 1, y) >>> 24) < 128,
+                        "Sem pixels de outras colunas no quadro do Negrinho para " + direcao);
+            }
+        }
     }
 }

@@ -70,7 +70,8 @@ public final class RepositorioDeSpritesDeExploracao {
         }
         int[] limitesX = limites(id + ".limitesX", colunas, imagem.getWidth());
         int[] limitesY = limites(id + ".limitesY", 4, imagem.getHeight());
-        boolean folhaPadronizada = imagem.getWidth() == (long) colunas * quadroPx
+        int[] origensX = origensDosQuadros(id, colunas, imagem.getWidth());
+        boolean folhaPadronizada = (origensX != null || imagem.getWidth() == (long) colunas * quadroPx)
                 && imagem.getHeight() == 4L * quadroPx
                 && !dados.containsKey(id + ".limitesX") && !dados.containsKey(id + ".limitesY");
         if (quadroPx > CELULA && !folhaPadronizada) {
@@ -89,8 +90,10 @@ public final class RepositorioDeSpritesDeExploracao {
             linhas[linha] = true;
             BufferedImage[] poses = new BufferedImage[colunas];
             for (int coluna = 0; coluna < colunas; coluna++) {
-                BufferedImage pose = imagem.getSubimage(limitesX[coluna], limitesY[linha],
-                        limitesX[coluna + 1] - limitesX[coluna], limitesY[linha + 1] - limitesY[linha]);
+                BufferedImage pose = origensX == null
+                        ? imagem.getSubimage(limitesX[coluna], limitesY[linha],
+                                limitesX[coluna + 1] - limitesX[coluna], limitesY[linha + 1] - limitesY[linha])
+                        : recortarQuadro(imagem, origensX[coluna], limitesY[linha], quadroPx);
                 Rectangle figura = limitesDaFigura(pose, id, linha, coluna);
                 if (!folhaPadronizada) {
                     pose = pose.getSubimage(figura.x, figura.y, figura.width, figura.height);
@@ -113,6 +116,35 @@ public final class RepositorioDeSpritesDeExploracao {
             throw new IllegalArgumentException("Duração de passo inválida para " + id);
         }
         return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0, quadroPx);
+    }
+
+    private int[] origensDosQuadros(String id, int colunas, int largura) {
+        String valor = dados.getProperty(id + ".origensX");
+        if (valor == null) {
+            return null;
+        }
+        int[] origens = Arrays.stream(valor.split(",", -1)).map(String::trim).mapToInt(Integer::parseInt).toArray();
+        if (origens.length != colunas || origens[0] < 0 || origens[colunas - 1] >= largura) {
+            throw new IllegalArgumentException("Origens horizontais invalidas para o sprite " + id);
+        }
+        for (int coluna = 1; coluna < colunas; coluna++) {
+            if (origens[coluna] <= origens[coluna - 1]) {
+                throw new IllegalArgumentException("Origens horizontais fora de ordem para o sprite " + id);
+            }
+        }
+        return origens;
+    }
+
+    private static BufferedImage recortarQuadro(BufferedImage imagem, int x, int y, int tamanho) {
+        int largura = Math.min(tamanho, imagem.getWidth() - x);
+        BufferedImage recorte = imagem.getSubimage(x, y, largura, tamanho);
+        if (largura == tamanho) {
+            return recorte;
+        }
+        var quadro = new BufferedImage(tamanho, tamanho, BufferedImage.TYPE_INT_ARGB);
+        int[] pixels = recorte.getRGB(0, 0, largura, tamanho, null, 0, largura);
+        quadro.setRGB(0, 0, largura, tamanho, pixels, 0, largura);
+        return quadro;
     }
 
     private int[] limites(String chave, int quantidade, int tamanho) {
