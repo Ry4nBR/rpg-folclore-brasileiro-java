@@ -47,7 +47,7 @@ public final class RenderizacaoDaExploracaoVerificacao {
                 totalNpcs++;
                 var animacao = npc.pose().animacao();
                 long duracao = animacao.getDuracaoMs();
-                int quantidade = npc.id().equals("capelobo") ? 48 : 16;
+                int quantidade = npc.id().equals("capelobo") ? 64 : 16;
                 var quadros = new java.util.HashSet<BufferedImage>();
                 for (int indice = 0; indice < quantidade; indice++) {
                     var quadro = animacao.quadroEm(duracao * indice / quantidade);
@@ -60,8 +60,8 @@ public final class RenderizacaoDaExploracaoVerificacao {
                 conferir(quadros.size() == quantidade && animacao.quadroEm(duracao) == animacao.quadroEm(0),
                         "Ciclo de " + quantidade + " quadros de " + npc.id());
                 if (npc.id().equals("capelobo")) {
-                    conferir(duracao == 6000 && npc.pose().imagem().getWidth() == 192
-                            && npc.pose().imagem().getHeight() == 170, "Grade 8 × 6 do Capelobo");
+                    conferir(duracao == 8000 && npc.pose().imagem().getWidth() == 314
+                            && npc.pose().imagem().getHeight() == 314, "Grade 8 × 8 do Capelobo");
                     var estadoCapelobo = new EstadoExploracao(mapa, "saci");
                     estadoCapelobo.atualizarPose(npc.x(), npc.y() + 28, Direcao.NORTE);
                     salvar(new TelaExploracao(mapas, sessao, estadoCapelobo), "arena_planta-capelobo-animado");
