@@ -47,17 +47,25 @@ public final class RenderizacaoDaExploracaoVerificacao {
                 totalNpcs++;
                 var animacao = npc.pose().animacao();
                 long duracao = animacao.getDuracaoMs();
+                int quantidade = npc.id().equals("capelobo") ? 48 : 16;
                 var quadros = new java.util.HashSet<BufferedImage>();
-                for (int indice = 0; indice < 16; indice++) {
-                    var quadro = animacao.quadroEm(duracao * indice / 16);
+                for (int indice = 0; indice < quantidade; indice++) {
+                    var quadro = animacao.quadroEm(duracao * indice / quantidade);
                     int[] pixels = quadro.getRGB(0, 0, quadro.getWidth(), quadro.getHeight(), null, 0, quadro.getWidth());
                     conferir(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127)
                                     && java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) == 0),
                             "Quadro visível e transparente de " + npc.id());
                     quadros.add(quadro);
                 }
-                conferir(quadros.size() == 16 && animacao.quadroEm(duracao) == animacao.quadroEm(0),
-                        "Ciclo de 16 quadros de " + npc.id());
+                conferir(quadros.size() == quantidade && animacao.quadroEm(duracao) == animacao.quadroEm(0),
+                        "Ciclo de " + quantidade + " quadros de " + npc.id());
+                if (npc.id().equals("capelobo")) {
+                    conferir(duracao == 6000 && npc.pose().imagem().getWidth() == 192
+                            && npc.pose().imagem().getHeight() == 170, "Grade 8 × 6 do Capelobo");
+                    var estadoCapelobo = new EstadoExploracao(mapa, "saci");
+                    estadoCapelobo.atualizarPose(npc.x(), npc.y() + 28, Direcao.NORTE);
+                    salvar(new TelaExploracao(mapas, sessao, estadoCapelobo), "arena_planta-capelobo-animado");
+                }
             }
             salvar(new TelaExploracao(mapas, sessao, new EstadoExploracao(mapa, "saci")), id);
             if (mapa.indiceArena() >= 0) {
