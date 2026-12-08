@@ -47,7 +47,11 @@ public final class RenderizacaoDaExploracaoVerificacao {
                 totalNpcs++;
                 var animacao = npc.pose().animacao();
                 long duracao = animacao.getDuracaoMs();
-                int quantidade = npc.id().equals("capelobo") ? 32 : 16;
+                int quantidade = switch (npc.id()) {
+                    case "capelobo" -> 32;
+                    case "caipora" -> 20;
+                    default -> 16;
+                };
                 var quadros = new java.util.HashSet<BufferedImage>();
                 for (int indice = 0; indice < quantidade; indice++) {
                     var quadro = animacao.quadroEm(duracao * indice / quantidade);
