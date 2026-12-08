@@ -29,12 +29,13 @@ public final class CameraDoMapaVerificacao {
         var sprites = new RepositorioDeSpritesDeExploracao();
         for (String id : List.of("saci", "lobisomem", "negrinho_do_pastoreio")) {
             var folha = sprites.obter(id);
+            double escala = sprites.escala() * folha.escalaVisual();
             for (Direcao direcao : Direcao.values()) {
                 for (int quadro = -1; quadro < folha.passos(); quadro++) {
                     var pose = quadro < 0 ? folha.repouso(direcao) : folha.passo(direcao, quadro);
-                    var antes = limites(renderizar(original, pose, folha.ancoraX(), folha.ancoraY(), sprites.escala()));
+                    var antes = limites(renderizar(original, pose, folha.ancoraX(), folha.ancoraY(), escala));
                     var depois = limites(renderizar(camera, pose, folha.ancoraX(), folha.ancoraY(),
-                            sprites.escala() / camera.zoom()));
+                            escala / camera.zoom()));
                     conferir(Math.abs(antes.width - depois.width) <= 1
                                     && Math.abs(antes.height - depois.height) <= 1,
                             "Zoom preserva tamanho aparente de " + id + " em " + direcao);

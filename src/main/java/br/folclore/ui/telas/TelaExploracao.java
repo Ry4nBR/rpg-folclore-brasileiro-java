@@ -424,7 +424,7 @@ public final class TelaExploracao implements Tela {
                         * sprites.escala() / projecao.zoom();
             } else {
                 // Mantem o aviso do portal acima da cabeca do jogador ao encostar nele.
-                y -= folha.ancoraY() * sprites.escala() / projecao.zoom();
+                y -= folha.ancoraY() * escalaDoAvatar();
             }
             var ponto = projecao.paraTela(x, y);
             BalaoDeInteracao.desenhar(g, ponto.getX(), ponto.getY(), regiao.tipo() == RegiaoDeInteracao.Tipo.PORTAL);
@@ -432,9 +432,13 @@ public final class TelaExploracao implements Tela {
     }
 
     private void desenharAvatar(Graphics2D g) {
-        double escala = sprites.escala() / projecao.zoom();
+        double escala = escalaDoAvatar();
         projecao.desenhar(g, animacao.quadro(estado.direcao()), estado.x() - folha.ancoraX() * escala,
-                estado.y() - folha.ancoraY() * escala, escala);
+                estado.y() - folha.ancoraY() * escala, escala, folha.preservaResolucao());
+    }
+
+    private double escalaDoAvatar() {
+        return folha.escalaVisual() * sprites.escala() / projecao.zoom();
     }
 
     @Override

@@ -26,12 +26,9 @@ public final class RenderizacaoDaExploracaoVerificacao {
         RecursosDeMapaVerificacao.main(args);
         RecursosDeSpriteVerificacao.main(args);
         var mapas = new CatalogoDeMapas();
-        var folhas = new RepositorioDeSpritesDeExploracao();
         var gerenciador = new GerenciadorDeTelas();
         var clareira = mapas.obter("clareira_inicial");
         for (String id : List.of("saci", "lobisomem", "negrinho_do_pastoreio")) {
-            var folha = folhas.obter(id);
-            conferir(folha.passos() == (id.equals("saci") ? 2 : 4), "Quadros de " + id);
             var sessao = new SessaoDeJogo(new Equipe(CatalogoDePersonagens.criar(id)));
             var estado = new EstadoExploracao(clareira, id);
             salvar(new TelaExploracao(mapas, sessao, estado), "avatar-" + id);

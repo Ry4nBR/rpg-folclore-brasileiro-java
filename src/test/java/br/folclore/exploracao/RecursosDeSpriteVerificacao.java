@@ -15,17 +15,23 @@ public final class RecursosDeSpriteVerificacao {
         var ids = new ArrayList<>(CatalogoDePersonagens.ids());
         ids.add("cuca");
         var passosEspeciais = Map.of("saci", 2, "mae_de_ouro", 2, "capelobo", 2, "honorato", 2,
-                "cuca", 2, "mula_sem_cabeca", 8);
+                "cuca", 2, "mula_sem_cabeca", 8, "negrinho_do_pastoreio", 8);
         for (String id : ids) {
             var folha = repositorio.obter(id);
+            int quadroPx = id.equals("negrinho_do_pastoreio") ? 209 : 48;
+            if (id.equals("negrinho_do_pastoreio")) {
+                conferir(folha.ancoraX() == 120 && folha.ancoraY() == 199 && folha.preservaResolucao()
+                                && Math.abs(folha.escalaVisual() * quadroPx - 64) < .001,
+                        "Ancora fixa e escala visual do Negrinho");
+            }
             conferir(folha.passos() == passosEspeciais.getOrDefault(id, 4), "Quantidade de quadros de " + id);
             for (Direcao direcao : Direcao.values()) {
-                verificarQuadro(folha.repouso(direcao), id, direcao);
+                verificarQuadro(folha.repouso(direcao), quadroPx, id, direcao);
                 var ciclo = new AnimacaoDeCaminhada(folha);
                 ciclo.atualizar(direcao, true, 0);
                 for (int passo = 0; passo < folha.passos(); passo++) {
                     var quadro = folha.passo(direcao, passo);
-                    verificarQuadro(quadro, id, direcao);
+                    verificarQuadro(quadro, quadroPx, id, direcao);
                     conferir(ciclo.quadro(direcao) == quadro, "Sequência de caminhada de " + id);
                     ciclo.atualizar(direcao, true, folha.duracaoPasso());
                 }
@@ -37,9 +43,9 @@ public final class RecursosDeSpriteVerificacao {
         System.out.println("OK: folhas de movimento dos 12 personagens do elenco e da Cuca.");
     }
 
-    private static void verificarQuadro(BufferedImage quadro, String id, Direcao direcao) {
-        conferir(quadro.getWidth() == 48 && quadro.getHeight() == 48, "Dimensões de " + id);
-        int[] pixels = quadro.getRGB(0, 0, 48, 48, null, 0, 48);
+    private static void verificarQuadro(BufferedImage quadro, int quadroPx, String id, Direcao direcao) {
+        conferir(quadro.getWidth() == quadroPx && quadro.getHeight() == quadroPx, "Dimensões de " + id);
+        int[] pixels = quadro.getRGB(0, 0, quadroPx, quadroPx, null, 0, quadroPx);
         conferir(Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 127)
                         && Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) == 0),
                 "Figura transparente de " + id + " para " + direcao);

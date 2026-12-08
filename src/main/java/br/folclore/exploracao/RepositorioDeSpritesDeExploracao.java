@@ -16,6 +16,7 @@ import java.util.Properties;
 
 public final class RepositorioDeSpritesDeExploracao {
     private static final int CELULA = 48;
+    private static final int CELULA_VISUAL_NOVA = 64;
     private static final String CONFIGURACAO = "/exploracao/sprites.properties";
     private final Map<String, Folha> folhas = new HashMap<>();
     private final Properties dados = new Properties();
@@ -55,9 +56,11 @@ public final class RepositorioDeSpritesDeExploracao {
     private Folha carregar(String id) {
         String caminho = dados.getProperty(id + ".imagem", "");
         int colunas = inteiro(id + ".colunas");
-        int ancoraX = Integer.parseInt(dados.getProperty(id + ".ancoraX", "24"));
-        int ancoraY = Integer.parseInt(dados.getProperty(id + ".ancoraY", "44"));
-        if (colunas < 2 || ancoraX < 2 || ancoraX > CELULA - 2 || ancoraY < 2 || ancoraY >= CELULA) {
+        int quadroPx = Integer.parseInt(dados.getProperty(id + ".quadroPx", "48"));
+        int ancoraX = Integer.parseInt(dados.getProperty(id + ".ancoraX", String.valueOf(quadroPx / 2)));
+        int ancoraY = Integer.parseInt(dados.getProperty(id + ".ancoraY", String.valueOf(quadroPx * 11 / 12)));
+        if (colunas < 2 || quadroPx < CELULA || ancoraX < 2 || ancoraX > quadroPx - 2
+                || ancoraY < 2 || ancoraY >= quadroPx) {
             throw new IllegalArgumentException("Colunas ou âncora inválida para o sprite " + id);
         }
         BufferedImage imagem = caminho.startsWith("/sprites_movimentacao/")
@@ -67,8 +70,12 @@ public final class RepositorioDeSpritesDeExploracao {
         }
         int[] limitesX = limites(id + ".limitesX", colunas, imagem.getWidth());
         int[] limitesY = limites(id + ".limitesY", 4, imagem.getHeight());
-        boolean folhaPadronizada = imagem.getWidth() == colunas * CELULA && imagem.getHeight() == 4 * CELULA
+        boolean folhaPadronizada = imagem.getWidth() == (long) colunas * quadroPx
+                && imagem.getHeight() == 4L * quadroPx
                 && !dados.containsKey(id + ".limitesX") && !dados.containsKey(id + ".limitesY");
+        if (quadroPx > CELULA && !folhaPadronizada) {
+            throw new IllegalArgumentException("Grade de quadros invalida para o sprite " + id);
+        }
         Map<Direcao, BufferedImage[]> quadros = new EnumMap<>(Direcao.class);
         boolean[] linhas = new boolean[4];
         int maiorLargura = 0;
@@ -105,7 +112,7 @@ public final class RepositorioDeSpritesDeExploracao {
         if (duracaoMs <= 0) {
             throw new IllegalArgumentException("Duração de passo inválida para " + id);
         }
-        return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0);
+        return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0, quadroPx);
     }
 
     private int[] limites(String chave, int quantidade, int tamanho) {
@@ -223,13 +230,24 @@ public final class RepositorioDeSpritesDeExploracao {
         private final int ancoraX;
         private final int ancoraY;
         private final double duracaoPasso;
+        private final int quadroPx;
 
-        private Folha(Map<Direcao, BufferedImage[]> quadros, int passos, int ancoraX, int ancoraY, double duracaoPasso) {
+        private Folha(Map<Direcao, BufferedImage[]> quadros, int passos, int ancoraX, int ancoraY,
+                      double duracaoPasso, int quadroPx) {
             this.quadros = quadros;
             this.passos = passos;
             this.ancoraX = ancoraX;
             this.ancoraY = ancoraY;
             this.duracaoPasso = duracaoPasso;
+            this.quadroPx = quadroPx;
+        }
+
+        public boolean preservaResolucao() {
+            return quadroPx > CELULA;
+        }
+
+        public double escalaVisual() {
+            return preservaResolucao() ? (double) CELULA_VISUAL_NOVA / quadroPx : 1;
         }
 
         public BufferedImage repouso(Direcao direcao) {
