@@ -1,5 +1,6 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.itens.Amuleto;
 import br.folclore.itens.CatalogoDePocoes;
 import br.folclore.itens.CatalogoDeAmuletos;
 import br.folclore.itens.Inventario;
@@ -23,7 +24,8 @@ public final class PainelDePocoes {
     private final Inventario inventario;
     private final List<Personagem> equipe;
     private final Personagem usuario;
-    private final boolean temAmuletos;
+    private final List<Amuleto> amuletos;
+    private final boolean emBatalha;
     private final BiPredicate<Pocao, Personagem> usar;
     private final Runnable voltar;
     private final Botao botaoVoltar;
@@ -38,17 +40,22 @@ public final class PainelDePocoes {
         this.inventario = inventario;
         this.equipe = equipe;
         this.usuario = usuario;
-        temAmuletos = emBatalha && !inventario.amuletosEmEstoque(AMULETOS).isEmpty();
+        this.emBatalha = emBatalha;
+        amuletos = inventario.amuletosEmEstoque(AMULETOS);
         this.usar = usar;
         this.voltar = voltar;
-        itens = inventario.pocoesEmEstoque(CATALOGO).stream().filter(pocao -> emBatalha
-                || pocao.tipo() == Pocao.Tipo.CURA || pocao.tipo() == Pocao.Tipo.REANIMACAO).toList();
+        itens = inventario.pocoesEmEstoque(CATALOGO);
         botaoVoltar = new Botao(76, 388, 173, 36, "Voltar (Esc)", this::voltar);
         botaoSelecionar = new Botao(578, 388, 248, 36, "Selecionar (Enter)", this::avancar);
     }
 
     private Pocao item() {
         return itens.get(itemAtual);
+    }
+
+    private boolean podeUsarItem() {
+        return !itens.isEmpty() && (emBatalha || item().tipo() == Pocao.Tipo.CURA
+                || item().tipo() == Pocao.Tipo.REANIMACAO);
     }
 
     private List<Personagem> alvos() {
@@ -65,6 +72,9 @@ public final class PainelDePocoes {
     private void avancar() {
         if (itens.isEmpty()) {
             voltar.run();
+            return;
+        }
+        if (!podeUsarItem()) {
             return;
         }
         if (!escolhendoAlvo) {
@@ -105,23 +115,36 @@ public final class PainelDePocoes {
         } else {
             for (int i = 0; i < itens.size(); i++) {
                 Pocao pocao = itens.get(i);
-                faixa(g, 76, TOPO + i * ALTURA_ITEM, 390, ALTURA_ITEM - 2,
+                int y = TOPO + i * ALTURA_ITEM;
+                faixa(g, 76, y, 390, ALTURA_ITEM - 2, 32,
                         pocao.nome() + "  ×" + inventario.quantidade(pocao.id()), i == itemAtual);
+                RepositorioDeIconesDeItens.desenhar(g, pocao.id(), 83, y + 1, 21);
             }
             g.setColor(Color.WHITE);
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
             desenharDescricao(g, item().descricao());
+            if (!podeUsarItem()) {
+                g.drawString("Disponível para uso em batalha.", 492, TOPO_ALVOS + 16);
+            }
             if (escolhendoAlvo) {
                 desenharAlvos(g);
             }
             g.setColor(Color.WHITE);
             g.drawString(mensagem, 492, 376);
+            botaoSelecionar.setHabilitado(podeUsarItem());
             botaoSelecionar.desenhar(g);
         }
-        if (temAmuletos) {
+        if (!amuletos.isEmpty()) {
             g.setColor(Color.LIGHT_GRAY);
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-            g.drawString("Amuletos podem ser equipados na Clareira.", 76, 380);
+            g.drawString("Amuletos", 76, 381);
+            int x = 143;
+            for (Amuleto amuleto : amuletos) {
+                RepositorioDeIconesDeItens.desenhar(g, amuleto.id(), x, 365, 21);
+                String quantidade = "×" + inventario.quantidade(amuleto.id());
+                g.drawString(quantidade, x + 22, 381);
+                x += 32 + g.getFontMetrics().stringWidth(quantidade);
+            }
         }
         botaoVoltar.desenhar(g);
     }
@@ -134,7 +157,7 @@ public final class PainelDePocoes {
         }
         for (int i = 0; i < candidatos.size(); i++) {
             Personagem aliado = candidatos.get(i);
-            faixa(g, 492, TOPO_ALVOS + i * ALTURA_ALVO, 334, ALTURA_ALVO - 2,
+            faixa(g, 492, TOPO_ALVOS + i * ALTURA_ALVO, 334, ALTURA_ALVO - 2, 9,
                     aliado.getNome() + "  PV " + aliado.getPvAtual() + "/" + aliado.getPvMaximo(), i == alvoAtual);
         }
     }
@@ -155,12 +178,13 @@ public final class PainelDePocoes {
         g.drawString(linha, 492, y);
     }
 
-    private static void faixa(Graphics2D g, int x, int y, int largura, int altura, String texto, boolean selecionada) {
+    private static void faixa(Graphics2D g, int x, int y, int largura, int altura, int recuo,
+                              String texto, boolean selecionada) {
         g.setColor(selecionada ? new Color(61, 105, 125) : new Color(57, 63, 72));
         g.fillRoundRect(x, y, largura, altura, 7, 7);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        g.drawString(texto, x + 9, y + 16);
+        g.drawString(texto, x + recuo, y + 16);
     }
 
     public void aoClicar(int x, int y) {

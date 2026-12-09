@@ -6,6 +6,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -80,10 +81,11 @@ public final class TelaLojaDaCuca implements Tela {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
         g.drawString("Loja da Cuca", 57, 70);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+        RepositorioDeIconesDeItens.desenhar(g, RepositorioDeIconesDeItens.MOEDA, 685, 50, 26);
         g.drawString(sessao.moedas() + " moedas", 716, 69);
         g.setColor(Color.LIGHT_GRAY);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        g.drawString("Poção", 70, 101);
+        g.drawString("Poção", 99, 101);
         g.drawString("Preço", 392, 101);
         g.drawString("Mochila", 466, 101);
         for (int i = 0; i < produtos.size(); i++) {
@@ -100,7 +102,8 @@ public final class TelaLojaDaCuca implements Tela {
         g.fillRoundRect(X_LISTA, y, LARGURA_LISTA, ALTURA_LINHA - 2, 8, 8);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        g.drawString(pocao.nome(), 70, y + 22);
+        RepositorioDeIconesDeItens.desenhar(g, pocao.id(), 63, y + 1, 30);
+        g.drawString(pocao.nome(), 99, y + 22);
         g.drawString(Integer.toString(pocao.preco()), 405, y + 22);
         g.drawString(Integer.toString(sessao.inventario().quantidade(pocao.id())), 489, y + 22);
     }
@@ -113,8 +116,9 @@ public final class TelaLojaDaCuca implements Tela {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
         g.drawString(pocao.nome(), 594, 150);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        desenharTexto(g, pocao.descricao(), 193);
-        desenharTexto(g, mensagem, 285);
+        RepositorioDeIconesDeItens.desenhar(g, pocao.id(), 594, 168, 76);
+        desenharTexto(g, pocao.descricao(), 682, 193, 199);
+        desenharTexto(g, mensagem, 594, 285, 286);
         if (compraPendente == null) {
             botaoComprar.desenhar(g);
         } else {
@@ -123,19 +127,19 @@ public final class TelaLojaDaCuca implements Tela {
         }
     }
 
-    private static void desenharTexto(Graphics2D g, String texto, int y) {
+    private static void desenharTexto(Graphics2D g, String texto, int x, int y, int largura) {
         String linha = "";
         for (String palavra : texto.split(" ")) {
             String proxima = linha.isEmpty() ? palavra : linha + " " + palavra;
-            if (g.getFontMetrics().stringWidth(proxima) > 286) {
-                g.drawString(linha, 594, y);
+            if (g.getFontMetrics().stringWidth(proxima) > largura) {
+                g.drawString(linha, x, y);
                 y += 24;
                 linha = palavra;
             } else {
                 linha = proxima;
             }
         }
-        g.drawString(linha, 594, y);
+        g.drawString(linha, x, y);
     }
 
     @Override

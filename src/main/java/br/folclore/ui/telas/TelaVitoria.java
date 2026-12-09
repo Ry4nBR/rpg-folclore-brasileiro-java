@@ -9,6 +9,7 @@ import br.folclore.itens.Pocao;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -60,10 +61,11 @@ public class TelaVitoria implements Tela {
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
         String moedas = "+" + batalha.moedasDaVitoria() + " moedas";
-        centralizar(g, batalha.isRevanche() ? moedas : moedas + "    •    +" + batalha.getXpDaVitoria() + " XP", 132);
+        desenharRecompensa(g, RepositorioDeIconesDeItens.MOEDA,
+                batalha.isRevanche() ? moedas : moedas + "    •    +" + batalha.getXpDaVitoria() + " XP", 132, 24);
         Batalha.Saque saque = batalha.saque();
         if (saque != null) {
-            centralizar(g, nomeDoItem(saque.itemId()) + " ×" + saque.quantidade(), 164);
+            desenharRecompensa(g, saque.itemId(), nomeDoItem(saque.itemId()) + " ×" + saque.quantidade(), 169, 40);
         }
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
         String extra = recompensaDeCampanha();
@@ -114,6 +116,12 @@ public class TelaVitoria implements Tela {
     private static void centralizar(Graphics2D g, String texto, int y) {
         FontMetrics metricas = g.getFontMetrics();
         g.drawString(texto, (960 - metricas.stringWidth(texto)) / 2, y);
+    }
+
+    private static void desenharRecompensa(Graphics2D g, String id, String texto, int y, int tamanho) {
+        int x = (960 - g.getFontMetrics().stringWidth(texto) - tamanho - 8) / 2;
+        RepositorioDeIconesDeItens.desenhar(g, id, x, y - g.getFontMetrics().getAscent() / 2 - tamanho / 2, tamanho);
+        g.drawString(texto, x + tamanho + 8, y);
     }
 
     @Override

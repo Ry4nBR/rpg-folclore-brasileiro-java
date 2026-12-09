@@ -8,6 +8,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -84,7 +85,8 @@ public final class TelaAmuletos implements Tela {
             g.setColor(i == selecionado ? new Color(115, 85, 47) : new Color(58, 47, 41));
             g.fillRoundRect(84, y, 371, 39, 8, 8);
             g.setColor(Color.WHITE);
-            g.drawString(item.nome(), 99, y + 25);
+            RepositorioDeIconesDeItens.desenhar(g, item.id(), 93, y + 2, 35);
+            g.drawString(item.nome(), 138, y + 25);
             g.drawString("×" + sessao.inventario().quantidade(item.id()), 397, y + 25);
         }
         g.setColor(Color.WHITE);
