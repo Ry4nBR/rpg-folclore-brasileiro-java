@@ -18,7 +18,7 @@ import java.util.List;
 
 public final class MiniMapa {
     private static final int X = ConfiguracoesUi.LARGURA + 24, Y = 38, LARGURA = 192, ALTURA = 144;
-    private static final int MOLDURA_X = X - 19, MOLDURA_Y = Y - 35, TAMANHO_MOLDURA = 230;
+    private static final int PAINEL_X = X - 12, PAINEL_Y = 8, PAINEL_LARGURA = LARGURA + 24, PAINEL_ALTURA = 214;
     private static final BufferedImage MOLDURA = CarregadorDeImagens.carregarDisponivel("/fundos/moldura_mapa.png");
     private static final Color JOGADOR = new Color(70, 230, 255);
     private static final Color INIMIGO = new Color(255, 74, 74);
@@ -41,18 +41,17 @@ public final class MiniMapa {
     public void desenhar(Graphics2D g, EstadoExploracao estado, ProjecaoDoMapa camera, SessaoDeJogo sessao) {
         var quadro = (Graphics2D) g.create();
         try {
-            if (MOLDURA == null || TemasDaInterface.personalizado()) {
-                quadro.setColor(new Color(15, 19, 19, 235));
-                quadro.fillRoundRect(X - 12, 12, LARGURA + 24, 202, 12, 12);
+            quadro.clipRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA);
+            quadro.setColor(new Color(15, 19, 19, 235));
+            quadro.fillRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, 12, 12);
+            if (!TemasDaInterface.moldura(quadro, PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, 16)
+                    && MOLDURA != null) {
+                quadro.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                quadro.drawImage(MOLDURA, PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, null);
             }
             quadro.drawImage(miniatura, X, Y, null);
-            if (!TemasDaInterface.moldura(quadro, X - 12, 12, LARGURA + 24, 202, 16) && MOLDURA != null) {
-                quadro.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                quadro.drawImage(MOLDURA, MOLDURA_X, MOLDURA_Y, TAMANHO_MOLDURA, TAMANHO_MOLDURA, null);
-            }
             quadro.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-            int tituloX = X + (LARGURA - quadro.getFontMetrics().stringWidth("Minimapa")) / 2;
-            desenharRotulo(quadro, "Minimapa", tituloX, 29, Color.WHITE);
+            desenharRotulo(quadro, "Minimapa", X + LARGURA / 2, 28, Color.WHITE);
             var canto = camera.paraMapa(0, 0);
             var fim = camera.paraMapa(ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
             quadro.setStroke(new BasicStroke(1.5f));
@@ -77,17 +76,20 @@ public final class MiniMapa {
             }
             ponto(quadro, estado.x(), estado.y(), JOGADOR, 4);
             quadro.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-            desenharRotulo(quadro, "Você", X + 24, 196, JOGADOR);
-            desenharRotulo(quadro, mapa.indiceArena() >= 0 ? "Inimigos" : "Cuca", X + 73, 196,
+            quadro.setColor(new Color(15, 19, 19, 235));
+            quadro.fillRoundRect(X, 185, LARGURA, 30, 8, 8);
+            desenharRotulo(quadro, "Você", X + LARGURA / 6, 197, JOGADOR);
+            desenharRotulo(quadro, mapa.indiceArena() >= 0 ? "Inimigos" : "Cuca", X + LARGURA / 2, 197,
                     mapa.indiceArena() >= 0 ? INIMIGO : Color.GREEN);
-            desenharRotulo(quadro, "Portais", X + 135, 196, PORTAL);
-            desenharRotulo(quadro, "Cinza: desafio vencido", X + 38, 209, Color.WHITE);
+            desenharRotulo(quadro, "Portais", X + LARGURA * 5 / 6, 197, PORTAL);
+            desenharRotulo(quadro, "Cinza: desafio vencido", X + LARGURA / 2, 211, Color.WHITE);
         } finally {
             quadro.dispose();
         }
     }
 
-    private static void desenharRotulo(Graphics2D g, String texto, int x, int y, Color cor) {
+    private static void desenharRotulo(Graphics2D g, String texto, int centroX, int y, Color cor) {
+        int x = centroX - g.getFontMetrics().stringWidth(texto) / 2;
         g.setColor(Color.BLACK);
         g.drawString(texto, x + 1, y + 1);
         g.setColor(cor);

@@ -25,6 +25,10 @@ public final class MiniMapaEPrimeiroPlanoVerificacao {
         conferir(cena.getRGB(1152, 120) == new Color(255, 74, 74).getRGB(), "Minimapa localiza Batatao");
         conferir(cena.getRGB(1085, 62) == new Color(255, 74, 74).getRGB(), "Minimapa localiza Mula");
         conferir(cena.getRGB(1075, 148) == new Color(70, 230, 255).getRGB(), "Minimapa localiza jogador");
+        int[] margem = cena.getRGB(972, 222, 216, 6, null, 0, 216);
+        int fundoLateral = new Color(24, 31, 29).getRGB();
+        conferir(java.util.Arrays.stream(margem).allMatch(pixel -> pixel == fundoLateral),
+                "A legenda e a moldura cabem acima dos botões laterais");
         sessao.registrarVitoriaNoEncontro();
         cena = RenderizacaoDaExploracaoVerificacao.salvar(tela, "fogo-minimapa-vitoria");
         conferir(cena.getRGB(1008, 139) == Color.GRAY.getRGB(), "Inimigo vencido fica cinza");
