@@ -14,6 +14,7 @@ import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.PainelDePocoes;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -216,6 +217,7 @@ public class TelaEquipe implements Tela {
     public void desenhar(Graphics2D g) {
         g.setColor(new Color(27, 34, 31));
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+        TemasDaInterface.moldura(g, 9, 9, ConfiguracoesUi.LARGURA - 18, ConfiguracoesUi.ALTURA - 18, 16);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 28));
         g.drawString("Equipe", ESQUERDA_ATIVOS, 49);
@@ -263,6 +265,7 @@ public class TelaEquipe implements Tela {
             int y = TOPO_LISTAS + i * ALTURA_ATIVO;
             g.setColor(!focoNaReserva && i == ativoSelecionado ? SELECAO : PAINEL);
             g.fillRoundRect(ESQUERDA_ATIVOS, y, LARGURA_ATIVOS, ALTURA_ATIVO - 4, 8, 8);
+            TemasDaInterface.moldura(g, ESQUERDA_ATIVOS, y, LARGURA_ATIVOS, ALTURA_ATIVO - 4, 6);
             g.setColor(Color.WHITE);
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
             if (i < membros.size()) {
@@ -293,6 +296,7 @@ public class TelaEquipe implements Tela {
             int y = TOPO_LISTAS + i * ALTURA_RESERVA;
             g.setColor(focoNaReserva && i == reservaSelecionada ? SELECAO : PAINEL);
             g.fillRoundRect(ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 6, 6);
+            TemasDaInterface.moldura(g, ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 5);
             g.setColor(Color.WHITE);
             Personagem aliado = candidatos.get(i);
             IdentificacaoDePersonagem.desenhar(g, aliado, ESQUERDA_RESERVA + 10, y + 17, 21);

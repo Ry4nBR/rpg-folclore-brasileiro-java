@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.exploracao.CheckpointDaClareira;
 import br.folclore.progressao.Dificuldade;
 import br.folclore.progressao.SessaoDeJogo;
@@ -83,6 +84,7 @@ public final class TelaDificuldades implements Tela {
         g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         g.setColor(new Color(24, 23, 18, 235));
         g.fillRoundRect(128, 35, 704, 481, 18, 18);
+        TemasDaInterface.moldura(g, 128, 35, 704, 481, 18);
         g.setColor(new Color(255, 238, 196));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
         g.drawString("Dificuldade das arenas", 155, 82);
@@ -101,6 +103,7 @@ public final class TelaDificuldades implements Tela {
         int y = 116 + indice * 100;
         g.setColor(indice == arena ? new Color(75, 67, 41) : new Color(49, 44, 33));
         g.fillRoundRect(153, y, 647, 88, 10, 10);
+        TemasDaInterface.moldura(g, 153, y, 647, 88, 10);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
         g.drawString("Arena de " + NOMES[indice], 169, y + 27);

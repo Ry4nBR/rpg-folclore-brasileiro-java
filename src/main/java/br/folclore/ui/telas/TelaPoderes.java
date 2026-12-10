@@ -7,6 +7,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -52,6 +53,7 @@ public class TelaPoderes implements Tela {
         g.drawImage(fundo, 0, 0, 960, 540, null);
         g.setColor(new Color(0, 0, 0, 150));
         g.fillRect(0, 0, 960, 540);
+        TemasDaInterface.moldura(g, 15, 14, 930, 512, 17);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 32));
         g.drawString("Poderes", 390, 55);
@@ -66,7 +68,9 @@ public class TelaPoderes implements Tela {
                     : new Color(25, 25, 25, 210));
             g.fillRect(40, y, 420, 42);
             g.setColor(Color.WHITE);
-            g.drawRect(40, y, 419, 41);
+            if (!TemasDaInterface.moldura(g, 40, y, 420, 42, 8)) {
+                g.drawRect(40, y, 419, 41);
+            }
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
             g.drawString(descricaoDoSlot(titular, indiceSlot), 52, y + 27);
         }
@@ -81,7 +85,9 @@ public class TelaPoderes implements Tela {
                     : new Color(25, 25, 25, 210));
             g.fillRect(LISTA_PODERES_X, y, 440, ALTURA_LINHA_PODER - 2);
             g.setColor(Color.WHITE);
-            g.drawRect(LISTA_PODERES_X, y, 439, ALTURA_LINHA_PODER - 3);
+            if (!TemasDaInterface.moldura(g, LISTA_PODERES_X, y, 440, ALTURA_LINHA_PODER - 2, 6)) {
+                g.drawRect(LISTA_PODERES_X, y, 439, ALTURA_LINHA_PODER - 3);
+            }
             Habilidade habilidade = poderes.get(indice);
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
             g.drawString(habilidade.getNome() + " ("

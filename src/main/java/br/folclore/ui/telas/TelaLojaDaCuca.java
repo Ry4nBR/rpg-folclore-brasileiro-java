@@ -7,6 +7,7 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -77,6 +78,7 @@ public final class TelaLojaDaCuca implements Tela {
         g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         g.setColor(new Color(28, 23, 20, 244));
         g.fillRoundRect(35, 28, 890, 493, 22, 22);
+        TemasDaInterface.moldura(g, 35, 28, 890, 493, 22);
         g.setColor(new Color(254, 232, 189));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
         g.drawString("Loja da Cuca", 57, 70);
@@ -100,6 +102,7 @@ public final class TelaLojaDaCuca implements Tela {
         int y = Y_LISTA + indice * ALTURA_LINHA;
         g.setColor(indice == selecionado ? new Color(110, 82, 45) : new Color(60, 47, 36));
         g.fillRoundRect(X_LISTA, y, LARGURA_LISTA, ALTURA_LINHA - 2, 8, 8);
+        TemasDaInterface.moldura(g, X_LISTA, y, LARGURA_LISTA, ALTURA_LINHA - 2, 6);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
         RepositorioDeIconesDeItens.desenhar(g, pocao.id(), 63, y + 1, 30);
@@ -112,6 +115,7 @@ public final class TelaLojaDaCuca implements Tela {
         Pocao pocao = produtos.get(selecionado);
         g.setColor(new Color(57, 44, 33));
         g.fillRoundRect(570, 110, 335, 341, 16, 16);
+        TemasDaInterface.moldura(g, 570, 110, 335, 341, 17);
         g.setColor(new Color(255, 237, 200));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
         g.drawString(pocao.nome(), 594, 150);

@@ -10,6 +10,7 @@ import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -75,6 +76,7 @@ public final class TelaAmuletos implements Tela {
                 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         g.setColor(new Color(26, 24, 22, 244));
         g.fillRoundRect(61, 38, 838, 475, 20, 20);
+        TemasDaInterface.moldura(g, 61, 38, 838, 475, 20);
         g.setColor(new Color(255, 236, 192));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 27));
         IdentificacaoDePersonagem.desenhar(g, aliado, "Amuletos de ", "", 84, 83, 35);
@@ -85,6 +87,7 @@ public final class TelaAmuletos implements Tela {
             int y = TOPO + i * INTERVALO;
             g.setColor(i == selecionado ? new Color(115, 85, 47) : new Color(58, 47, 41));
             g.fillRoundRect(84, y, 371, 39, 8, 8);
+            TemasDaInterface.moldura(g, 84, y, 371, 39, 6);
             g.setColor(Color.WHITE);
             RepositorioDeIconesDeItens.desenhar(g, item.id(), 93, y + 2, 35);
             g.drawString(item.nome(), 138, y + 25);

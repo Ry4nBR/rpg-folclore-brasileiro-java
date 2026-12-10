@@ -8,6 +8,7 @@ import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -71,6 +72,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
         g.drawImage(fundo, 0, 0, 960, 540, null);
         g.setColor(new Color(0, 0, 0, 150));
         g.fillRect(0, 0, 960, 540);
+        TemasDaInterface.moldura(g, 15, 14, 930, 512, 17);
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 32));
         g.setColor(Color.WHITE);

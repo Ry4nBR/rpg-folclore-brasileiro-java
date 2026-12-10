@@ -7,6 +7,7 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.FalaDaCuca;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -85,6 +86,7 @@ public final class TelaMenuClareira implements Tela {
         try {
             contexto.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             contexto.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
+            TemasDaInterface.moldura(contexto, 8, 8, ConfiguracoesUi.LARGURA - 16, ConfiguracoesUi.ALTURA - 16, 17);
             contexto.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
             for (Opcao opcao : OPCOES) {
                 desenharOpcao(contexto, opcao);
@@ -102,7 +104,9 @@ public final class TelaMenuClareira implements Tela {
         g.fillRoundRect(area.x, area.y, area.width, area.height, 13, 13);
         g.setStroke(new BasicStroke(foco ? 2.5f : 1.5f));
         g.setColor(foco ? new Color(252, 209, 122) : new Color(167, 120, 70));
-        g.drawRoundRect(area.x, area.y, area.width, area.height, 13, 13);
+        if (!TemasDaInterface.moldura(g, area.x, area.y, area.width, area.height, 11)) {
+            g.drawRoundRect(area.x, area.y, area.width, area.height, 13, 13);
+        }
         g.setColor(acoes.containsKey(opcao) ? new Color(255, 246, 225) : new Color(221, 206, 183));
         var metricas = g.getFontMetrics();
         int x = area.x + (area.width - metricas.stringWidth(opcao.rotulo)) / 2;
