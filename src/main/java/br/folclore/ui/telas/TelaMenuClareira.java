@@ -21,9 +21,9 @@ import java.util.Map;
 
 public final class TelaMenuClareira implements Tela {
     private static final int LARGURA_BOTAO = 290;
-    private static final int ALTURA_BOTAO = 37;
-    private static final int TOPO = 66;
-    private static final int INTERVALO = 44;
+    private static final int ALTURA_BOTAO = 35;
+    private static final int TOPO = 69;
+    private static final int INTERVALO = 40;
     private static final Opcao[] OPCOES = Opcao.values();
     private final BufferedImage fundo = CarregadorDeImagens.carregar("/fundos/menu_clareira.png");
     private final Map<Opcao, Runnable> acoes = new EnumMap<>(Opcao.class);
@@ -41,6 +41,7 @@ public final class TelaMenuClareira implements Tela {
                 + "para enfrentar desafios no seu ritmo."),
         CURAR("Curar ferimentos", "Deixe que eu cuide de vocês. Vou restaurar toda a vida de cada integrante "
                 + "da sua equipe, até de quem caiu em batalha. Não custa moedas."),
+        PODERES("Poderes", "Aqui você pode consultar os poderes do titular e equipar os golpes já liberados."),
         VOLTAR("Voltar", "Siga com cuidado, meu bem. Esta porta estará sempre aberta "
                 + "quando você precisar descansar ou conversar.");
 
@@ -63,6 +64,8 @@ public final class TelaMenuClareira implements Tela {
         ligar(Opcao.DIFICULDADE, () -> gerenciador.trocarPara(new TelaDificuldades(sessao,
                 () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.LOJA, () -> gerenciador.trocarPara(new TelaLojaDaCuca(sessao,
+                () -> gerenciador.trocarPara(this), checkpoint)));
+        ligar(Opcao.PODERES, () -> gerenciador.trocarPara(new TelaPoderes(sessao,
                 () -> gerenciador.trocarPara(this), checkpoint)));
         ligar(Opcao.CURAR, () -> {
             sessao.getEquipe().getMembros().forEach(br.folclore.modelo.Personagem::restaurarVidaTotal);

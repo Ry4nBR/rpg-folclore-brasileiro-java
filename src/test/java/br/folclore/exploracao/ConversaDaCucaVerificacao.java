@@ -9,7 +9,9 @@ import br.folclore.ui.componentes.CarregadorDeImagens;
 import br.folclore.ui.componentes.RepositorioDeRetratos;
 import br.folclore.ui.telas.TelaConversaDaCuca;
 import br.folclore.ui.telas.TelaExploracao;
+import br.folclore.ui.telas.TelaEquipe;
 import br.folclore.ui.telas.TelaMenuClareira;
+import br.folclore.ui.telas.TelaPoderes;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.List;
@@ -78,6 +80,16 @@ public final class ConversaDaCucaVerificacao {
         conferir(sessao.getEquipe().getTitular().getPvAtual() == sessao.getEquipe().getTitular().getPvMaximo(),
                 "Falha de save preserva cura aplicada");
         RenderizacaoDaExploracaoVerificacao.salvar(falha, "cuca-cura-falha-save");
+        gerenciador.aoClicar(480, 286);
+        conferir(gerenciador.atual instanceof TelaPoderes, "Poderes abre direto no menu da Cuca");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        conferir(gerenciador.atual == menu, "Sair de Poderes retorna à Cuca");
+        gerenciador.aoClicar(480, 85);
+        var menuDeEquipe = gerenciador.atual;
+        conferir(menuDeEquipe instanceof TelaEquipe, "A Cuca continua abrindo a equipe");
+        gerenciador.aoClicar(845, 45);
+        conferir(gerenciador.atual == menuDeEquipe, "Equipe não tem atalho de Poderes");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
         toque(gerenciador, KeyEvent.VK_ESCAPE);
         conferir(gerenciador.atual == exploracao, "Voltar retoma exploracao");
     }
