@@ -23,7 +23,6 @@ public final class AvatarVerificacao {
         conferir(!estado.escolherAvatar("mula_sem_cabeca", sessao.elenco()), "Adversário ainda bloqueado");
         PortaisVerificacao.concluirCampanha(sessao);
         sessao.incluirNaEquipe("mula_sem_cabeca");
-        sessao.getEquipe().trocarTitular(3);
         for (String id : CatalogoDePersonagens.ids()) {
             conferir(estado.escolherAvatar(id, sessao.elenco()), "Avatar desbloqueado disponível: " + id);
         }
@@ -32,6 +31,10 @@ public final class AvatarVerificacao {
         try {
             var gerenciador = new GerenciadorDeTelas();
             var tela = new TelaEquipe(gerenciador, sessao, estado, () -> {}, new CheckpointDaClareira(sessao, arquivo));
+            tela.aoClicar(90, 272);
+            tela.aoClicar(260, 495);
+            conferir(CatalogoDePersonagens.idDe(sessao.getEquipe().getMembros().get(0)).equals("mula_sem_cabeca"),
+                    "O botão Tornar titular leva o selecionado ao topo");
             var ativos = sessao.getEquipe().getMembros().stream().map(CatalogoDePersonagens::idDe).toList();
             var reserva = sessao.elenco().idsDisponiveis().stream().filter(id -> !ativos.contains(id)).toList();
             verificarSlots(sessao, tela, ativos.get(0), reserva.get(0));

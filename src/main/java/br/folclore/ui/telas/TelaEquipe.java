@@ -162,9 +162,14 @@ public class TelaEquipe implements Tela {
     }
 
     private void tornarTitular() {
+        if (focoNaReserva) {
+            mensagem = "Selecione um aliado da equipe ativa.";
+            return;
+        }
         var anterior = sessao.getEquipe().getTitular();
         if (sessao.getEquipe().trocarTitular(ativoSelecionado)) {
-            mensagem = ativos().get(ativoSelecionado).getNome() + " é o titular.";
+            ativoSelecionado = 0;
+            mensagem = sessao.getEquipe().getTitular().getNome() + " é o titular.";
             if (anterior != sessao.getEquipe().getTitular()) {
                 registrarAlteracao();
             }

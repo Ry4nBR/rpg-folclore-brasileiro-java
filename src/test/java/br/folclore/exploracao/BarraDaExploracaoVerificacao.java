@@ -125,9 +125,11 @@ public final class BarraDaExploracaoVerificacao {
             conferir(Arrays.stream(pixels).anyMatch(cor -> cor != fundo), "Retrato visível na posição " + (i + 1));
         }
         conferir(imagem.getRGB(1023, 308) == dourado, "O titular tem destaque");
-        conferir(sessao.getEquipe().trocarTitular(5), "Troca de titular");
+        var novoTitular = sessao.getEquipe().getMembros().get(5);
+        conferir(sessao.getEquipe().trocarTitular(5) && sessao.getEquipe().getMembros().get(0) == novoTitular,
+                "Troca move o titular à primeira posição");
         imagem = RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-titular-trocado");
-        conferir(imagem.getRGB(1023, 308) != dourado && imagem.getRGB(1137, 454) == dourado,
-                "A borda acompanha a troca de titular");
+        conferir(imagem.getRGB(1023, 308) == dourado && imagem.getRGB(1137, 454) != dourado,
+                "O novo titular mantém a borda da primeira posição");
     }
 }

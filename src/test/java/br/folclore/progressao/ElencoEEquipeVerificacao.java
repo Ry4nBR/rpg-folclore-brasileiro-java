@@ -2,6 +2,8 @@ package br.folclore.progressao;
 
 import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Saci;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public final class ElencoEEquipeVerificacao {
     public static void main(String[] args) {
@@ -19,9 +21,18 @@ public final class ElencoEEquipeVerificacao {
         }
         var equipe = sessao.getEquipe();
         conferir(equipe.getMembros().size() == 6 && !sessao.incluirNaEquipe("iara"), "Teto de seis");
+        var ordemAnterior = List.copyOf(equipe.getMembros());
         equipe.trocarTitular(5);
         var titular = equipe.getTitular();
         conferir(CatalogoDePersonagens.idDe(titular).equals("mula_sem_cabeca"), "Chefe como titular");
+        conferir(equipe.getMembros().get(0) == titular
+                        && equipe.getMembros().subList(1, 6).equals(ordemAnterior.subList(0, 5)),
+                "Move o titular ao topo e preserva a ordem dos outros membros");
+        var save = sessao.exportarEstado();
+        save.put("equipe.ids", ordemAnterior.stream().map(CatalogoDePersonagens::idDe).collect(Collectors.joining(",")));
+        var restaurada = SessaoDeJogo.restaurar(save).getEquipe();
+        conferir(CatalogoDePersonagens.idDe(restaurada.getMembros().get(0)).equals("mula_sem_cabeca"),
+                "Save anterior com o titular no fim é restaurado com ele no topo");
         conferir(!sessao.removerDaEquipe("mula_sem_cabeca"), "Escolha substituto antes de remover titular");
         var saci = sessao.elenco().aliado("saci").orElseThrow();
         int xp = saci.getXp();

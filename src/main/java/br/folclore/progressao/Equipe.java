@@ -10,7 +10,6 @@ public class Equipe {
     public static final int MAX_VAGAS = 6;
 
     private final List<Personagem> membros = new ArrayList<>();
-    private int indiceTitular = 0;
     private ElencoDoJogador elenco;
 
     public Equipe(Personagem inicial) {
@@ -22,7 +21,7 @@ public class Equipe {
     }
 
     public Personagem getTitular() {
-        return membros.get(indiceTitular);
+        return membros.get(0);
     }
 
     public boolean titularConsciente() {
@@ -55,13 +54,10 @@ public class Equipe {
 
     boolean remover(Personagem personagem) {
         int indice = membros.indexOf(personagem);
-        if (indice < 0 || membros.size() <= 1 || indice == indiceTitular) {
+        if (indice <= 0 || membros.size() <= 1) {
             return false;
         }
         membros.remove(indice);
-        if (indice < indiceTitular) {
-            indiceTitular--;
-        }
         return true;
     }
 
@@ -70,7 +66,7 @@ public class Equipe {
             return false;
         }
 
-        indiceTitular = indice;
+        moverParaInicio(indice);
         return true;
     }
 
@@ -78,7 +74,13 @@ public class Equipe {
         if (indice < 0 || indice >= membros.size()) {
             throw new IllegalArgumentException("O índice do titular salvo não é válido.");
         }
-        indiceTitular = indice;
+        moverParaInicio(indice);
+    }
+
+    private void moverParaInicio(int indice) {
+        if (indice > 0) {
+            membros.add(0, membros.remove(indice));
+        }
     }
 
     public void revigorarTodos() {
