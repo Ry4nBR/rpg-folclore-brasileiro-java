@@ -36,10 +36,12 @@ public final class BarraDaExploracaoVerificacao {
         toque(gerenciador, KeyEvent.VK_ESCAPE);
         conferir(gerenciador.atual == tela && gerenciador.larguraDaTela() == 1200, "Esc volta ao mapa");
 
-        tela.mostrarConfirmacao("Fogo", resposta -> {});
+        boolean[] cancelada = {false};
+        tela.mostrarConfirmacao("Fogo", resposta -> cancelada[0] = !resposta);
         gerenciador.aoClicar(1137, 251);
         conferir(gerenciador.atual == tela, "Uma confirmação bloqueia o clique na barra");
-        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        gerenciador.aoClicar(540, 500);
+        conferir(cancelada[0], "Mouse cancela pelo botão Não");
 
         saci.receberDano(30);
         int ferido = saci.getPvAtual();

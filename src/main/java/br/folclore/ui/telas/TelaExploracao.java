@@ -455,6 +455,8 @@ public final class TelaExploracao implements Tela {
     public void aoClicar(int x, int y) {
         if (painelDePocoes != null) {
             painelDePocoes.aoClicar(x, y);
+        } else if (confirmacao != null) {
+            confirmacao.aoClicar(x, y);
         } else if (barraInterativa()) {
             barra.aoClicar(x, y);
         }
@@ -464,6 +466,8 @@ public final class TelaExploracao implements Tela {
     public void aoMoverMouse(int x, int y) {
         if (painelDePocoes != null) {
             painelDePocoes.aoMoverMouse(x, y);
+        } else if (confirmacao != null) {
+            confirmacao.aoMoverMouse(x, y);
         } else if (barraInterativa()) {
             barra.aoMoverMouse(x, y);
         }
