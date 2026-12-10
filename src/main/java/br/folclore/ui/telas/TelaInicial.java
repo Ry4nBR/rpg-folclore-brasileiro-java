@@ -154,9 +154,15 @@ public class TelaInicial implements Tela {
         catalogo.validarParaExploracao();
         EstadoExploracao estado = new EstadoExploracao(catalogo.obter("clareira_inicial"), sessao.avatarId());
         CheckpointDaClareira checkpoint = new CheckpointDaClareira(sessao, arquivoSave);
-        TelaExploracao tela = new TelaExploracao(catalogo, sessao, estado, gerenciador, checkpoint);
+        TelaExploracao tela = new TelaExploracao(catalogo, sessao, estado, gerenciador, checkpoint, this::voltarAoMenu);
         tela.registrarEntradaNaClareira();
         gerenciador.trocarPara(tela);
+    }
+
+    private void voltarAoMenu() {
+        botaoContinuar.setHabilitado(Files.exists(arquivoSave));
+        indiceSelecionado = 0;
+        gerenciador.trocarPara(this);
     }
 
     private void exibirErroDeCarregamento() {

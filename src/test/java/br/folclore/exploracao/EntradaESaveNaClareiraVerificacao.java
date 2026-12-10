@@ -1,6 +1,7 @@
 package br.folclore.exploracao;
 
 import static br.folclore.exploracao.RenderizacaoDaExploracaoVerificacao.conferir;
+import static br.folclore.exploracao.ResultadosNaExploracaoVerificacao.toque;
 import br.folclore.batalha.Batalha;
 import br.folclore.modelo.Batatao;
 import br.folclore.modelo.CatalogoDePersonagens;
@@ -26,11 +27,31 @@ public final class EntradaESaveNaClareiraVerificacao {
             verificarNovoJogo(save);
             verificarContinuarV1(save);
             verificarContinuarV2(save);
+            verificarSalvarESair(save);
             verificarFalhas(save);
         } finally {
             Files.deleteIfExists(save);
             Files.deleteIfExists(pasta);
         }
+    }
+
+    private static void verificarSalvarESair(Path arquivo) {
+        var gerenciador = menu(arquivo);
+        var menuInicial = gerenciador.atual;
+        gerenciador.aoClicar(480, 338);
+        var tela = clareira(gerenciador, "lobisomem");
+        tela.sessao().inventario().adicionar("tonico_pitanga", 1);
+        var esperado = tela.sessao().exportarEstado();
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        toque(gerenciador, KeyEvent.VK_ENTER);
+        conferir(gerenciador.atual == tela, "Cancelar a saída mantém o mapa");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        toque(gerenciador, KeyEvent.VK_LEFT);
+        toque(gerenciador, KeyEvent.VK_ENTER);
+        conferir(gerenciador.atual == menuInicial, "Sai para o mesmo menu só após salvar");
+        gerenciador.aoClicar(480, 338);
+        conferir(clareira(gerenciador, "lobisomem").sessao().exportarEstado().equals(esperado),
+                "Continuar carrega o checkpoint salvo na saída");
     }
 
     private static void verificarNovoJogo(Path arquivo) {

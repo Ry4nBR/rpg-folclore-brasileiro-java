@@ -32,6 +32,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.event.KeyEvent;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
@@ -66,6 +67,7 @@ public final class TelaExploracao implements Tela {
     private final GerenciadorDeTelas gerenciador;
     private final CheckpointDaClareira checkpoint;
     private final Consumer<RegiaoDeInteracao> interagir;
+    private final Runnable voltarAoMenu;
     private ConfirmacaoSimNao confirmacao;
     private CaixaDeTexto aviso;
     private long fimDoAviso;
@@ -77,7 +79,7 @@ public final class TelaExploracao implements Tela {
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                           Consumer<RegiaoDeInteracao> interagir) {
-        this(catalogo, sessao, estado, null, null, interagir);
+        this(catalogo, sessao, estado, null, null, interagir, () -> {});
     }
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
@@ -87,17 +89,24 @@ public final class TelaExploracao implements Tela {
 
     public TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                           GerenciadorDeTelas gerenciador, CheckpointDaClareira checkpoint) {
-        this(catalogo, sessao, estado, gerenciador, checkpoint, regiao -> {});
+        this(catalogo, sessao, estado, gerenciador, checkpoint,
+                () -> gerenciador.trocarPara(new TelaInicial(gerenciador)));
+    }
+
+    TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
+                    GerenciadorDeTelas gerenciador, CheckpointDaClareira checkpoint, Runnable voltarAoMenu) {
+        this(catalogo, sessao, estado, gerenciador, checkpoint, regiao -> {}, voltarAoMenu);
     }
 
     private TelaExploracao(CatalogoDeMapas catalogo, SessaoDeJogo sessao, EstadoExploracao estado,
                            GerenciadorDeTelas gerenciador, CheckpointDaClareira checkpoint,
-                           Consumer<RegiaoDeInteracao> interagir) {
+                           Consumer<RegiaoDeInteracao> interagir, Runnable voltarAoMenu) {
         this.sessao = sessao;
         this.estado = estado;
         this.catalogo = catalogo;
         this.gerenciador = gerenciador;
         this.checkpoint = checkpoint;
+        this.voltarAoMenu = voltarAoMenu;
         if (gerenciador != null) {
             sessao.vincularExploracao(estado);
         }
@@ -295,6 +304,18 @@ public final class TelaExploracao implements Tela {
         }
     }
 
+    private void oferecerSaida() {
+        perguntar("Salvar o progresso e voltar ao menu inicial?", sim -> {
+            if (sim) {
+                if (checkpoint.salvar()) {
+                    voltarAoMenu.run();
+                } else {
+                    mostrarAviso("Não foi possível salvar. Você continua no mapa.");
+                }
+            }
+        });
+    }
+
     void registrarEntradaNaClareira() {
         salvarCheckpoint();
     }
@@ -484,6 +505,12 @@ public final class TelaExploracao implements Tela {
         if (confirmacao != null) {
             if (entrada.bloquearAteSoltar(codigo)) {
                 confirmacao.aoPressionarTecla(codigo);
+            }
+            return;
+        }
+        if (codigo == KeyEvent.VK_ESCAPE && gerenciador != null && checkpoint != null) {
+            if (entrada.bloquearAteSoltar(codigo)) {
+                oferecerSaida();
             }
             return;
         }
