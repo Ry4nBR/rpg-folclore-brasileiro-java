@@ -10,12 +10,17 @@ import java.util.List;
 import java.util.Properties;
 
 public final class TemasDaInterface {
+    public record Dialogos(boolean textoInstantaneo, boolean avancoAutomatico) {}
+
     private static final String CHAVE = "tema_molduras";
+    private static final String TEXTO = "texto_instantaneo";
+    private static final String AVANCO = "avanco_automatico";
     private static final TemasDaInterface GLOBAL = new TemasDaInterface(Path.of("configuracoes", "interface.properties"));
 
     private final Path arquivo;
     private final List<CatalogoDeMolduras.Tema> temas = CatalogoDeMolduras.temas();
     private CatalogoDeMolduras.Tema atual;
+    private Dialogos dialogos = new Dialogos(false, false);
 
     public TemasDaInterface(Path arquivo) {
         this.arquivo = arquivo.toAbsolutePath();
@@ -43,7 +48,15 @@ public final class TemasDaInterface {
     }
 
     public boolean salvar(CatalogoDeMolduras.Tema tema) {
-        if (!temas.contains(tema)) {
+        return salvar(tema, dialogos);
+    }
+
+    public Dialogos dialogos() {
+        return dialogos;
+    }
+
+    public boolean salvar(CatalogoDeMolduras.Tema tema, Dialogos dialogos) {
+        if (!temas.contains(tema) || dialogos == null) {
             return false;
         }
         Path temporario = null;
@@ -52,6 +65,8 @@ public final class TemasDaInterface {
             temporario = Files.createTempFile(arquivo.getParent(), ".interface-", ".tmp");
             var dados = new Properties();
             dados.setProperty(CHAVE, tema.id());
+            dados.setProperty(TEXTO, Boolean.toString(dialogos.textoInstantaneo()));
+            dados.setProperty(AVANCO, Boolean.toString(dialogos.avancoAutomatico()));
             try (var saida = Files.newOutputStream(temporario)) {
                 dados.store(saida, null);
             }
@@ -61,6 +76,7 @@ public final class TemasDaInterface {
                 Files.move(temporario, arquivo, StandardCopyOption.REPLACE_EXISTING);
             }
             atual = tema;
+            this.dialogos = dialogos;
             return true;
         } catch (IOException | SecurityException e) {
             return false;
@@ -82,6 +98,8 @@ public final class TemasDaInterface {
         } catch (IOException | IllegalArgumentException | SecurityException e) {
             return CatalogoDeMolduras.ORIGINAL;
         }
+        dialogos = new Dialogos(Boolean.parseBoolean(dados.getProperty(TEXTO)),
+                Boolean.parseBoolean(dados.getProperty(AVANCO)));
         return temas.stream().filter(tema -> tema.id().equals(dados.getProperty(CHAVE))).findFirst()
                 .orElse(CatalogoDeMolduras.ORIGINAL);
     }

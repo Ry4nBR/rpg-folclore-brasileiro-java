@@ -16,6 +16,8 @@ public final class ConfiguracaoDeMoldurasVerificacao {
         var arquivo = pasta.resolve("interface.properties");
         try {
             var temas = new TemasDaInterface(arquivo);
+            conferir(temas.dialogos().equals(new TemasDaInterface.Dialogos(false, false)),
+                    "As preferências ausentes preservam o texto e o avanço padrão");
             boolean[] voltou = {false};
             var tela = new TelaConfiguracoes(temas, () -> voltou[0] = true);
             int[] original = previa(tela);
@@ -29,6 +31,12 @@ public final class ConfiguracaoDeMoldurasVerificacao {
             tela.aoClicar(400, 397);
             tela.aoClicar(770, 480);
             conferir(temas.atual().id().equals("folhas_douradas"), "Mouse seleciona e salva o último tema");
+            var preferencias = new TemasDaInterface.Dialogos(true, true);
+            conferir(temas.salvar(temas.atual(), preferencias), "Salva a personalização dos diálogos");
+            conferir(new TemasDaInterface(arquivo).dialogos().equals(preferencias), "Recarrega a personalização");
+            conferir(temas.salvar(CatalogoDeMolduras.ORIGINAL)
+                            && new TemasDaInterface(arquivo).dialogos().equals(preferencias),
+                    "Trocar o tema conserva as preferências de diálogo");
             tela.aoPressionarTecla(KeyEvent.VK_ESCAPE);
             conferir(voltou[0], "Volta pelo teclado");
             Files.writeString(arquivo, "tema_molduras=tema_removido");
