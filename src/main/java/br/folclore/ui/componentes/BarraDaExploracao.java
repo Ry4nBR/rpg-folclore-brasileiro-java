@@ -1,7 +1,6 @@
 package br.folclore.ui.componentes;
 
 import br.folclore.modelo.CatalogoDePersonagens;
-import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.temas.TemasDaInterface;
@@ -16,7 +15,7 @@ public final class BarraDaExploracao {
     private static final Color BORDA_TITULAR = new Color(234, 193, 96);
     private static final int ESQUERDA = 12;
     private static final int LARGURA_CARTAO = 102;
-    private static final int TAMANHO_RETRATO = 46;
+    private static final int TAMANHO_RETRATO = 54;
     private final List<Botao> acoes;
 
     public BarraDaExploracao(Runnable abrirMochila, Runnable abrirEquipe, Runnable abrirOpcoes, Runnable salvar) {
@@ -63,28 +62,9 @@ public final class BarraDaExploracao {
                 g.drawRoundRect(x, y, LARGURA_CARTAO - 1, 65, 10, 10);
             }
             var retrato = RepositorioDeRetratos.obter(CatalogoDePersonagens.idDe(membro));
-            g.drawImage(retrato, x + (LARGURA_CARTAO - TAMANHO_RETRATO) / 2, y + 4,
+            g.drawImage(retrato, x + (LARGURA_CARTAO - TAMANHO_RETRATO) / 2, y + (66 - TAMANHO_RETRATO) / 2,
                     TAMANHO_RETRATO, TAMANHO_RETRATO, null);
-            desenharNome(g, membro, x, y + 61, membro == titular ? BORDA_TITULAR : Color.WHITE);
         }
-    }
-
-    private static void desenharNome(Graphics2D g, Personagem membro, int x, int y, Color cor) {
-        String nome = membro.getNome();
-        int slot = 14;
-        int espaco = 4;
-        int larguraDisponivel = LARGURA_CARTAO - slot - espaco - 8;
-        Font fonte = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
-        int largura = g.getFontMetrics(fonte).stringWidth(nome);
-        if (largura > larguraDisponivel) {
-            fonte = fonte.deriveFont(12f * larguraDisponivel / largura);
-            largura = g.getFontMetrics(fonte).stringWidth(nome);
-        }
-        g.setFont(fonte);
-        g.setColor(cor);
-        int textoX = x + (LARGURA_CARTAO - largura - espaco - slot) / 2;
-        g.drawString(nome, textoX, y);
-        IdentificacaoDePersonagem.desenharSlot(g, membro, textoX + largura + espaco, y - 10, slot);
     }
 
     public void aoClicar(int x, int y) {

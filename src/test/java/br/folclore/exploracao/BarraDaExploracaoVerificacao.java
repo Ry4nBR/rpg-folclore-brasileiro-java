@@ -100,6 +100,9 @@ public final class BarraDaExploracaoVerificacao {
         int[] antes = vazio.getRGB(527, 214, 92, 20, null, 0, 92);
         int[] depois = equipado.getRGB(527, 214, 92, 20, null, 0, 92);
         conferir(!Arrays.equals(antes, depois), "O ícone ocupa o slot após equipar");
+        conferir(Arrays.equals(vazio.getRGB(972, 308, 102, 66, null, 0, 102),
+                        equipado.getRGB(972, 308, 102, 66, null, 0, 102)),
+                "Equipar não altera o retrato na barra lateral");
         conferir(sessao.retirarAmuleto("saci"), "Retire o amuleto para verificar o slot vazio");
         var retirado = RenderizacaoDaExploracaoVerificacao.salvar(tela, "mochila-slot-retirado");
         conferir(Arrays.equals(antes, retirado.getRGB(527, 214, 92, 20, null, 0, 92)),
