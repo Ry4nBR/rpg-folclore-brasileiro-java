@@ -6,6 +6,7 @@ import br.folclore.modelo.Saci;
 import br.folclore.progressao.Equipe;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.telas.TelaEquipe;
+import br.folclore.ui.telas.TelaConfiguracoes;
 import br.folclore.ui.telas.TelaExploracao;
 import java.awt.Color;
 import java.awt.event.KeyEvent;
@@ -27,6 +28,13 @@ public final class BarraDaExploracaoVerificacao {
         var tela = new TelaExploracao(catalogo, sessao, estado, gerenciador, checkpoint);
         gerenciador.trocarPara(tela);
         conferir(gerenciador.larguraDaTela() == 1200, "A exploração abre com a barra lateral");
+
+        gerenciador.aoClicar(1080, 510);
+        conferir(gerenciador.atual instanceof TelaConfiguracoes && gerenciador.larguraDaTela() == 1200,
+                "Opções da barra abre a personalização sem mudar a largura");
+        RenderizacaoDaExploracaoVerificacao.salvar(gerenciador.atual, "barra-opcoes");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        conferir(gerenciador.atual == tela && gerenciador.larguraDaTela() == 1200, "Esc volta ao mapa");
 
         tela.mostrarConfirmacao("Fogo", resposta -> {});
         gerenciador.aoClicar(1137, 251);

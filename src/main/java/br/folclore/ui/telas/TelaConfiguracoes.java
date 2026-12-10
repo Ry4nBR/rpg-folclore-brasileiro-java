@@ -21,14 +21,20 @@ public final class TelaConfiguracoes implements Tela {
     private static final Color OURO = new Color(251, 212, 132);
     private final TemasDaInterface temas;
     private final Runnable voltar;
+    private final TelaExploracao exploracao;
     private final Botao botaoVoltar;
     private final Botao botaoSalvar;
     private int selecionado;
     private String mensagem = "";
 
     public TelaConfiguracoes(TemasDaInterface temas, Runnable voltar) {
+        this(temas, voltar, null);
+    }
+
+    TelaConfiguracoes(TemasDaInterface temas, Runnable voltar, TelaExploracao exploracao) {
         this.temas = temas;
         this.voltar = voltar;
+        this.exploracao = exploracao;
         selecionado = temas.temas().indexOf(temas.atual());
         botaoVoltar = new Botao(53, 460, 180, 42, "Voltar (Esc)", voltar);
         botaoSalvar = new Botao(637, 460, 258, 42, "Salvar tema (Enter)", this::salvar);
@@ -40,6 +46,11 @@ public final class TelaConfiguracoes implements Tela {
 
     @Override
     public void atualizar() {}
+
+    @Override
+    public int largura() {
+        return exploracao == null ? Tela.super.largura() : exploracao.largura();
+    }
 
     @Override
     public void desenhar(Graphics2D g) {
@@ -63,6 +74,9 @@ public final class TelaConfiguracoes implements Tela {
         desenharPrevia(g);
         botaoVoltar.desenhar(g);
         botaoSalvar.desenhar(g);
+        if (exploracao != null) {
+            exploracao.desenharBarra(g, false);
+        }
     }
 
     private void desenharPrevia(Graphics2D g) {

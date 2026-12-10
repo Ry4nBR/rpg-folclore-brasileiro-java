@@ -20,6 +20,7 @@ import br.folclore.itens.UsoDePocao;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.FluxoDeGinasio;
 import br.folclore.ui.GerenciadorDeTelas;
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.ProjecaoDoMapa;
@@ -47,7 +48,7 @@ public final class TelaExploracao implements Tela {
     private long ultimaAtualizacao = System.nanoTime();
     private ProjecaoDoMapa projecao;
     private MiniMapa miniMapa;
-    private final BarraDaExploracao barra = new BarraDaExploracao(this::abrirMochila, this::abrirEquipe);
+    private final BarraDaExploracao barra = new BarraDaExploracao(this::abrirMochila, this::abrirEquipe, this::abrirOpcoes);
     private PainelDePocoes painelDePocoes;
     private BufferedImage imagem;
     private boolean cenarioDestruido;
@@ -222,6 +223,10 @@ public final class TelaExploracao implements Tela {
     private void abrirEquipe() {
         gerenciador.trocarPara(TelaEquipe.naExploracao(gerenciador, sessao, estado, this::retomarExploracao,
                 checkpoint, this));
+    }
+
+    private void abrirOpcoes() {
+        gerenciador.trocarPara(new TelaConfiguracoes(TemasDaInterface.global(), this::retomarExploracao, this));
     }
 
     private void abrirMochila() {
