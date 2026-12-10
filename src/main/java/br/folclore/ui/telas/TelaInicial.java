@@ -12,6 +12,7 @@ import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.Roteiro;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -28,6 +29,7 @@ public class TelaInicial implements Tela {
     private final Path arquivoSave;
     private final Botao botaoNovoJogo;
     private final Botao botaoContinuar;
+    private final Botao botaoConfiguracoes;
     private final Botao botaoSair;
     private int indiceSelecionado;
     private String mensagemNotificacao;
@@ -50,7 +52,9 @@ public class TelaInicial implements Tela {
         botaoContinuar = new Botao(380, 315, 200, 50, "Continuar",
                 this::continuarJogo);
         botaoContinuar.setHabilitado(Files.exists(arquivoSave));
-        botaoSair = new Botao(380, 380, 200, 50, "Sair", () -> System.exit(0));
+        botaoConfiguracoes = new Botao(380, 380, 200, 50, "Configurações", () ->
+                gerenciador.trocarPara(new TelaConfiguracoes(TemasDaInterface.global(), () -> gerenciador.trocarPara(this))));
+        botaoSair = new Botao(380, 445, 200, 50, "Sair", () -> System.exit(0));
     }
 
     @Override
@@ -72,13 +76,14 @@ public class TelaInicial implements Tela {
         g.drawString(titulo, x, 180);
         botaoNovoJogo.desenhar(g);
         botaoContinuar.desenhar(g);
+        botaoConfiguracoes.desenhar(g);
         botaoSair.desenhar(g);
         if (mensagemNotificacao != null) {
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
             FontMetrics metricasMensagem = g.getFontMetrics();
             g.setColor(Color.WHITE);
             g.drawString(mensagemNotificacao,
-                    (ConfiguracoesUi.LARGURA - metricasMensagem.stringWidth(mensagemNotificacao)) / 2, 480);
+                    (ConfiguracoesUi.LARGURA - metricasMensagem.stringWidth(mensagemNotificacao)) / 2, 520);
         }
     }
 
@@ -86,6 +91,7 @@ public class TelaInicial implements Tela {
     public void aoClicar(int x, int y) {
         botaoNovoJogo.clicar(x, y);
         botaoContinuar.clicar(x, y);
+        botaoConfiguracoes.clicar(x, y);
         botaoSair.clicar(x, y);
     }
 
@@ -93,20 +99,22 @@ public class TelaInicial implements Tela {
     public void aoMoverMouse(int x, int y) {
         botaoNovoJogo.atualizarHover(x, y);
         botaoContinuar.atualizarHover(x, y);
+        botaoConfiguracoes.atualizarHover(x, y);
         botaoSair.atualizarHover(x, y);
     }
 
     @Override
     public void aoPressionarTecla(int codigo) {
         if (codigo == KeyEvent.VK_UP) {
-            indiceSelecionado = (indiceSelecionado + 2) % 3;
+            indiceSelecionado = (indiceSelecionado + 3) % 4;
         } else if (codigo == KeyEvent.VK_DOWN) {
-            indiceSelecionado = (indiceSelecionado + 1) % 3;
+            indiceSelecionado = (indiceSelecionado + 1) % 4;
         } else if (codigo == KeyEvent.VK_ENTER) {
             switch (indiceSelecionado) {
                 case 0 -> botaoNovoJogo.clicar(480, 275);
                 case 1 -> botaoContinuar.clicar(480, 340);
-                case 2 -> botaoSair.clicar(480, 405);
+                case 2 -> botaoConfiguracoes.clicar(480, 405);
+                case 3 -> botaoSair.clicar(480, 470);
                 default -> {
                 }
             }
@@ -114,7 +122,8 @@ public class TelaInicial implements Tela {
 
         botaoNovoJogo.atualizarHover(480, indiceSelecionado == 0 ? 275 : -1);
         botaoContinuar.atualizarHover(480, indiceSelecionado == 1 ? 340 : -1);
-        botaoSair.atualizarHover(480, indiceSelecionado == 2 ? 405 : -1);
+        botaoConfiguracoes.atualizarHover(480, indiceSelecionado == 2 ? 405 : -1);
+        botaoSair.atualizarHover(480, indiceSelecionado == 3 ? 470 : -1);
     }
 
     private void continuarJogo() {

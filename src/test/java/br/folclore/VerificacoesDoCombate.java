@@ -5,6 +5,8 @@ import br.folclore.ui.componentes.SpriteAnimadoVerificacao;
 import br.folclore.ui.efeitos.AnimacaoGifVerificacao;
 import br.folclore.ui.telas.AnimacoesSaciVerificacao;
 import br.folclore.ui.telas.TelaBatalhaVerificacao;
+import br.folclore.ui.temas.ConfiguracaoDeMoldurasVerificacao;
+import br.folclore.ui.temas.MoldurasVerificacao;
 
 /** Executado por mvn test; qualquer falha de verificacao interrompe o build. */
 public final class VerificacoesDoCombate {
@@ -14,5 +16,7 @@ public final class VerificacoesDoCombate {
         AnimacaoGifVerificacao.main(args);
         TelaBatalhaVerificacao.main(args);
         AnimacoesSaciVerificacao.main(args);
+        MoldurasVerificacao.main(args);
+        ConfiguracaoDeMoldurasVerificacao.main(args);
     }
 }

@@ -14,3 +14,4 @@ target/
 # Planejamento e acompanhamento local
 /PLANEJAMENTO_REFATORACAO.md
 /historico_implementacao.md
+/configuracoes/interface.properties
