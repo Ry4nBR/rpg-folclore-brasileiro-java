@@ -14,6 +14,7 @@ import br.folclore.ui.componentes.BarraDeVida;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.componentes.PainelDePocoes;
 import br.folclore.ui.componentes.PosicoesDeBatalha;
@@ -230,9 +231,7 @@ public class TelaBatalha implements Tela {
         botoesTroca.clear();
         for (int i = 0; i < candidatosEmSelecao.size(); i++) {
             Personagem aliado = candidatosEmSelecao.get(i);
-            String rotulo = (i + 1) + "  " + aliado.getNome() + "  PV " + aliado.getPvAtual()
-                    + "/" + aliado.getPvMaximo();
-            botoesTroca.add(new Botao(215, 132 + i * 45, 530, 39, rotulo, () -> trocar(aliado)));
+            botoesTroca.add(new Botao(215, 132 + i * 45, 530, 39, "", () -> trocar(aliado)));
         }
         exibindoTroca = true;
     }
@@ -274,7 +273,13 @@ public class TelaBatalha implements Tela {
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
         g.drawString(aguardandoSubstituto() ? "Escolha um aliado para continuar" : "Trocar aliado gasta a sua vez",
                 215, 109);
-        botoesTroca.forEach(botao -> botao.desenhar(g));
+        for (int i = 0; i < botoesTroca.size(); i++) {
+            botoesTroca.get(i).desenhar(g);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+            Personagem aliado = candidatosEmSelecao.get(i);
+            IdentificacaoDePersonagem.desenhar(g, aliado, (i + 1) + "  ",
+                    "  PV " + aliado.getPvAtual() + "/" + aliado.getPvMaximo(), 231, 157 + i * 45, 30);
+        }
         if (!aguardandoSubstituto()) {
             botaoCancelarTroca.desenhar(g);
         }
@@ -470,7 +475,7 @@ public class TelaBatalha implements Tela {
         g.drawString(titulo, x, 160);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 17));
-        g.drawString(personagem.getNome(), x, 185);
+        IdentificacaoDePersonagem.desenhar(g, personagem, x, 185, 22);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
         String[] linhas = {
             "Tipo: " + personagem.getTipo().getRotulo(),
@@ -617,7 +622,7 @@ public class TelaBatalha implements Tela {
         g.drawRect(x, y, largura - 1, altura - 1);
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
-        g.drawString(batalha.getInimigo().getNome(), x + 12, y + 20);
+        IdentificacaoDePersonagem.desenhar(g, batalha.getInimigo(), x + 12, y + 21, 20);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
         g.drawString(batalha.getInimigo().getTipo().getRotulo(), x + 12, y + 39);
         BarraDeVida.desenhar(g, x + 12, y + 50, largura - 24,
@@ -636,13 +641,13 @@ public class TelaBatalha implements Tela {
         g.drawRect(x, y, largura - 1, altura - 1);
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
-        g.drawString(batalha.getJogador().getNome(), x + 12, y + 20);
-        BarraDeVida.desenhar(g, x + 12, y + 30, largura - 24,
+        IdentificacaoDePersonagem.desenhar(g, batalha.getJogador(), x + 12, y + 21, 20);
+        BarraDeVida.desenhar(g, x + 12, y + 30, 198,
                 (int) Math.round(pvExibidoJogador), batalha.getJogador().getPvMaximo());
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
         String pv = "PV " + (int) Math.round(pvExibidoJogador) + "/" + batalha.getJogador().getPvMaximo();
-        g.drawString(pv, x + largura - 12 - g.getFontMetrics().stringWidth(pv), y + 20);
+        g.drawString(pv, x + largura - 12 - g.getFontMetrics().stringWidth(pv), y + 41);
         BarraDeXp.desenhar(g, x + 12, y + 51, largura - 24, 18, batalha.getJogador().progressaoDeNivel());
     }
 

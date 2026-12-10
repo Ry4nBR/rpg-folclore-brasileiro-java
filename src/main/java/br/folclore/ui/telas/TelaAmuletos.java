@@ -8,6 +8,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
 import java.awt.Color;
 import java.awt.Font;
@@ -76,7 +77,7 @@ public final class TelaAmuletos implements Tela {
         g.fillRoundRect(61, 38, 838, 475, 20, 20);
         g.setColor(new Color(255, 236, 192));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 27));
-        g.drawString("Amuletos de " + aliado.getNome(), 84, 83);
+        IdentificacaoDePersonagem.desenhar(g, aliado, "Amuletos de ", "", 84, 83, 35);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
         g.drawString("Equipado: " + aliado.amuletoEquipado().map(Amuleto::nome).orElse("slot vazio"), 84, 116);
         for (int i = 0; i < opcoes.size(); i++) {

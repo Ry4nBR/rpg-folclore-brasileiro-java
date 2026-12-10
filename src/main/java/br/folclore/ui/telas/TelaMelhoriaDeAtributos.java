@@ -7,6 +7,7 @@ import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -79,7 +80,7 @@ public class TelaMelhoriaDeAtributos implements Tela {
 
         Personagem selecionado = aliado();
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-        g.drawString(selecionado.getNome(), 80, 110);
+        IdentificacaoDePersonagem.desenhar(g, selecionado, 80, 110, 32);
         g.drawString("XP disponível: " + selecionado.getXp() + " (custo "
                 + Personagem.CUSTO_MELHORIA_XP + ")", 80, 145);
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));

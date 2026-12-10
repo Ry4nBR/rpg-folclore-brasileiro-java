@@ -1,5 +1,7 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.modelo.Personagem;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 public final class RepositorioDeRetratos {
@@ -26,5 +28,13 @@ public final class RepositorioDeRetratos {
 
     public static BufferedImage obter(String id) {
         return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + id + "_portrait.png");
+    }
+
+    static void desenhar(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
+        var imagem = CarregadorDeImagens.carregarDisponivel(
+                DIRETORIO_RETRATOS + NormalizadorDeNomes.paraId(personagem.getNome()) + "_portrait.png");
+        if (imagem != null) {
+            g.drawImage(imagem, x, y, tamanho, tamanho, null);
+        }
     }
 }

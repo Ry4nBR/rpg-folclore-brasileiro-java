@@ -5,6 +5,7 @@ import br.folclore.modelo.Personagem;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.componentes.Botao;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.componentes.RepositorioDeRetratos;
 import java.awt.Color;
@@ -67,7 +68,8 @@ public class TelaSelecaoPersonagem implements Tela {
         for (int i = 0; i < opcoes.size(); i++) {
             Personagem personagem = opcoes.get(i);
             int posicaoX = posicoesX[i];
-            g.drawString(personagem.getNome(), posicaoX + 10, 145);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
+            IdentificacaoDePersonagem.desenhar(g, personagem, posicaoX + 8, 145, 16);
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
             g.drawString(personagem.getTipo().getRotulo(), posicaoX + 10, 165);
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 18));

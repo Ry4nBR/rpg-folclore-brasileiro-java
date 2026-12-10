@@ -6,6 +6,7 @@ import br.folclore.modelo.Personagem;
 import br.folclore.progressao.SessaoDeJogo;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -57,7 +58,7 @@ public class TelaPoderes implements Tela {
 
         Personagem titular = sessao.getEquipe().getTitular();
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 18));
-        g.drawString(titular.getNome(), 50, 95);
+        IdentificacaoDePersonagem.desenhar(g, titular, 50, 95, 30);
         for (int indiceSlot = 0; indiceSlot < Personagem.MAX_SLOTS; indiceSlot++) {
             int y = 125 + indiceSlot * 55;
             g.setColor(indiceSlot > 0 && indiceSlot - 1 == indiceEquipadoSelecionado

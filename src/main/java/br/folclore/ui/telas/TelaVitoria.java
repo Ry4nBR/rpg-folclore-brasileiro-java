@@ -9,6 +9,7 @@ import br.folclore.itens.Pocao;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CarregadorDeImagens;
+import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.RepositorioDeIconesDeItens;
 import java.awt.Color;
 import java.awt.Font;
@@ -81,14 +82,15 @@ public class TelaVitoria implements Tela {
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         for (var ganho : batalha.ganhosXp()) {
             int niveis = ganho.nivelDepois() - ganho.nivelAntes();
-            String texto = ganho.aliado().getNome() + "  +" + ganho.quantidade() + " XP";
+            String texto = "  +" + ganho.quantidade() + " XP";
             if (niveis > 0) {
                 texto += "    Nível " + ganho.nivelAntes() + " → " + ganho.nivelDepois()
                         + "    +" + 5 * niveis + " PV · +" + niveis + " ATQ, DEF e VEL";
             } else {
                 texto += "    Nível " + ganho.nivelDepois();
             }
-            centralizar(g, texto, y);
+            int largura = IdentificacaoDePersonagem.largura(g, ganho.aliado().getNome() + texto, 22);
+            IdentificacaoDePersonagem.desenhar(g, ganho.aliado(), "", texto, (960 - largura) / 2, y, 22);
             y += 27;
         }
     }

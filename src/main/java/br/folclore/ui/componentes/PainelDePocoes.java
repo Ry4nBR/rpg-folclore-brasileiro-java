@@ -116,8 +116,8 @@ public final class PainelDePocoes {
             for (int i = 0; i < itens.size(); i++) {
                 Pocao pocao = itens.get(i);
                 int y = TOPO + i * ALTURA_ITEM;
-                faixa(g, 76, y, 390, ALTURA_ITEM - 2, 32,
-                        pocao.nome() + "  ×" + inventario.quantidade(pocao.id()), i == itemAtual);
+                faixa(g, 76, y, 390, ALTURA_ITEM - 2, i == itemAtual);
+                g.drawString(pocao.nome() + "  ×" + inventario.quantidade(pocao.id()), 108, y + 16);
                 RepositorioDeIconesDeItens.desenhar(g, pocao.id(), 83, y + 1, 21);
             }
             g.setColor(Color.WHITE);
@@ -157,8 +157,10 @@ public final class PainelDePocoes {
         }
         for (int i = 0; i < candidatos.size(); i++) {
             Personagem aliado = candidatos.get(i);
-            faixa(g, 492, TOPO_ALVOS + i * ALTURA_ALVO, 334, ALTURA_ALVO - 2, 9,
-                    aliado.getNome() + "  PV " + aliado.getPvAtual() + "/" + aliado.getPvMaximo(), i == alvoAtual);
+            int y = TOPO_ALVOS + i * ALTURA_ALVO;
+            faixa(g, 492, y, 334, ALTURA_ALVO - 2, i == alvoAtual);
+            IdentificacaoDePersonagem.desenhar(g, aliado, "",
+                    "  PV " + aliado.getPvAtual() + "/" + aliado.getPvMaximo(), 501, y + 16, 20);
         }
     }
 
@@ -178,13 +180,11 @@ public final class PainelDePocoes {
         g.drawString(linha, 492, y);
     }
 
-    private static void faixa(Graphics2D g, int x, int y, int largura, int altura, int recuo,
-                              String texto, boolean selecionada) {
+    private static void faixa(Graphics2D g, int x, int y, int largura, int altura, boolean selecionada) {
         g.setColor(selecionada ? new Color(61, 105, 125) : new Color(57, 63, 72));
         g.fillRoundRect(x, y, largura, altura, 7, 7);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        g.drawString(texto, x + recuo, y + 16);
     }
 
     public void aoClicar(int x, int y) {
