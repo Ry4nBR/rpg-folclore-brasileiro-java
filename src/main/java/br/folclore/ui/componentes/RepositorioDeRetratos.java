@@ -30,7 +30,7 @@ public final class RepositorioDeRetratos {
         return CarregadorDeImagens.carregar(DIRETORIO_RETRATOS + id + "_portrait.png");
     }
 
-    static void desenhar(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
+    public static void desenhar(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
         var imagem = CarregadorDeImagens.carregarDisponivel(
                 DIRETORIO_RETRATOS + NormalizadorDeNomes.paraId(personagem.getNome()) + "_portrait.png");
         if (imagem != null) {

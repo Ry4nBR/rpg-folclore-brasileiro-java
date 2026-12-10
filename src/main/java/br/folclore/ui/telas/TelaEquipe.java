@@ -14,6 +14,7 @@ import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.PainelDePocoes;
+import br.folclore.ui.componentes.RepositorioDeRetratos;
 import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
@@ -29,6 +30,7 @@ public class TelaEquipe implements Tela {
     private static final int ESQUERDA_RESERVA = 541;
     private static final int LARGURA_ATIVOS = 472;
     private static final int LARGURA_RESERVA = 384;
+    private static final int TAMANHO_SLOT = 22;
     private static final Color PAINEL = new Color(45, 55, 50);
     private static final Color SELECAO = new Color(66, 103, 84);
 
@@ -270,14 +272,15 @@ public class TelaEquipe implements Tela {
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
             if (i < membros.size()) {
                 Personagem membro = membros.get(i);
-                IdentificacaoDePersonagem.desenhar(g, membro, ESQUERDA_ATIVOS + 12, y + 23, 28);
+                RepositorioDeRetratos.desenhar(g, membro, ESQUERDA_ATIVOS + 12, y + 4, 28);
+                g.drawString(membro.getNome(), ESQUERDA_ATIVOS + 46, y + 23);
                 if (membro == sessao.getEquipe().getTitular()) {
                     g.drawString("Titular", ESQUERDA_ATIVOS + LARGURA_ATIVOS - 80, y + 19);
                 }
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.drawString("PV " + membro.getPvAtual() + "/" + membro.getPvMaximo(), ESQUERDA_ATIVOS + 46, y + 39);
                 g.drawString(membro.getXp() + " XP", 190, y + 39);
-                BarraDeXp.desenhar(g, 263, y + 23, 233, 17, membro.progressaoDeNivel());
+                desenharProgresso(g, membro, ESQUERDA_ATIVOS + LARGURA_ATIVOS - 12, y + 31, 203);
             } else {
                 g.setColor(Color.LIGHT_GRAY);
                 g.drawString("Vaga disponível", ESQUERDA_ATIVOS + 13, y + 26);
@@ -299,14 +302,21 @@ public class TelaEquipe implements Tela {
             TemasDaInterface.moldura(g, ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 5);
             g.setColor(Color.WHITE);
             Personagem aliado = candidatos.get(i);
-            IdentificacaoDePersonagem.desenhar(g, aliado, ESQUERDA_RESERVA + 10, y + 17, 21);
-            BarraDeXp.desenhar(g, 810, y + 3, 108, 17, aliado.progressaoDeNivel());
+            RepositorioDeRetratos.desenhar(g, aliado, ESQUERDA_RESERVA + 10, y + 1, 21);
+            g.drawString(aliado.getNome(), ESQUERDA_RESERVA + 37, y + 17);
+            desenharProgresso(g, aliado, ESQUERDA_RESERVA + LARGURA_RESERVA - 10, y + 11, 104);
         }
         if (focoNaReserva && !candidatos.isEmpty()) {
             Personagem aliado = candidatos.get(reservaSelecionada);
             g.setColor(Color.WHITE);
             g.drawString("XP disponível para melhorias: " + aliado.getXp(), ESQUERDA_RESERVA + 12, 412);
         }
+    }
+
+    private static void desenharProgresso(Graphics2D g, Personagem aliado, int direita, int centroY, int larguraXp) {
+        int xSlot = direita - TAMANHO_SLOT;
+        BarraDeXp.desenhar(g, xSlot - larguraXp - 7, centroY - 8, larguraXp, 17, aliado.progressaoDeNivel());
+        IdentificacaoDePersonagem.desenharSlot(g, aliado, xSlot, centroY - TAMANHO_SLOT / 2, TAMANHO_SLOT);
     }
 
     @Override

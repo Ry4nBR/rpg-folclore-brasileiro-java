@@ -12,6 +12,7 @@ import br.folclore.ui.telas.TelaExploracao;
 import br.folclore.ui.telas.TelaInicial;
 import java.awt.event.KeyEvent;
 import java.nio.file.Files;
+import java.util.Arrays;
 
 public final class AvatarVerificacao {
     public static void main(String[] args) throws Exception {
@@ -33,6 +34,7 @@ public final class AvatarVerificacao {
             var tela = new TelaEquipe(gerenciador, sessao, estado, () -> {}, new CheckpointDaClareira(sessao, arquivo));
             var ativos = sessao.getEquipe().getMembros().stream().map(CatalogoDePersonagens::idDe).toList();
             var reserva = sessao.elenco().idsDisponiveis().stream().filter(id -> !ativos.contains(id)).toList();
+            verificarSlots(sessao, tela, ativos.get(0), reserva.get(0));
             int indice = reserva.indexOf("iara");
             conferir(indice >= 0 && estado.escolherAvatar("saci", sessao.elenco()), "Iara na reserva");
             tela.aoPressionarTecla(KeyEvent.VK_RIGHT);
@@ -51,5 +53,20 @@ public final class AvatarVerificacao {
         } finally {
             Files.deleteIfExists(arquivo);
         }
+    }
+
+    private static void verificarSlots(SessaoDeJogo sessao, TelaEquipe tela, String ativo, String reserva)
+            throws Exception {
+        var vazios = RenderizacaoDaExploracaoVerificacao.salvar(tela, "equipe-slots-vazios");
+        sessao.inventario().adicionar("amuleto_tatu", 2);
+        conferir(sessao.equiparAmuleto(ativo, "amuleto_tatu")
+                        && sessao.equiparAmuleto(reserva, "amuleto_tatu"), "Ativo e reserva podem equipar");
+        var equipados = RenderizacaoDaExploracaoVerificacao.salvar(tela, "equipe-slots-equipados");
+        conferir(!Arrays.equals(vazios.getRGB(473, 123, 22, 22, null, 0, 22),
+                        equipados.getRGB(473, 123, 22, 22, null, 0, 22)),
+                "O item do ativo aparece na coluna final");
+        conferir(!Arrays.equals(vazios.getRGB(893, 103, 22, 22, null, 0, 22),
+                        equipados.getRGB(893, 103, 22, 22, null, 0, 22)),
+                "O item da reserva aparece na coluna final");
     }
 }

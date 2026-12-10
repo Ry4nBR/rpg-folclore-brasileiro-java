@@ -35,7 +35,7 @@ public final class IdentificacaoDePersonagem {
         return tamanho + 2 * ESPACO + Math.min(tamanho, 22) + g.getFontMetrics().stringWidth(texto);
     }
 
-    static void desenharSlot(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
+    public static void desenharSlot(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
         Graphics2D quadro = (Graphics2D) g.create();
         try {
             quadro.setStroke(new BasicStroke(1));
