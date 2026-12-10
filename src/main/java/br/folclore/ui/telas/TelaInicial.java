@@ -40,6 +40,10 @@ public class TelaInicial implements Tela {
     }
 
     public TelaInicial(GerenciadorDeTelas gerenciador, Path arquivoSave) {
+        this(gerenciador, arquivoSave, () -> System.exit(0));
+    }
+
+    TelaInicial(GerenciadorDeTelas gerenciador, Path arquivoSave, Runnable sair) {
         this.gerenciador = gerenciador;
         this.arquivoSave = arquivoSave;
         botaoNovoJogo = new Botao(380, 250, 200, 50, "Novo Jogo",
@@ -54,7 +58,7 @@ public class TelaInicial implements Tela {
         botaoContinuar.setHabilitado(Files.exists(arquivoSave));
         botaoConfiguracoes = new Botao(380, 380, 200, 50, "Configurações", () ->
                 gerenciador.trocarPara(new TelaConfiguracoes(TemasDaInterface.global(), () -> gerenciador.trocarPara(this))));
-        botaoSair = new Botao(380, 445, 200, 50, "Sair", () -> System.exit(0));
+        botaoSair = new Botao(380, 445, 200, 50, "Sair (Esc)", sair);
     }
 
     @Override
@@ -105,7 +109,10 @@ public class TelaInicial implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
-        if (codigo == KeyEvent.VK_UP) {
+        if (codigo == KeyEvent.VK_ESCAPE) {
+            botaoSair.clicar(480, 470);
+            return;
+        } else if (codigo == KeyEvent.VK_UP) {
             indiceSelecionado = (indiceSelecionado + 3) % 4;
         } else if (codigo == KeyEvent.VK_DOWN) {
             indiceSelecionado = (indiceSelecionado + 1) % 4;
