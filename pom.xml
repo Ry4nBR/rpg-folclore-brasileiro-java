@@ -47,6 +47,10 @@
                                     <key>java.awt.headless</key>
                                     <value>true</value>
                                 </systemProperty>
+                                <systemProperty>
+                                    <key>folclore.preferencias</key>
+                                    <value>${project.build.directory}/verificacoes-interface.properties</value>
+                                </systemProperty>
                             </systemProperties>
                         </configuration>
                     </execution>
@@ -64,6 +68,10 @@
                                 <systemProperty>
                                     <key>java.awt.headless</key>
                                     <value>true</value>
+                                </systemProperty>
+                                <systemProperty>
+                                    <key>folclore.preferencias</key>
+                                    <value>${project.build.directory}/verificacoes-interface.properties</value>
                                 </systemProperty>
                             </systemProperties>
                         </configuration>

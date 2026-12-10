@@ -19,6 +19,8 @@ public final class CaixaDeTexto {
     private static final int TAMANHO_RETRATO = 96;
     private static final int MARGEM_RETRATO = 4;
     private static final int FRAMES_POR_CARACTERE = 2;
+    private static final int ESPERA_MINIMA = 50;
+    private static final int ESPERA_MAXIMA = 210;
     private static final Font FONTE_TEXTO = new Font(Font.MONOSPACED, Font.PLAIN, 16);
     private static final FontMetrics METRICAS_TEXTO = criarMetricasTexto();
 
@@ -33,6 +35,7 @@ public final class CaixaDeTexto {
     private int totalCaracteres;
     private int caracteresRevelados;
     private int framesDesdeUltimoCaractere;
+    private int framesComTextoCompleto;
 
     public CaixaDeTexto(int x, int y, int largura, int altura) {
         this(x, y, largura, altura, TAMANHO_RETRATO);
@@ -55,8 +58,9 @@ public final class CaixaDeTexto {
         }
         textoOriginal = texto;
         reorganizarTexto();
-        caracteresRevelados = 0;
+        caracteresRevelados = TemasDaInterface.global().dialogos().textoInstantaneo() ? totalCaracteres : 0;
         framesDesdeUltimoCaractere = 0;
+        framesComTextoCompleto = 0;
     }
 
     public void definirRetrato(BufferedImage retrato) {
@@ -67,6 +71,7 @@ public final class CaixaDeTexto {
 
     public void atualizar() {
         if (estaCompleta()) {
+            framesComTextoCompleto = Math.min(ESPERA_MAXIMA, framesComTextoCompleto + 1);
             return;
         }
         framesDesdeUltimoCaractere++;
@@ -78,6 +83,11 @@ public final class CaixaDeTexto {
 
     public boolean estaCompleta() {
         return caracteresRevelados >= totalCaracteres;
+    }
+
+    public boolean deveAvancarAutomaticamente() {
+        int espera = Math.max(ESPERA_MINIMA, Math.min(ESPERA_MAXIMA, totalCaracteres * 2));
+        return TemasDaInterface.global().dialogos().avancoAutomatico() && framesComTextoCompleto >= espera;
     }
 
     public void completar() {

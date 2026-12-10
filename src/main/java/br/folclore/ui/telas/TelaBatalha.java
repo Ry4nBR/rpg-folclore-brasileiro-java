@@ -168,6 +168,9 @@ public class TelaBatalha implements Tela {
             mostrarProximaMensagem();
         }
         caixaDeTexto.atualizar();
+        if (mensagemAtual != null && caixaDeTexto.deveAvancarAutomaticamente()) {
+            avancarMensagem();
+        }
         if (aguardandoSubstituto() && !exibindoTroca && mensagemAtual == null
                 && filaMensagens.isEmpty() && !gerenciadorDeEfeitos.temAtivas()) {
             prepararTroca();
@@ -704,7 +707,8 @@ public class TelaBatalha implements Tela {
             botaoFugir.clicar(x, y);
             botaoTrocar.clicar(x, y);
         }
-        if (x >= CAIXA_TEXTO_X && x < CAIXA_TEXTO_X + CAIXA_TEXTO_LARGURA
+        if (!TemasDaInterface.global().dialogos().avancoAutomatico()
+                && x >= CAIXA_TEXTO_X && x < CAIXA_TEXTO_X + CAIXA_TEXTO_LARGURA
                 && y >= CAIXA_TEXTO_Y && y < CAIXA_TEXTO_Y + CAIXA_TEXTO_ALTURA) {
             avancarMensagem();
         }

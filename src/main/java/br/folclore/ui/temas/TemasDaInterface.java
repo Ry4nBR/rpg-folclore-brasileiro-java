@@ -15,7 +15,8 @@ public final class TemasDaInterface {
     private static final String CHAVE = "tema_molduras";
     private static final String TEXTO = "texto_instantaneo";
     private static final String AVANCO = "avanco_automatico";
-    private static final TemasDaInterface GLOBAL = new TemasDaInterface(Path.of("configuracoes", "interface.properties"));
+    private static final TemasDaInterface GLOBAL = new TemasDaInterface(Path.of(
+            System.getProperty("folclore.preferencias", "configuracoes/interface.properties")));
 
     private final Path arquivo;
     private final List<CatalogoDeMolduras.Tema> temas = CatalogoDeMolduras.temas();

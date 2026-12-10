@@ -57,6 +57,10 @@ public class TelaDialogo implements Tela {
     @Override
     public void atualizar() {
         caixa.atualizar();
+        if (caixa.deveAvancarAutomaticamente()) {
+            avancar();
+            return;
+        }
         if (caixa.estaCompleta()) {
             framesIndicador++;
         } else {
@@ -100,7 +104,7 @@ public class TelaDialogo implements Tela {
 
     @Override
     public void aoClicar(int x, int y) {
-        if (x < Tela.super.largura()) {
+        if (!TemasDaInterface.global().dialogos().avancoAutomatico() && x < Tela.super.largura()) {
             avancar();
         }
     }
