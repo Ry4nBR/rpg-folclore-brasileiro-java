@@ -1,10 +1,14 @@
 package br.folclore.ui.componentes;
 
 import br.folclore.modelo.Personagem;
+import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Graphics2D;
 
 public final class IdentificacaoDePersonagem {
     private static final int ESPACO = 6;
+    private static final Color FUNDO_SLOT = new Color(22, 29, 27);
+    private static final Color BORDA_SLOT = new Color(150, 133, 95);
 
     private IdentificacaoDePersonagem() {}
 
@@ -17,10 +21,31 @@ public final class IdentificacaoDePersonagem {
         var fonte = g.getFontMetrics();
         int y = linhaBase - (fonte.getAscent() - fonte.getDescent() + tamanho) / 2;
         RepositorioDeRetratos.desenhar(g, personagem, x, y, tamanho);
-        g.drawString(prefixo + personagem.getNome() + complemento, x + tamanho + ESPACO, linhaBase);
+        String nome = prefixo + personagem.getNome();
+        int textoX = x + tamanho + ESPACO;
+        g.drawString(nome, textoX, linhaBase);
+        int slotX = textoX + fonte.stringWidth(nome) + ESPACO;
+        int tamanhoSlot = Math.min(tamanho, 22);
+        desenharSlot(g, personagem, slotX, y + (tamanho - tamanhoSlot) / 2, tamanhoSlot);
+        g.drawString(complemento, slotX + tamanhoSlot, linhaBase);
     }
 
     public static int largura(Graphics2D g, String texto, int tamanho) {
-        return tamanho + ESPACO + g.getFontMetrics().stringWidth(texto);
+        return tamanho + 2 * ESPACO + Math.min(tamanho, 22) + g.getFontMetrics().stringWidth(texto);
+    }
+
+    static void desenharSlot(Graphics2D g, Personagem personagem, int x, int y, int tamanho) {
+        Graphics2D quadro = (Graphics2D) g.create();
+        try {
+            quadro.setStroke(new BasicStroke(1));
+            quadro.setColor(FUNDO_SLOT);
+            quadro.fillRoundRect(x, y, tamanho, tamanho, 4, 4);
+            quadro.setColor(BORDA_SLOT);
+            quadro.drawRoundRect(x, y, tamanho - 1, tamanho - 1, 4, 4);
+            personagem.amuletoEquipado().ifPresent(amuleto ->
+                    RepositorioDeIconesDeItens.desenhar(quadro, amuleto.id(), x + 1, y + 1, tamanho - 2));
+        } finally {
+            quadro.dispose();
+        }
     }
 }

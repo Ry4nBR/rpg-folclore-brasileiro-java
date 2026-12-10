@@ -63,6 +63,7 @@ public final class BarraDaExploracaoVerificacao {
         RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-mochila");
         gerenciador.aoSoltarTecla(KeyEvent.VK_W);
         gerenciador.aoClicar(660, 408);
+        verificarSlotNaMochila(sessao, tela);
         gerenciador.aoClicar(660, 408);
         conferir(saci.getPvAtual() > ferido && sessao.inventario().quantidade("tonico_pitanga") == 1
                         && gravacoes[0] == 1 && gerenciador.atual == tela,
@@ -73,6 +74,22 @@ public final class BarraDaExploracaoVerificacao {
         conferir(gerenciador.atual instanceof TelaEquipe, "Esc fecha a mochila e reativa a barra");
         toque(gerenciador, KeyEvent.VK_ESCAPE);
         verificarRetratos(sessao, tela);
+    }
+
+    private static void verificarSlotNaMochila(SessaoDeJogo sessao, TelaExploracao tela) throws Exception {
+        var vazio = RenderizacaoDaExploracaoVerificacao.salvar(tela, "mochila-slot-vazio");
+        int[] retrato = vazio.getRGB(501, 214, 20, 20, null, 0, 20);
+        conferir(Arrays.stream(retrato).distinct().count() > 4, "Retrato visível ao lado do alvo da poção");
+        sessao.inventario().adicionar("amuleto_tatu", 1);
+        conferir(sessao.equiparAmuleto("saci", "amuleto_tatu"), "Equipe o amuleto antes de renderizar");
+        var equipado = RenderizacaoDaExploracaoVerificacao.salvar(tela, "mochila-slot-equipado");
+        int[] antes = vazio.getRGB(527, 214, 92, 20, null, 0, 92);
+        int[] depois = equipado.getRGB(527, 214, 92, 20, null, 0, 92);
+        conferir(!Arrays.equals(antes, depois), "O ícone ocupa o slot após equipar");
+        conferir(sessao.retirarAmuleto("saci"), "Retire o amuleto para verificar o slot vazio");
+        var retirado = RenderizacaoDaExploracaoVerificacao.salvar(tela, "mochila-slot-retirado");
+        conferir(Arrays.equals(antes, retirado.getRGB(527, 214, 92, 20, null, 0, 92)),
+                "O slot volta ao estado vazio após retirar o amuleto");
     }
 
     private static void verificarRetratos(SessaoDeJogo sessao, TelaExploracao tela) throws Exception {

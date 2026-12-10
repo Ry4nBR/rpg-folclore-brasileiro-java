@@ -1,6 +1,7 @@
 package br.folclore.ui.componentes;
 
 import br.folclore.modelo.CatalogoDePersonagens;
+import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.ui.ConfiguracoesUi;
 import java.awt.BasicStroke;
@@ -60,20 +61,26 @@ public final class BarraDaExploracao {
             var retrato = RepositorioDeRetratos.obter(CatalogoDePersonagens.idDe(membro));
             g.drawImage(retrato, x + (LARGURA_CARTAO - TAMANHO_RETRATO) / 2, y + 4,
                     TAMANHO_RETRATO, TAMANHO_RETRATO, null);
-            desenharNome(g, membro.getNome(), x, y + 61, membro == titular ? BORDA_TITULAR : Color.WHITE);
+            desenharNome(g, membro, x, y + 61, membro == titular ? BORDA_TITULAR : Color.WHITE);
         }
     }
 
-    private static void desenharNome(Graphics2D g, String nome, int x, int y, Color cor) {
+    private static void desenharNome(Graphics2D g, Personagem membro, int x, int y, Color cor) {
+        String nome = membro.getNome();
+        int slot = 14;
+        int espaco = 4;
+        int larguraDisponivel = LARGURA_CARTAO - slot - espaco - 8;
         Font fonte = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
         int largura = g.getFontMetrics(fonte).stringWidth(nome);
-        if (largura > LARGURA_CARTAO - 8) {
-            fonte = fonte.deriveFont(12f * (LARGURA_CARTAO - 8) / largura);
+        if (largura > larguraDisponivel) {
+            fonte = fonte.deriveFont(12f * larguraDisponivel / largura);
             largura = g.getFontMetrics(fonte).stringWidth(nome);
         }
         g.setFont(fonte);
         g.setColor(cor);
-        g.drawString(nome, x + (LARGURA_CARTAO - largura) / 2, y);
+        int textoX = x + (LARGURA_CARTAO - largura - espaco - slot) / 2;
+        g.drawString(nome, textoX, y);
+        IdentificacaoDePersonagem.desenharSlot(g, membro, textoX + largura + espaco, y - 10, slot);
     }
 
     public void aoClicar(int x, int y) {
