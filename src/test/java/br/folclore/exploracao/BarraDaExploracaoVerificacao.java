@@ -29,7 +29,7 @@ public final class BarraDaExploracaoVerificacao {
         gerenciador.trocarPara(tela);
         conferir(gerenciador.larguraDaTela() == 1200, "A exploração abre com a barra lateral");
 
-        gerenciador.aoClicar(1080, 510);
+        gerenciador.aoClicar(1023, 272);
         conferir(gerenciador.atual instanceof TelaConfiguracoes && gerenciador.larguraDaTela() == 1200,
                 "Opções da barra abre a personalização sem mudar a largura");
         RenderizacaoDaExploracaoVerificacao.salvar(gerenciador.atual, "barra-opcoes");
@@ -84,6 +84,10 @@ public final class BarraDaExploracaoVerificacao {
         conferir(gerenciador.atual instanceof TelaEquipe, "Esc fecha a mochila e reativa a barra");
         toque(gerenciador, KeyEvent.VK_ESCAPE);
         verificarRetratos(sessao, tela);
+        int salvosAntes = gravacoes[0];
+        gerenciador.aoClicar(1137, 272);
+        conferir(gravacoes[0] == salvosAntes + 1 && gerenciador.atual == tela,
+                "Salvar na segunda linha grava sem fechar o mapa");
     }
 
     private static void verificarSlotNaMochila(SessaoDeJogo sessao, TelaExploracao tela) throws Exception {

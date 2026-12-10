@@ -9,6 +9,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.util.List;
 
 public final class BarraDaExploracao {
     private static final Color FUNDO_RETRATO = new Color(38, 50, 47);
@@ -16,14 +17,14 @@ public final class BarraDaExploracao {
     private static final int ESQUERDA = 12;
     private static final int LARGURA_CARTAO = 102;
     private static final int TAMANHO_RETRATO = 46;
-    private final Botao mochila;
-    private final Botao equipe;
-    private final Botao opcoes;
+    private final List<Botao> acoes;
 
-    public BarraDaExploracao(Runnable abrirMochila, Runnable abrirEquipe, Runnable abrirOpcoes) {
-        mochila = new Botao(12, 237, 102, 35, "Mochila", abrirMochila);
-        equipe = new Botao(126, 237, 102, 35, "Equipe", abrirEquipe);
-        opcoes = new Botao(12, 492, 216, 35, "Opções", abrirOpcoes);
+    public BarraDaExploracao(Runnable abrirMochila, Runnable abrirEquipe, Runnable abrirOpcoes, Runnable salvar) {
+        acoes = List.of(
+                new Botao(12, 230, 102, 25, "Mochila", abrirMochila),
+                new Botao(126, 230, 102, 25, "Equipe", abrirEquipe),
+                new Botao(12, 260, 102, 25, "Opções", abrirOpcoes),
+                new Botao(126, 260, 102, 25, "Salvar", salvar));
     }
 
     public void desenhar(Graphics2D g, Equipe equipeAtiva, boolean interativa) {
@@ -32,13 +33,10 @@ public final class BarraDaExploracao {
         try {
             painel.setColor(new Color(24, 31, 29));
             painel.fillRect(0, 0, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, ConfiguracoesUi.ALTURA);
-            mochila.desenhar(painel);
-            equipe.desenhar(painel);
-            opcoes.desenhar(painel);
+            acoes.forEach(botao -> botao.desenhar(painel));
             if (!interativa) {
                 painel.setColor(new Color(24, 31, 29, 155));
-                painel.fillRect(0, 235, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, 40);
-                painel.fillRect(0, 490, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, 39);
+                painel.fillRect(0, 228, ConfiguracoesUi.LARGURA_BARRA_EXPLORACAO, 59);
             }
             desenharRetratos(painel, equipeAtiva);
         } finally {
@@ -90,14 +88,10 @@ public final class BarraDaExploracao {
     }
 
     public void aoClicar(int x, int y) {
-        mochila.clicar(x - ConfiguracoesUi.LARGURA, y);
-        equipe.clicar(x - ConfiguracoesUi.LARGURA, y);
-        opcoes.clicar(x - ConfiguracoesUi.LARGURA, y);
+        acoes.forEach(botao -> botao.clicar(x - ConfiguracoesUi.LARGURA, y));
     }
 
     public void aoMoverMouse(int x, int y) {
-        mochila.atualizarHover(x - ConfiguracoesUi.LARGURA, y);
-        equipe.atualizarHover(x - ConfiguracoesUi.LARGURA, y);
-        opcoes.atualizarHover(x - ConfiguracoesUi.LARGURA, y);
+        acoes.forEach(botao -> botao.atualizarHover(x - ConfiguracoesUi.LARGURA, y));
     }
 }

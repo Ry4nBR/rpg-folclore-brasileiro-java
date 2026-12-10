@@ -49,7 +49,8 @@ public final class TelaExploracao implements Tela {
     private long ultimaAtualizacao = System.nanoTime();
     private ProjecaoDoMapa projecao;
     private MiniMapa miniMapa;
-    private final BarraDaExploracao barra = new BarraDaExploracao(this::abrirMochila, this::abrirEquipe, this::abrirOpcoes);
+    private final BarraDaExploracao barra = new BarraDaExploracao(
+            this::abrirMochila, this::abrirEquipe, this::abrirOpcoes, this::salvarPeloAtalho);
     private PainelDePocoes painelDePocoes;
     private BufferedImage imagem;
     private boolean cenarioDestruido;
@@ -301,6 +302,12 @@ public final class TelaExploracao implements Tela {
     private void salvarCheckpoint() {
         if (checkpoint != null && !checkpoint.salvar()) {
             mostrarAviso("Falha ao salvar o progresso.");
+        }
+    }
+
+    private void salvarPeloAtalho() {
+        if (checkpoint != null) {
+            mostrarAviso(checkpoint.salvar() ? "Progresso salvo." : "Falha ao salvar o progresso.");
         }
     }
 
