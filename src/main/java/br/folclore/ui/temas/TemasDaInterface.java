@@ -30,6 +30,10 @@ public final class TemasDaInterface {
         return CatalogoDeMolduras.desenhar(g, GLOBAL.atual(), x, y, largura, altura, canto);
     }
 
+    public static boolean personalizado() {
+        return !GLOBAL.atual().equals(CatalogoDeMolduras.ORIGINAL);
+    }
+
     public List<CatalogoDeMolduras.Tema> temas() {
         return temas;
     }

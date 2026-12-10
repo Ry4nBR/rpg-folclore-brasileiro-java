@@ -1,5 +1,6 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -90,15 +91,17 @@ public final class CaixaDeTexto {
             contexto.setColor(Color.WHITE);
             contexto.fillRoundRect(x, y, largura, altura, RAIO_CANTO, RAIO_CANTO);
 
-            contexto.setColor(Color.BLACK);
-            contexto.setStroke(new BasicStroke(2f));
-            contexto.drawRoundRect(x, y, largura - 1, altura - 1,
-                    RAIO_CANTO, RAIO_CANTO);
-            contexto.drawRoundRect(x + RECUO_BORDA_INTERNA, y + RECUO_BORDA_INTERNA,
-                    largura - RECUO_BORDA_INTERNA * 2 - 1,
-                    altura - RECUO_BORDA_INTERNA * 2 - 1,
-                    RAIO_CANTO - RECUO_BORDA_INTERNA,
-                    RAIO_CANTO - RECUO_BORDA_INTERNA);
+            if (!TemasDaInterface.moldura(contexto, x, y, largura, altura, 14)) {
+                contexto.setColor(Color.BLACK);
+                contexto.setStroke(new BasicStroke(2f));
+                contexto.drawRoundRect(x, y, largura - 1, altura - 1,
+                        RAIO_CANTO, RAIO_CANTO);
+                contexto.drawRoundRect(x + RECUO_BORDA_INTERNA, y + RECUO_BORDA_INTERNA,
+                        largura - RECUO_BORDA_INTERNA * 2 - 1,
+                        altura - RECUO_BORDA_INTERNA * 2 - 1,
+                        RAIO_CANTO - RECUO_BORDA_INTERNA,
+                        RAIO_CANTO - RECUO_BORDA_INTERNA);
+            }
 
             desenharRetrato(contexto);
             contexto.setFont(FONTE_TEXTO);

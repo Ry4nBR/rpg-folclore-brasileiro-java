@@ -1,5 +1,6 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -26,7 +27,9 @@ public final class BalaoDeInteracao {
                     new int[]{y + 28, y + 28, y + 36}, 3));
             quadro.setColor(new Color(50, 34, 20));
             quadro.setStroke(new BasicStroke(1.5f));
-            quadro.drawRoundRect(x, y, largura, 30, 12, 12);
+            if (!TemasDaInterface.moldura(quadro, x, y, largura, 30, 8)) {
+                quadro.drawRoundRect(x, y, largura, 30, 12, 12);
+            }
             quadro.drawString(texto, x + 12, y + 20);
             return area;
         } finally {

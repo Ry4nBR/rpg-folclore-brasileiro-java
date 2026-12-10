@@ -1,5 +1,6 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.exploracao.DefinicaoMapa;
 import br.folclore.exploracao.EstadoExploracao;
 import br.folclore.exploracao.NpcDeMapa;
@@ -40,12 +41,12 @@ public final class MiniMapa {
     public void desenhar(Graphics2D g, EstadoExploracao estado, ProjecaoDoMapa camera, SessaoDeJogo sessao) {
         var quadro = (Graphics2D) g.create();
         try {
-            if (MOLDURA == null) {
+            if (MOLDURA == null || TemasDaInterface.personalizado()) {
                 quadro.setColor(new Color(15, 19, 19, 235));
                 quadro.fillRoundRect(X - 12, 12, LARGURA + 24, 202, 12, 12);
             }
             quadro.drawImage(miniatura, X, Y, null);
-            if (MOLDURA != null) {
+            if (!TemasDaInterface.moldura(quadro, X - 12, 12, LARGURA + 24, 202, 16) && MOLDURA != null) {
                 quadro.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 quadro.drawImage(MOLDURA, MOLDURA_X, MOLDURA_Y, TAMANHO_MOLDURA, TAMANHO_MOLDURA, null);
             }

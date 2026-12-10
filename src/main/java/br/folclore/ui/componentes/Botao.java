@@ -1,5 +1,6 @@
 package br.folclore.ui.componentes;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -43,9 +44,12 @@ public class Botao {
         }
         g.setColor(corFundo);
         g.fillRect(x, y, largura, altura);
-        g.setStroke(new BasicStroke(3));
+        if (!TemasDaInterface.moldura(g, x, y, largura, altura, detalhe == null ? 10 : 7)) {
+            g.setStroke(new BasicStroke(3));
+            g.setColor(habilitado ? Color.WHITE : Color.LIGHT_GRAY);
+            g.drawRect(x, y, largura - 1, altura - 1);
+        }
         g.setColor(habilitado ? Color.WHITE : Color.LIGHT_GRAY);
-        g.drawRect(x, y, largura - 1, altura - 1);
 
         if (detalhe != null) {
             desenharTexto(g, rotulo, 16, y + 18);

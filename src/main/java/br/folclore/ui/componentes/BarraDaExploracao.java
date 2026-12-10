@@ -4,6 +4,7 @@ import br.folclore.modelo.CatalogoDePersonagens;
 import br.folclore.modelo.Personagem;
 import br.folclore.progressao.Equipe;
 import br.folclore.ui.ConfiguracoesUi;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -53,6 +54,7 @@ public final class BarraDaExploracao {
             int y = 308 + (i / 2) * 73;
             g.setColor(FUNDO_RETRATO);
             g.fillRoundRect(x, y, LARGURA_CARTAO, 66, 10, 10);
+            TemasDaInterface.moldura(g, x, y, LARGURA_CARTAO, 66, 9);
             if (membro == titular) {
                 g.setColor(BORDA_TITULAR);
                 g.setStroke(new BasicStroke(2));

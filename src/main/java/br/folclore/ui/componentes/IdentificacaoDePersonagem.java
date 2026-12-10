@@ -1,6 +1,7 @@
 package br.folclore.ui.componentes;
 
 import br.folclore.modelo.Personagem;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -41,7 +42,9 @@ public final class IdentificacaoDePersonagem {
             quadro.setColor(FUNDO_SLOT);
             quadro.fillRoundRect(x, y, tamanho, tamanho, 4, 4);
             quadro.setColor(BORDA_SLOT);
-            quadro.drawRoundRect(x, y, tamanho - 1, tamanho - 1, 4, 4);
+            if (!TemasDaInterface.moldura(quadro, x, y, tamanho, tamanho, 4)) {
+                quadro.drawRoundRect(x, y, tamanho - 1, tamanho - 1, 4, 4);
+            }
             personagem.amuletoEquipado().ifPresent(amuleto ->
                     RepositorioDeIconesDeItens.desenhar(quadro, amuleto.id(), x + 1, y + 1, tamanho - 2));
         } finally {

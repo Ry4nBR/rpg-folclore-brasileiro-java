@@ -6,6 +6,7 @@ import br.folclore.itens.CatalogoDeAmuletos;
 import br.folclore.itens.Inventario;
 import br.folclore.itens.Pocao;
 import br.folclore.modelo.Personagem;
+import br.folclore.ui.temas.TemasDaInterface;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -106,6 +107,7 @@ public final class PainelDePocoes {
     public void desenhar(Graphics2D g) {
         g.setColor(new Color(20, 24, 30, 245));
         g.fillRoundRect(54, 52, 852, 392, 16, 16);
+        TemasDaInterface.moldura(g, 54, 52, 852, 392, 20);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 24));
         g.drawString("Mochila", 76, 94);
@@ -183,6 +185,7 @@ public final class PainelDePocoes {
     private static void faixa(Graphics2D g, int x, int y, int largura, int altura, boolean selecionada) {
         g.setColor(selecionada ? new Color(61, 105, 125) : new Color(57, 63, 72));
         g.fillRoundRect(x, y, largura, altura, 7, 7);
+        TemasDaInterface.moldura(g, x, y, largura, altura, 5);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
     }
