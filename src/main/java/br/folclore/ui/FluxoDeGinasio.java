@@ -66,7 +66,7 @@ public final class FluxoDeGinasio {
         Runnable iniciar = () -> iniciarBatalha(oponente, telaDeFundo, revanche);
         if (oponente.ehChefe() && !revanche) {
             gerenciador.trocarPara(new TelaDialogo(gerenciador, telaDeFundo,
-                    Roteiro.preGinasio(indiceGinasio), iniciar));
+                    Roteiro.preGinasio(indiceGinasio), iniciar, retomarExploracao));
         } else {
             iniciar.run();
         }

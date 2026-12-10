@@ -48,7 +48,7 @@ public class TelaInicial implements Tela {
                         this,
                         Roteiro.introducao(),
                         () -> gerenciador.trocarPara(new TelaSelecaoPersonagem(
-                                this::iniciarNovoJogo, () -> gerenciador.trocarPara(this))))));
+                                this::iniciarNovoJogo, this::voltarAoMenu)), this::voltarAoMenu)));
         botaoContinuar = new Botao(380, 315, 200, 50, "Continuar",
                 this::continuarJogo);
         botaoContinuar.setHabilitado(Files.exists(arquivoSave));

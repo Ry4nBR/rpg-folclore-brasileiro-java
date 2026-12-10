@@ -24,6 +24,7 @@ public final class EntradaESaveNaClareiraVerificacao {
         Path pasta = Files.createTempDirectory("folclore-entrada-");
         Path save = pasta.resolve("save.properties");
         try {
+            verificarCancelarIntroducao(save);
             verificarNovoJogo(save);
             verificarContinuarV1(save);
             verificarContinuarV2(save);
@@ -33,6 +34,15 @@ public final class EntradaESaveNaClareiraVerificacao {
             Files.deleteIfExists(save);
             Files.deleteIfExists(pasta);
         }
+    }
+
+    private static void verificarCancelarIntroducao(Path arquivo) {
+        var gerenciador = menu(arquivo);
+        var inicio = gerenciador.atual;
+        gerenciador.aoClicar(480, 275);
+        conferir(gerenciador.atual instanceof TelaDialogo, "Introdução aberta");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        conferir(gerenciador.atual == inicio && !Files.exists(arquivo), "Esc cancela a introdução sem iniciar partida");
     }
 
     private static void verificarSalvarESair(Path arquivo) {

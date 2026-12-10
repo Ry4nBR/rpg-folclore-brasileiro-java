@@ -140,7 +140,7 @@ public class TelaVitoria implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
-        if (codigo == KeyEvent.VK_ENTER) {
+        if (codigo == KeyEvent.VK_ENTER || codigo == KeyEvent.VK_ESCAPE) {
             continuar();
         }
     }

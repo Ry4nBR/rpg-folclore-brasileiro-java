@@ -19,10 +19,10 @@ public class TelaDialogo implements Tela {
     private static final int CAIXA_LARGURA = 880;
     private static final int CAIXA_ALTURA = 140;
 
-    private final GerenciadorDeTelas gerenciador;
     private final Tela telaDeFundo;
     private final List<LinhaDeDialogo> linhas;
     private final Runnable aoTerminar;
+    private final Runnable aoCancelar;
     private final CaixaDeTexto caixa;
     private int indiceLinhaAtual;
     private boolean aoTerminarExecutado;
@@ -30,20 +30,25 @@ public class TelaDialogo implements Tela {
 
     public TelaDialogo(GerenciadorDeTelas gerenciador, Tela telaDeFundo,
                        List<LinhaDeDialogo> linhas, Runnable aoTerminar) {
+        this(gerenciador, telaDeFundo, linhas, aoTerminar, aoTerminar);
+    }
+
+    public TelaDialogo(GerenciadorDeTelas gerenciador, Tela telaDeFundo,
+                       List<LinhaDeDialogo> linhas, Runnable aoTerminar, Runnable aoCancelar) {
         if (gerenciador == null) {
             throw new IllegalArgumentException("O gerenciador de telas não pode ser nulo.");
         }
         if (linhas == null || linhas.isEmpty()) {
             throw new IllegalArgumentException("O diálogo deve conter ao menos uma linha.");
         }
-        if (aoTerminar == null) {
-            throw new IllegalArgumentException("A ação de término não pode ser nula.");
+        if (aoTerminar == null || aoCancelar == null) {
+            throw new IllegalArgumentException("As ações de término e cancelamento são obrigatórias.");
         }
 
-        this.gerenciador = gerenciador;
         this.telaDeFundo = telaDeFundo;
         this.linhas = List.copyOf(linhas);
         this.aoTerminar = aoTerminar;
+        this.aoCancelar = aoCancelar;
         caixa = new CaixaDeTexto(CAIXA_X, CAIXA_Y, CAIXA_LARGURA, CAIXA_ALTURA);
         caixa.definirTexto(this.linhas.get(indiceLinhaAtual).getTexto());
         definirRetratoDaLinhaAtual();
@@ -117,6 +122,8 @@ public class TelaDialogo implements Tela {
     public void aoPressionarTecla(int codigo) {
         if (codigo == KeyEvent.VK_ENTER) {
             avancar();
+        } else if (codigo == KeyEvent.VK_ESCAPE) {
+            fechar(aoCancelar);
         }
     }
 
@@ -136,9 +143,13 @@ public class TelaDialogo implements Tela {
             definirRetratoDaLinhaAtual();
             return;
         }
+        fechar(aoTerminar);
+    }
+
+    private void fechar(Runnable acao) {
         if (!aoTerminarExecutado) {
             aoTerminarExecutado = true;
-            aoTerminar.run();
+            acao.run();
         }
     }
 }

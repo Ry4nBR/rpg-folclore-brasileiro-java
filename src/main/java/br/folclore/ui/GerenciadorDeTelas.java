@@ -2,6 +2,7 @@ package br.folclore.ui;
 
 import br.folclore.ui.telas.Tela;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashSet;
@@ -57,7 +58,7 @@ public class GerenciadorDeTelas {
 
     public void aoPressionarTecla(int codigo) {
         boolean novaPressao = teclasPressionadas.add(codigo);
-        if (telaAtual != null && (novaPressao || telaAtual.aceitaRepeticaoDeTecla())) {
+        if (telaAtual != null && (novaPressao || codigo != KeyEvent.VK_ESCAPE && telaAtual.aceitaRepeticaoDeTecla())) {
             telaAtual.aoPressionarTecla(codigo);
         }
     }
