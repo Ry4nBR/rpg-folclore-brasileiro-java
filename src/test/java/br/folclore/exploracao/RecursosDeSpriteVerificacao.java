@@ -18,14 +18,21 @@ public final class RecursosDeSpriteVerificacao {
                 "cuca", 2, "mula_sem_cabeca", 8, "negrinho_do_pastoreio", 8);
         for (String id : ids) {
             var folha = repositorio.obter(id);
-            int quadroPx = id.equals("negrinho_do_pastoreio") ? 209 : 48;
-            if (id.equals("negrinho_do_pastoreio")) {
-                conferir(folha.ancoraX() == 120 && folha.ancoraY() == 199 && folha.preservaResolucao()
+            boolean negrinho = id.equals("negrinho_do_pastoreio");
+            int quadroPx = negrinho ? 168 : 48;
+            conferir(folha.aceitaDiagonais() == negrinho && folha.direcoes().size() == (negrinho ? 8 : 4),
+                    "Direções disponíveis de " + id);
+            if (negrinho) {
+                conferir(folha.ancoraX() == 84 && folha.ancoraY() == 163 && folha.preservaResolucao()
                                 && Math.abs(folha.escalaVisual() * quadroPx - 64) < .001,
                         "Ancora fixa e escala visual do Negrinho");
+                conferir(folha.direcoes().size() * (folha.passos() + 1) == 72, "72 quadros do Negrinho");
+            } else {
+                conferir(folha.repouso(Direcao.NORDESTE) == folha.repouso(Direcao.NORTE),
+                        "Trocar de avatar durante uma diagonal mantém uma pose válida de " + id);
             }
             conferir(folha.passos() == passosEspeciais.getOrDefault(id, 4), "Quantidade de quadros de " + id);
-            for (Direcao direcao : Direcao.values()) {
+            for (Direcao direcao : folha.direcoes()) {
                 verificarQuadro(folha.repouso(direcao), quadroPx, id, direcao);
                 var ciclo = new AnimacaoDeCaminhada(folha);
                 ciclo.atualizar(direcao, true, 0);

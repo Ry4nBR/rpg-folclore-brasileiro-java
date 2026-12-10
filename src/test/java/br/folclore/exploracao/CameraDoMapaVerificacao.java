@@ -30,7 +30,7 @@ public final class CameraDoMapaVerificacao {
         for (String id : List.of("saci", "lobisomem", "negrinho_do_pastoreio")) {
             var folha = sprites.obter(id);
             double escala = sprites.escala() * folha.escalaVisual();
-            for (Direcao direcao : Direcao.values()) {
+            for (Direcao direcao : folha.direcoes()) {
                 for (int quadro = -1; quadro < folha.passos(); quadro++) {
                     var pose = quadro < 0 ? folha.repouso(direcao) : folha.passo(direcao, quadro);
                     var antes = limites(renderizar(original, pose, folha.ancoraX(), folha.ancoraY(), escala));

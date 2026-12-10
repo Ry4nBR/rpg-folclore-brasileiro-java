@@ -29,16 +29,9 @@ public final class MovimentoDoAvatar {
             return false;
         }
         double distancia = VELOCIDADE * limitarSegundos(segundos) * (correndo ? 2 : 1);
-        double deslocamentoX = switch (direcao) {
-            case OESTE -> -distancia;
-            case LESTE -> distancia;
-            case NORTE, SUL -> 0;
-        };
-        double deslocamentoY = switch (direcao) {
-            case NORTE -> -distancia;
-            case SUL -> distancia;
-            case OESTE, LESTE -> 0;
-        };
+        double distanciaPorEixo = direcao.diagonal() ? distancia / Math.sqrt(2) : distancia;
+        double deslocamentoX = distanciaPorEixo * direcao.eixoX();
+        double deslocamentoY = distanciaPorEixo * direcao.eixoY();
         int passos = (int) Math.ceil(distancia);
         double x = estado.x();
         double y = estado.y();

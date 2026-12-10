@@ -16,6 +16,7 @@ public final class CorridaVerificacao {
                 distancias[corrida] = Math.hypot(estado.x() - 480, estado.y() - 360);
             }
             conferir(Math.abs(distancias[1] - 2 * distancias[0]) < .00001, "Corrida 2x em " + direcao);
+            conferir(Math.abs(distancias[0] - 72) < .00001, "Distância normalizada em " + direcao);
         }
         for (boolean correndo : new boolean[]{false, true}) {
             var estado = new EstadoExploracao(catalogo.obter("arena_fogo"), "saci");

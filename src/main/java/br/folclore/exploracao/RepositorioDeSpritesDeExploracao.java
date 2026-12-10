@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
@@ -56,6 +57,12 @@ public final class RepositorioDeSpritesDeExploracao {
     private Folha carregar(String id) {
         String caminho = dados.getProperty(id + ".imagem", "");
         int colunas = inteiro(id + ".colunas");
+        int totalLinhas = Integer.parseInt(dados.getProperty(id + ".linhas", "4"));
+        List<Direcao> direcoes = switch (totalLinhas) {
+            case 4 -> Direcao.cardinais();
+            case 8 -> List.of(Direcao.values());
+            default -> throw new IllegalArgumentException("Quantidade de direções inválida para " + id);
+        };
         int quadroPx = Integer.parseInt(dados.getProperty(id + ".quadroPx", "48"));
         int ancoraX = Integer.parseInt(dados.getProperty(id + ".ancoraX", String.valueOf(quadroPx / 2)));
         int ancoraY = Integer.parseInt(dados.getProperty(id + ".ancoraY", String.valueOf(quadroPx * 11 / 12)));
@@ -69,19 +76,32 @@ public final class RepositorioDeSpritesDeExploracao {
             throw new IllegalArgumentException("PNG de movimentação ausente ou sem alfa para " + id + ": " + caminho);
         }
         int[] limitesX = limites(id + ".limitesX", colunas, imagem.getWidth());
-        int[] limitesY = limites(id + ".limitesY", 4, imagem.getHeight());
+        int[] cortesY = limites(id + ".limitesY", totalLinhas, imagem.getHeight());
+        int[][] limitesY = new int[colunas][];
+        boolean temCortesPorColuna = false;
+        for (int coluna = 0; coluna < colunas; coluna++) {
+            String chave = id + ".limitesY." + coluna;
+            if (dados.containsKey(chave)) {
+                limitesY[coluna] = limites(chave, totalLinhas, imagem.getHeight());
+                temCortesPorColuna = true;
+            } else {
+                limitesY[coluna] = cortesY;
+            }
+        }
         int[] origensX = origensDosQuadros(id, colunas, imagem.getWidth());
+        boolean temCortes = dados.containsKey(id + ".limitesX") || dados.containsKey(id + ".limitesY")
+                || temCortesPorColuna;
         boolean folhaPadronizada = (origensX != null || imagem.getWidth() == (long) colunas * quadroPx)
-                && imagem.getHeight() == 4L * quadroPx
-                && !dados.containsKey(id + ".limitesX") && !dados.containsKey(id + ".limitesY");
-        if (quadroPx > CELULA && !folhaPadronizada) {
+                && imagem.getHeight() == (long) totalLinhas * quadroPx && !temCortes;
+        boolean alinharResolucaoNativa = quadroPx > CELULA && temCortes && origensX == null;
+        if (quadroPx > CELULA && !folhaPadronizada && !alinharResolucaoNativa) {
             throw new IllegalArgumentException("Grade de quadros invalida para o sprite " + id);
         }
         Map<Direcao, BufferedImage[]> quadros = new EnumMap<>(Direcao.class);
-        boolean[] linhas = new boolean[4];
+        boolean[] linhas = new boolean[totalLinhas];
         int maiorLargura = 0;
         int maiorAltura = 0;
-        for (Direcao direcao : Direcao.values()) {
+        for (Direcao direcao : direcoes) {
             String chave = "linha." + direcao.name();
             int linha = Integer.parseInt(dados.getProperty(id + "." + chave, dados.getProperty(chave)));
             if (linha < 0 || linha >= linhas.length || linhas[linha]) {
@@ -90,12 +110,15 @@ public final class RepositorioDeSpritesDeExploracao {
             linhas[linha] = true;
             BufferedImage[] poses = new BufferedImage[colunas];
             for (int coluna = 0; coluna < colunas; coluna++) {
+                int[] y = limitesY[coluna];
                 BufferedImage pose = origensX == null
-                        ? imagem.getSubimage(limitesX[coluna], limitesY[linha],
-                                limitesX[coluna + 1] - limitesX[coluna], limitesY[linha + 1] - limitesY[linha])
-                        : recortarQuadro(imagem, origensX[coluna], limitesY[linha], quadroPx);
+                        ? imagem.getSubimage(limitesX[coluna], y[linha],
+                                limitesX[coluna + 1] - limitesX[coluna], y[linha + 1] - y[linha])
+                        : recortarQuadro(imagem, origensX[coluna], y[linha], quadroPx);
                 Rectangle figura = limitesDaFigura(pose, id, linha, coluna);
-                if (!folhaPadronizada) {
+                if (alinharResolucaoNativa) {
+                    pose = encaixarQuadroNativo(pose, quadroPx, ancoraX, ancoraY, id);
+                } else if (!folhaPadronizada) {
                     pose = pose.getSubimage(figura.x, figura.y, figura.width, figura.height);
                 }
                 maiorLargura = Math.max(maiorLargura, pose.getWidth());
@@ -104,7 +127,7 @@ public final class RepositorioDeSpritesDeExploracao {
             }
             quadros.put(direcao, poses);
         }
-        if (!folhaPadronizada) {
+        if (!folhaPadronizada && !alinharResolucaoNativa) {
             double escalaQuadro = Math.min((2.0 * Math.min(ancoraX, CELULA - ancoraX) - 2) / maiorLargura,
                     (double) (ancoraY - 1) / maiorAltura);
             quadros.values().forEach(poses -> Arrays.setAll(poses,
@@ -116,6 +139,19 @@ public final class RepositorioDeSpritesDeExploracao {
             throw new IllegalArgumentException("Duração de passo inválida para " + id);
         }
         return new Folha(quadros, colunas - 1, ancoraX, ancoraY, duracaoMs / 1000.0, quadroPx);
+    }
+
+    private static BufferedImage encaixarQuadroNativo(BufferedImage pose, int tamanho, int ancoraX, int ancoraY,
+                                                     String id) {
+        int largura = pose.getWidth(), altura = pose.getHeight();
+        int x = ancoraX - largura / 2, y = ancoraY - altura + 1;
+        if (x < 0 || y < 0 || x + largura > tamanho) {
+            throw new IllegalArgumentException("Recorte de movimentação não cabe na célula de " + id);
+        }
+        var quadro = new BufferedImage(tamanho, tamanho, BufferedImage.TYPE_INT_ARGB);
+        int[] pixels = pose.getRGB(0, 0, largura, altura, null, 0, largura);
+        quadro.setRGB(x, y, largura, altura, pixels, 0, largura);
+        return quadro;
     }
 
     private int[] origensDosQuadros(String id, int colunas, int largura) {
@@ -283,11 +319,23 @@ public final class RepositorioDeSpritesDeExploracao {
         }
 
         public BufferedImage repouso(Direcao direcao) {
-            return quadros.get(direcao)[0];
+            return poses(direcao)[0];
         }
 
         public BufferedImage passo(Direcao direcao, int indice) {
-            return quadros.get(direcao)[java.util.Objects.checkIndex(indice, passos) + 1];
+            return poses(direcao)[java.util.Objects.checkIndex(indice, passos) + 1];
+        }
+
+        private BufferedImage[] poses(Direcao direcao) {
+            return quadros.getOrDefault(direcao, quadros.get(direcao.cardinal()));
+        }
+
+        public boolean aceitaDiagonais() {
+            return quadros.containsKey(Direcao.NORDESTE);
+        }
+
+        public List<Direcao> direcoes() {
+            return List.copyOf(quadros.keySet());
         }
 
         public int passos() {

@@ -74,10 +74,21 @@ public final class EntradaDeExploracao {
     }
 
     public Direcao direcaoAtiva() {
+        return direcaoAtiva(false);
+    }
+
+    public Direcao direcaoAtiva(boolean permiteDiagonais) {
         Direcao ultima = null;
+        int horizontal = 0, vertical = 0;
         for (Direcao direcao : direcoesPressionadas.values()) {
             ultima = direcao;
+            if (direcao.eixoX() != 0) {
+                horizontal = direcao.eixoX();
+            }
+            if (direcao.eixoY() != 0) {
+                vertical = direcao.eixoY();
+            }
         }
-        return ultima;
+        return permiteDiagonais ? Direcao.dosEixos(horizontal, vertical) : ultima;
     }
 }
