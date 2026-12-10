@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CarregadorDeImagens;
@@ -52,6 +53,7 @@ public class TelaCreditos implements Tela {
                 20, 780 - deslocamentoVertical);
         desenharLinhaCentralizada(g, "Inspirado no folclore brasileiro",
                 20, 870 - deslocamentoVertical);
+        TemasDaInterface.moldura(g, 11, 11, ConfiguracoesUi.LARGURA - 22, ConfiguracoesUi.ALTURA - 22, 19);
     }
 
     @Override

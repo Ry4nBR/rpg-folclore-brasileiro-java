@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.batalha.Batalha;
 import br.folclore.batalha.EstadoBatalha;
 import br.folclore.batalha.ResultadoBatalha;
@@ -269,7 +270,9 @@ public class TelaBatalha implements Tela {
         g.setColor(new Color(20, 24, 30, 245));
         g.fillRect(190, 73, 580, 356);
         g.setColor(Color.WHITE);
-        g.drawRect(190, 73, 579, 355);
+        if (!TemasDaInterface.moldura(g, 190, 73, 580, 356, 18)) {
+            g.drawRect(190, 73, 579, 355);
+        }
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
         g.drawString(aguardandoSubstituto() ? "Escolha um aliado para continuar" : "Trocar aliado gasta a sua vez",
                 215, 109);
@@ -461,7 +464,9 @@ public class TelaBatalha implements Tela {
         g.setColor(new Color(20, 24, 30, 245));
         g.fillRect(90, 90, 780, 300);
         g.setColor(Color.WHITE);
-        g.drawRect(90, 90, 779, 299);
+        if (!TemasDaInterface.moldura(g, 90, 90, 780, 300, 18)) {
+            g.drawRect(90, 90, 779, 299);
+        }
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
         g.drawString("Status dos combatentes", 120, 125);
         desenharStatusCombatente(g, batalha.getJogador(), "Seu personagem", 120);
@@ -619,7 +624,9 @@ public class TelaBatalha implements Tela {
         g.setColor(new Color(25, 30, 35, 210));
         g.fillRect(x, y, largura, altura);
         g.setColor(Color.WHITE);
-        g.drawRect(x, y, largura - 1, altura - 1);
+        if (!TemasDaInterface.moldura(g, x, y, largura, altura, 11)) {
+            g.drawRect(x, y, largura - 1, altura - 1);
+        }
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
         IdentificacaoDePersonagem.desenhar(g, batalha.getInimigo(), x + 12, y + 21, 20);
@@ -638,7 +645,9 @@ public class TelaBatalha implements Tela {
         g.setColor(new Color(25, 30, 35, 210));
         g.fillRect(x, y, largura, altura);
         g.setColor(Color.WHITE);
-        g.drawRect(x, y, largura - 1, altura - 1);
+        if (!TemasDaInterface.moldura(g, x, y, largura, altura, 11)) {
+            g.drawRect(x, y, largura - 1, altura - 1);
+        }
 
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
         IdentificacaoDePersonagem.desenhar(g, batalha.getJogador(), x + 12, y + 21, 20);

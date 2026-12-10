@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.modelo.CatalogoDeHerois;
 import br.folclore.modelo.Personagem;
 import br.folclore.ui.GerenciadorDeTelas;
@@ -54,12 +55,15 @@ public class TelaSelecaoPersonagem implements Tela {
         g.drawString(titulo, x, 70);
 
         int[] posicoesX = {100, 380, 660};
+        int alturaCartao = TemasDaInterface.personalizado() ? 311 : 300;
         g.setStroke(new java.awt.BasicStroke(3));
         g.setColor(Color.WHITE);
         for (int posicaoX : posicoesX) {
-            g.fillRect(posicaoX, 110, 200, 300);
+            g.fillRect(posicaoX, 110, 200, alturaCartao);
             g.setColor(Color.BLACK);
-            g.drawRect(posicaoX, 110, 199, 299);
+            if (!TemasDaInterface.moldura(g, posicaoX, 110, 200, alturaCartao, 11)) {
+                g.drawRect(posicaoX, 110, 199, alturaCartao - 1);
+            }
             g.setColor(Color.WHITE);
         }
 
@@ -69,6 +73,9 @@ public class TelaSelecaoPersonagem implements Tela {
             Personagem personagem = opcoes.get(i);
             int posicaoX = posicoesX[i];
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
+            if (IdentificacaoDePersonagem.largura(g, personagem.getNome(), 16) > 178) {
+                g.setFont(g.getFont().deriveFont(11f));
+            }
             IdentificacaoDePersonagem.desenhar(g, personagem, posicaoX + 8, 145, 16);
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
             g.drawString(personagem.getTipo().getRotulo(), posicaoX + 10, 165);
@@ -87,7 +94,9 @@ public class TelaSelecaoPersonagem implements Tela {
             g.drawImage(RepositorioDeRetratos.obter(NormalizadorDeNomes.paraId(personagem.getNome())),
                     posicaoX + 20, 180, 160, 160, null);
             g.setColor(Color.DARK_GRAY);
-            g.drawRect(posicaoX + 20, 180, 159, 159);
+            if (!TemasDaInterface.moldura(g, posicaoX + 20, 180, 160, 160, 9)) {
+                g.drawRect(posicaoX + 20, 180, 159, 159);
+            }
             g.setColor(Color.BLACK);
         }
 
@@ -95,7 +104,7 @@ public class TelaSelecaoPersonagem implements Tela {
             int posicaoX = posicoesX[indiceSelecionado];
             g.setStroke(new java.awt.BasicStroke(4));
             g.setColor(Color.YELLOW);
-            g.drawRect(posicaoX - 2, 108, 204, 304);
+            g.drawRect(posicaoX - 2, 108, 204, alturaCartao + 4);
         }
 
         botaoConfirmar.desenhar(g);

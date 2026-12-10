@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.batalha.Batalha;
 import br.folclore.habilidades.Habilidade;
 import br.folclore.itens.Amuleto;
@@ -55,6 +56,7 @@ public class TelaVitoria implements Tela {
         g.drawImage(fundo, 0, 0, 960, 540, null);
         g.setColor(new Color(20, 25, 28, 195));
         g.fillRoundRect(160, 37, 640, 474, 20, 20);
+        TemasDaInterface.moldura(g, 160, 37, 640, 474, 23);
         g.setColor(new Color(255, 231, 152));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 38));
         centralizar(g, "Vitória!", 93);

@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.ui.ConfiguracoesUi;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.Botao;
@@ -41,6 +42,7 @@ public class TelaDerrota implements Tela {
         g.drawImage(fundo, 0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA, null);
         g.setColor(new Color(0, 0, 0, 100));
         g.fillRoundRect(270, 302, 420, 168, 24, 24);
+        TemasDaInterface.moldura(g, 270, 302, 420, 168, 20);
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
         String titulo = "Derrota";

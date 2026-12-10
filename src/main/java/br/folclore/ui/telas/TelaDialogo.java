@@ -1,5 +1,6 @@
 package br.folclore.ui.telas;
 
+import br.folclore.ui.temas.TemasDaInterface;
 import br.folclore.ui.GerenciadorDeTelas;
 import br.folclore.ui.componentes.CaixaDeTexto;
 import br.folclore.ui.componentes.LinhaDeDialogo;
@@ -85,7 +86,9 @@ public class TelaDialogo implements Tela {
         g.fillRoundRect(etiquetaX, etiquetaY, larguraEtiqueta, 32, 8, 8);
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(2f));
-        g.drawRoundRect(etiquetaX, etiquetaY, larguraEtiqueta, 32, 8, 8);
+        if (!TemasDaInterface.moldura(g, etiquetaX, etiquetaY, larguraEtiqueta, 32, 8)) {
+            g.drawRoundRect(etiquetaX, etiquetaY, larguraEtiqueta, 32, 8, 8);
+        }
         g.drawString(falante, etiquetaX + 12, etiquetaY + 22);
         if (caixa.estaCompleta() && (framesIndicador / 30) % 2 == 0) {
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 24));
