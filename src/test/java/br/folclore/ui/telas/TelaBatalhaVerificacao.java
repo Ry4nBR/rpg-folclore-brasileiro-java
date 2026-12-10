@@ -36,8 +36,21 @@ public final class TelaBatalhaVerificacao {
         tela.aoPressionarTecla(KeyEvent.VK_ESCAPE);
         tela.aoPressionarTecla(KeyEvent.VK_A);
         tela.aoPressionarTecla(KeyEvent.VK_ESCAPE);
+        tela.aoPressionarTecla(KeyEvent.VK_ESCAPE);
+        tela.aoPressionarTecla(KeyEvent.VK_ENTER);
+        conferir(batalha.getEstado() == EstadoBatalha.ESCOLHA_DO_JOGADOR, "Fuga por Esc pede confirmação e inicia em Não");
         tela.aoPressionarTecla(KeyEvent.VK_F);
         conferir(batalha.getEstado() == EstadoBatalha.FUGA, "Fugir encerra luta comum");
+
+        var fuga = new Batalha(new Saci(), new MaeDeOuro());
+        int[] encerramentos = {0};
+        var telaFuga = new TelaBatalha(new GerenciadorDeTelas(), fuga, resultado -> encerramentos[0]++);
+        telaFuga.aoPressionarTecla(KeyEvent.VK_ESCAPE);
+        telaFuga.aoPressionarTecla(KeyEvent.VK_LEFT);
+        telaFuga.aoPressionarTecla(KeyEvent.VK_ENTER);
+        telaFuga.atualizar();
+        conferir(fuga.getEstado() == EstadoBatalha.FUGA && encerramentos[0] == 1,
+                "Confirmação por Esc encerra a batalha sem exigir outro clique");
 
         for (int slot = 0; slot < 4; slot++) {
             Saci jogador = new Saci();
@@ -58,6 +71,9 @@ public final class TelaBatalhaVerificacao {
         TelaBatalha telaChefe = criar(chefe);
         telaChefe.aoClicar(840, 485);
         telaChefe.aoPressionarTecla(KeyEvent.VK_F);
+        telaChefe.aoPressionarTecla(KeyEvent.VK_ESCAPE);
+        telaChefe.aoPressionarTecla(KeyEvent.VK_LEFT);
+        telaChefe.aoPressionarTecla(KeyEvent.VK_ENTER);
         conferir(chefe.getEstado() == EstadoBatalha.ESCOLHA_DO_JOGADOR, "Chefe impede fuga");
 
         Saci esgotado = new Saci();

@@ -15,6 +15,7 @@ import br.folclore.ui.componentes.BarraDeVida;
 import br.folclore.ui.componentes.BarraDeXp;
 import br.folclore.ui.componentes.Botao;
 import br.folclore.ui.componentes.CaixaDeTexto;
+import br.folclore.ui.componentes.ConfirmacaoSimNao;
 import br.folclore.ui.componentes.IdentificacaoDePersonagem;
 import br.folclore.ui.componentes.NormalizadorDeNomes;
 import br.folclore.ui.componentes.PainelDePocoes;
@@ -33,6 +34,7 @@ import br.folclore.ui.efeitos.GerenciadorDeEfeitos;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -79,6 +81,7 @@ public class TelaBatalha implements Tela {
     private boolean notificacaoEncerramentoEnviada;
     private boolean consumoPendenteDeSave;
     private boolean exibindoMochila;
+    private ConfirmacaoSimNao confirmacaoDeFuga;
     private PainelDePocoes painelDePocoes;
     private boolean exibindoTroca;
     private int quadrosDeslocamentoJogador;
@@ -145,6 +148,9 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void atualizar() {
+        if (confirmacaoDeFuga != null) {
+            return;
+        }
         atualizarAliadoExibido();
         gerenciadorDeEfeitos.atualizar();
         atualizarQuadrosDeAnimacao();
@@ -220,6 +226,11 @@ public class TelaBatalha implements Tela {
         }
         if (exibindoTroca) {
             desenharTroca(g);
+        }
+        if (confirmacaoDeFuga != null) {
+            g.setColor(new Color(0, 0, 0, 130));
+            g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
+            confirmacaoDeFuga.desenhar(g);
         }
     }
 
@@ -320,6 +331,20 @@ public class TelaBatalha implements Tela {
         if (podeAgir() && batalha.isFugaPermitida()) {
             batalha.acaoFugir();
         }
+    }
+
+    private void oferecerFuga() {
+        if (batalha.getEstado() != EstadoBatalha.ESCOLHA_DO_JOGADOR || gerenciadorDeEfeitos.temAtivas()
+                || !batalha.isFugaPermitida()) {
+            return;
+        }
+        confirmacaoDeFuga = new ConfirmacaoSimNao(new Rectangle(260, 213, 440, 114), "Deseja fugir da batalha?", sim -> {
+            confirmacaoDeFuga = null;
+            if (sim && batalha.acaoFugir()) {
+                notificacaoEncerramentoEnviada = true;
+                aoEncerrar.accept(batalha.getResultado());
+            }
+        });
     }
 
     private void fecharPainelStatus() {
@@ -681,6 +706,10 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoClicar(int x, int y) {
+        if (confirmacaoDeFuga != null) {
+            confirmacaoDeFuga.aoClicar(x, y);
+            return;
+        }
         atualizarHabilitacaoBotoes();
         if (exibindoTroca) {
             botoesTroca.forEach(botao -> botao.clicar(x, y));
@@ -717,6 +746,10 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoMoverMouse(int x, int y) {
+        if (confirmacaoDeFuga != null) {
+            confirmacaoDeFuga.aoMoverMouse(x, y);
+            return;
+        }
         if (exibindoMochila) {
             painelDePocoes.aoMoverMouse(x, y);
             return;
@@ -737,6 +770,10 @@ public class TelaBatalha implements Tela {
 
     @Override
     public void aoPressionarTecla(int codigo) {
+        if (confirmacaoDeFuga != null) {
+            confirmacaoDeFuga.aoPressionarTecla(codigo);
+            return;
+        }
         if (exibindoTroca) {
             if (codigo == KeyEvent.VK_ESCAPE) {
                 fecharTroca();
@@ -757,6 +794,8 @@ public class TelaBatalha implements Tela {
         }
         if (codigo == KeyEvent.VK_ESCAPE && exibindoSubmenuHabilidades) {
             voltarAoMenuPrincipal();
+        } else if (codigo == KeyEvent.VK_ESCAPE) {
+            oferecerFuga();
         } else if (codigo == KeyEvent.VK_ENTER) {
             avancarMensagem();
         } else if (podeAgir()) {
