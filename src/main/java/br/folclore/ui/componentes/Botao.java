@@ -13,7 +13,7 @@ public class Botao {
     private final int y;
     private final int largura;
     private final int altura;
-    private final String rotulo;
+    private String rotulo;
     private final String detalhe;
     private final Runnable aoAcionar;
     private boolean habilitado = true;
@@ -79,6 +79,10 @@ public class Botao {
 
     public void setHabilitado(boolean habilitado) {
         this.habilitado = habilitado;
+    }
+
+    public void definirRotulo(String rotulo) {
+        this.rotulo = rotulo;
     }
 
     public boolean contem(int x, int y) {

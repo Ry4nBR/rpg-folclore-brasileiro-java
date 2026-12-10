@@ -32,7 +32,11 @@ public final class ConfiguracaoDeMoldurasVerificacao {
             tela.aoClicar(770, 480);
             conferir(temas.atual().id().equals("folhas_douradas"), "Mouse seleciona e salva o último tema");
             var preferencias = new TemasDaInterface.Dialogos(true, true);
-            conferir(temas.salvar(temas.atual(), preferencias), "Salva a personalização dos diálogos");
+            tela.aoPressionarTecla(KeyEvent.VK_T);
+            tela.aoClicar(755, 424);
+            conferir(!temas.dialogos().equals(preferencias), "O rascunho não se aplica antes de salvar");
+            tela.aoPressionarTecla(KeyEvent.VK_ENTER);
+            conferir(temas.dialogos().equals(preferencias), "Salva a personalização dos diálogos");
             conferir(new TemasDaInterface(arquivo).dialogos().equals(preferencias), "Recarrega a personalização");
             conferir(temas.salvar(CatalogoDeMolduras.ORIGINAL)
                             && new TemasDaInterface(arquivo).dialogos().equals(preferencias),

@@ -24,6 +24,9 @@ public final class TelaConfiguracoes implements Tela {
     private final TelaExploracao exploracao;
     private final Botao botaoVoltar;
     private final Botao botaoSalvar;
+    private final Botao botaoTexto;
+    private final Botao botaoAvanco;
+    private TemasDaInterface.Dialogos dialogos;
     private int selecionado;
     private String mensagem = "";
 
@@ -35,13 +38,34 @@ public final class TelaConfiguracoes implements Tela {
         this.temas = temas;
         this.voltar = voltar;
         this.exploracao = exploracao;
+        dialogos = temas.dialogos();
         selecionado = temas.temas().indexOf(temas.atual());
         botaoVoltar = new Botao(53, 460, 180, 42, "Voltar (Esc)", voltar);
-        botaoSalvar = new Botao(637, 460, 258, 42, "Salvar tema (Enter)", this::salvar);
+        botaoSalvar = new Botao(637, 460, 258, 42, "Salvar opções (Enter)", this::salvar);
+        botaoTexto = new Botao(637, 365, 258, 34, "", this::alternarTexto);
+        botaoAvanco = new Botao(637, 407, 258, 34, "", this::alternarAvanco);
+        atualizarRotulos();
     }
 
     private void salvar() {
-        mensagem = temas.salvar(temas.temas().get(selecionado)) ? "Tema salvo." : "Não foi possível salvar o tema.";
+        mensagem = temas.salvar(temas.temas().get(selecionado), dialogos)
+                ? "Opções salvas." : "Não foi possível salvar as opções.";
+    }
+
+    private void alternarTexto() {
+        dialogos = new TemasDaInterface.Dialogos(!dialogos.textoInstantaneo(), dialogos.avancoAutomatico());
+        atualizarRotulos();
+    }
+
+    private void alternarAvanco() {
+        dialogos = new TemasDaInterface.Dialogos(dialogos.textoInstantaneo(), !dialogos.avancoAutomatico());
+        atualizarRotulos();
+    }
+
+    private void atualizarRotulos() {
+        botaoTexto.definirRotulo(dialogos.textoInstantaneo() ? "Texto: Instantâneo (T)" : "Texto: Normal (T)");
+        botaoAvanco.definirRotulo(dialogos.avancoAutomatico() ? "Avanço: Automático (A)" : "Avanço: Manual (A)");
+        mensagem = "";
     }
 
     @Override
@@ -72,6 +96,8 @@ public final class TelaConfiguracoes implements Tela {
             desenharAmostra(g, tema, area.x + 3, area.y + 3, area.width - 6, area.height - 6, 12);
         }
         desenharPrevia(g);
+        botaoTexto.desenhar(g);
+        botaoAvanco.desenhar(g);
         botaoVoltar.desenhar(g);
         botaoSalvar.desenhar(g);
         if (exploracao != null) {
@@ -90,9 +116,9 @@ public final class TelaConfiguracoes implements Tela {
         desenharAmostra(g, tema, 683, 286, 165, 41, 11);
         g.setColor(Color.WHITE);
         g.drawString("Prévia de diálogo", 660, 254);
-        g.drawString("Confirmar", 728, 312);
+        g.drawString(dialogos.avancoAutomatico() ? "Sem clique" : "Enter ou clique", 717, 312);
         g.setColor(OURO);
-        g.drawString(mensagem, 637, 404);
+        g.drawString(mensagem, 251, 486);
     }
 
     private static void desenharAmostra(Graphics2D g, CatalogoDeMolduras.Tema tema,
@@ -125,12 +151,16 @@ public final class TelaConfiguracoes implements Tela {
         }
         botaoVoltar.clicar(x, y);
         botaoSalvar.clicar(x, y);
+        botaoTexto.clicar(x, y);
+        botaoAvanco.clicar(x, y);
     }
 
     @Override
     public void aoMoverMouse(int x, int y) {
         botaoVoltar.atualizarHover(x, y);
         botaoSalvar.atualizarHover(x, y);
+        botaoTexto.atualizarHover(x, y);
+        botaoAvanco.atualizarHover(x, y);
     }
 
     @Override
@@ -142,7 +172,14 @@ public final class TelaConfiguracoes implements Tela {
             case KeyEvent.VK_DOWN -> selecionar(selecionado + COLUNAS);
             case KeyEvent.VK_ENTER -> salvar();
             case KeyEvent.VK_ESCAPE -> voltar.run();
+            case KeyEvent.VK_T -> alternarTexto();
+            case KeyEvent.VK_A -> alternarAvanco();
             default -> {}
         }
+    }
+
+    @Override
+    public boolean aceitaRepeticaoDeTecla() {
+        return false;
     }
 }
