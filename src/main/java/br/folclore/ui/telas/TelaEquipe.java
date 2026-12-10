@@ -230,10 +230,7 @@ public class TelaEquipe implements Tela {
         g.drawString("Reserva", ESQUERDA_RESERVA, 89);
         desenharAtivos(g);
         desenharReserva(g);
-        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
-        g.setColor(Color.WHITE);
-        g.drawString(mensagem.isEmpty() ? "Setas selecionam   Enter confirma   Delete remove   Esc volta" : mensagem,
-                ESQUERDA_ATIVOS, 445);
+        desenharInstrucoes(g);
         botaoVoltar.desenhar(g);
         botaoTitular.desenhar(g);
         botaoRemover.desenhar(g);
@@ -261,6 +258,21 @@ public class TelaEquipe implements Tela {
         if (exploracao != null) {
             exploracao.desenharBarra(g, false);
         }
+    }
+
+    private void desenharInstrucoes(Graphics2D g) {
+        int y = 426;
+        int altura = 34;
+        g.setColor(PAINEL);
+        g.fillRoundRect(ESQUERDA_ATIVOS, y, LARGURA_ATIVOS, altura, 8, 8);
+        if (!TemasDaInterface.moldura(g, ESQUERDA_ATIVOS, y, LARGURA_ATIVOS, altura, 9)) {
+            g.setColor(new Color(108, 130, 117));
+            g.drawRoundRect(ESQUERDA_ATIVOS, y, LARGURA_ATIVOS - 1, altura - 1, 8, 8);
+        }
+        g.setColor(Color.WHITE);
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        g.drawString(mensagem.isEmpty() ? "Setas selecionam  Enter confirma  Del remove  Esc volta" : mensagem,
+                ESQUERDA_ATIVOS + 11, y + 21);
     }
 
     private void desenharAtivos(Graphics2D g) {
