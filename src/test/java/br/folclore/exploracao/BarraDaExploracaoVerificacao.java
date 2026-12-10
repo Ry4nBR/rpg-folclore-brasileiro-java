@@ -36,7 +36,7 @@ public final class BarraDaExploracaoVerificacao {
         saci.receberDano(30);
         int ferido = saci.getPvAtual();
         gerenciador.aoClicar(1137, 251);
-        conferir(gerenciador.atual instanceof TelaEquipe && gerenciador.larguraDaTela() == 960,
+        conferir(gerenciador.atual instanceof TelaEquipe && gerenciador.larguraDaTela() == 1200,
                 "Equipe abre pelo botão à direita");
         gerenciador.aoClicar(800, 495);
         gerenciador.aoClicar(475, 45);
@@ -46,11 +46,20 @@ public final class BarraDaExploracaoVerificacao {
                 "Voltar da equipe retorna à exploração");
 
         sessao.inventario().adicionar("tonico_pitanga", 2);
+        gerenciador.aoClicar(1137, 251);
+        toque(gerenciador, KeyEvent.VK_M);
+        conferir(gerenciador.atual instanceof TelaEquipe && gerenciador.larguraDaTela() == 1200,
+                "A mochila aberta pela equipe mantém a largura da exploração");
+        var mochilaDaEquipe = RenderizacaoDaExploracaoVerificacao.salvar(gerenciador.atual, "barra-mochila-equipe");
+        conferir(mochilaDaEquipe.getRGB(985, 270) != Color.BLACK.getRGB(), "A barra é desenhada junto da mochila");
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
+        toque(gerenciador, KeyEvent.VK_ESCAPE);
         gerenciador.aoPressionarTecla(KeyEvent.VK_W);
         gerenciador.aoClicar(1019, 251);
         gerenciador.aoClicar(1137, 251);
         gerenciador.atualizar();
-        conferir(gerenciador.atual == tela && estado.y() == 504, "A mochila suspende a caminhada e os botões da barra");
+        conferir(gerenciador.atual == tela && gerenciador.larguraDaTela() == 1200 && estado.y() == 504,
+                "A mochila mantém a largura e suspende a caminhada e os botões da barra");
         RenderizacaoDaExploracaoVerificacao.salvar(tela, "barra-mochila");
         gerenciador.aoSoltarTecla(KeyEvent.VK_W);
         gerenciador.aoClicar(660, 408);

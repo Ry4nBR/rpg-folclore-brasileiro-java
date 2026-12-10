@@ -45,6 +45,7 @@ public class TelaEquipe implements Tela {
     private final Botao botaoMochila;
     private final Botao botaoAmuletos;
     private final boolean servicosDaClareira;
+    private final TelaExploracao exploracao;
     private PainelDePocoes painelDePocoes;
     private boolean focoNaReserva;
     private int ativoSelecionado;
@@ -57,21 +58,23 @@ public class TelaEquipe implements Tela {
 
     public TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar,
                       CheckpointDaClareira checkpoint) {
-        this(gerenciador, sessao, estado, voltar, checkpoint, true);
+        this(gerenciador, sessao, estado, voltar, checkpoint, null);
     }
 
     public static TelaEquipe naExploracao(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao,
-                                         EstadoExploracao estado, Runnable voltar, CheckpointDaClareira checkpoint) {
-        return new TelaEquipe(gerenciador, sessao, estado, voltar, checkpoint, false);
+                                         EstadoExploracao estado, Runnable voltar, CheckpointDaClareira checkpoint,
+                                         TelaExploracao exploracao) {
+        return new TelaEquipe(gerenciador, sessao, estado, voltar, checkpoint, exploracao);
     }
 
     private TelaEquipe(GerenciadorDeTelas gerenciador, SessaoDeJogo sessao, EstadoExploracao estado, Runnable voltar,
-                       CheckpointDaClareira checkpoint, boolean servicosDaClareira) {
+                       CheckpointDaClareira checkpoint, TelaExploracao exploracao) {
         this.sessao = sessao;
         this.voltar = voltar;
         this.estado = estado;
         this.checkpoint = checkpoint;
-        this.servicosDaClareira = servicosDaClareira;
+        this.exploracao = exploracao;
+        servicosDaClareira = exploracao == null;
         botaoVoltar = new Botao(35, 475, 132, 40, "Voltar", voltar);
         botaoTitular = new Botao(184, 475, 155, 40, "Tornar titular", this::tornarTitular);
         botaoRemover = new Botao(356, 475, 151, 40, "Remover", this::remover);
@@ -204,6 +207,11 @@ public class TelaEquipe implements Tela {
     public void atualizar() {}
 
     @Override
+    public int largura() {
+        return exploracao == null ? Tela.super.largura() : exploracao.largura();
+    }
+
+    @Override
     public void desenhar(Graphics2D g) {
         g.setColor(new Color(27, 34, 31));
         g.fillRect(0, 0, ConfiguracoesUi.LARGURA, ConfiguracoesUi.ALTURA);
@@ -242,6 +250,9 @@ public class TelaEquipe implements Tela {
         }
         if (painelDePocoes != null) {
             painelDePocoes.desenhar(g);
+        }
+        if (exploracao != null) {
+            exploracao.desenharBarra(g, false);
         }
     }
 

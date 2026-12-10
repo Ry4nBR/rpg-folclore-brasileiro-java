@@ -220,7 +220,8 @@ public final class TelaExploracao implements Tela {
     }
 
     private void abrirEquipe() {
-        gerenciador.trocarPara(TelaEquipe.naExploracao(gerenciador, sessao, estado, this::retomarExploracao, checkpoint));
+        gerenciador.trocarPara(TelaEquipe.naExploracao(gerenciador, sessao, estado, this::retomarExploracao,
+                checkpoint, this));
     }
 
     private void abrirMochila() {
@@ -370,8 +371,7 @@ public final class TelaExploracao implements Tela {
                 }
             }
         }
-        barra.desenhar(g, sessao.getEquipe(), barraInterativa());
-        miniMapa.desenhar(g, estado, projecao, sessao);
+        desenharBarra(g, barraInterativa());
         if (ativa && confirmacao == null && aviso == null && painelDePocoes == null) {
             desenharDicaDeInteracao(g);
         }
@@ -384,6 +384,11 @@ public final class TelaExploracao implements Tela {
         if (painelDePocoes != null) {
             painelDePocoes.desenhar(g);
         }
+    }
+
+    void desenharBarra(Graphics2D g, boolean interativa) {
+        barra.desenhar(g, sessao.getEquipe(), interativa);
+        miniMapa.desenhar(g, estado, projecao, sessao);
     }
 
     private void desenharPersonagens(Graphics2D g) {
