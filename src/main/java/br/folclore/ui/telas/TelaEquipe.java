@@ -251,7 +251,8 @@ public class TelaEquipe implements Tela {
             sessao.elenco().aliado(estado.avatarId()).ifPresent(avatar -> {
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
                 g.setColor(Color.WHITE);
-                IdentificacaoDePersonagem.desenhar(g, avatar, "No mapa: ", "", ESQUERDA_ATIVOS, 69, 16);
+                RepositorioDeRetratos.desenhar(g, avatar, ESQUERDA_ATIVOS, 55, 16);
+                g.drawString("No mapa: " + avatar.getNome(), ESQUERDA_ATIVOS + 22, 69);
             });
         }
         if (painelDePocoes != null) {
