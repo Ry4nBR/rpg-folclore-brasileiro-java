@@ -25,7 +25,7 @@ import java.util.List;
 public class TelaEquipe implements Tela {
     private static final int TOPO_LISTAS = 103;
     private static final int ALTURA_ATIVO = 49;
-    private static final int ALTURA_RESERVA = 26;
+    private static final int ALTURA_RESERVA = 27;
     private static final int ESQUERDA_ATIVOS = 35;
     private static final int ESQUERDA_RESERVA = 541;
     private static final int LARGURA_ATIVOS = 472;
@@ -272,13 +272,13 @@ public class TelaEquipe implements Tela {
             g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
             if (i < membros.size()) {
                 Personagem membro = membros.get(i);
-                RepositorioDeRetratos.desenhar(g, membro, ESQUERDA_ATIVOS + 12, y + 4, 28);
-                g.drawString(membro.getNome(), ESQUERDA_ATIVOS + 46, y + 23);
+                RepositorioDeRetratos.desenhar(g, membro, ESQUERDA_ATIVOS + 9, y + 3, 38);
+                g.drawString(membro.getNome(), ESQUERDA_ATIVOS + 55, y + 21);
                 if (membro == sessao.getEquipe().getTitular()) {
                     g.drawString("Titular", ESQUERDA_ATIVOS + LARGURA_ATIVOS - 80, y + 19);
                 }
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-                g.drawString("PV " + membro.getPvAtual() + "/" + membro.getPvMaximo(), ESQUERDA_ATIVOS + 46, y + 39);
+                g.drawString("PV " + membro.getPvAtual() + "/" + membro.getPvMaximo(), ESQUERDA_ATIVOS + 55, y + 39);
                 g.drawString(membro.getXp() + " XP", 190, y + 39);
                 desenharProgresso(g, membro, ESQUERDA_ATIVOS + LARGURA_ATIVOS - 12, y + 31, 203);
             } else {
@@ -298,13 +298,13 @@ public class TelaEquipe implements Tela {
         for (int i = 0; i < candidatos.size(); i++) {
             int y = TOPO_LISTAS + i * ALTURA_RESERVA;
             g.setColor(focoNaReserva && i == reservaSelecionada ? SELECAO : PAINEL);
-            g.fillRoundRect(ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 6, 6);
-            TemasDaInterface.moldura(g, ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 3, 5);
+            g.fillRoundRect(ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 2, 6, 6);
+            TemasDaInterface.moldura(g, ESQUERDA_RESERVA, y, LARGURA_RESERVA, ALTURA_RESERVA - 2, 5);
             g.setColor(Color.WHITE);
             Personagem aliado = candidatos.get(i);
-            RepositorioDeRetratos.desenhar(g, aliado, ESQUERDA_RESERVA + 10, y + 1, 21);
-            g.drawString(aliado.getNome(), ESQUERDA_RESERVA + 37, y + 17);
-            desenharProgresso(g, aliado, ESQUERDA_RESERVA + LARGURA_RESERVA - 10, y + 11, 104);
+            RepositorioDeRetratos.desenhar(g, aliado, ESQUERDA_RESERVA + 9, y + 1, 23);
+            g.drawString(aliado.getNome(), ESQUERDA_RESERVA + 39, y + 18);
+            desenharProgresso(g, aliado, ESQUERDA_RESERVA + LARGURA_RESERVA - 10, y + 12, 104);
         }
         if (focoNaReserva && !candidatos.isEmpty()) {
             Personagem aliado = candidatos.get(reservaSelecionada);
